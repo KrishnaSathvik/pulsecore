@@ -153,6 +153,17 @@ final class AccessTests: FlowCase {
 
 /// Puts the widgets on a Home Screen page and looks at them there.
 final class WidgetTests: FlowCase {
+    /// The running workout, seen on the Lock Screen and at the top of the Home Screen.
+    func testWorkoutOnTheLockScreen() {
+        example(); tab("Training"); app.buttons["addWorkout"].tap(); app.buttons["startWorkout"].tap(); app.buttons["start-run"].tap()
+        XCTAssertTrue(app.buttons["finish"].waitForExistence(timeout: 15)); sleep(12)
+        func snap(_ n: String) { let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a) }
+        XCUIDevice.shared.press(.home); sleep(2); snap("workout-island")
+        let lock = NSSelectorFromString("pressLockButton"); guard XCUIDevice.shared.responds(to: lock) else { return }
+        XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard"); let ok = home.buttons["Allow"]; if ok.exists { ok.tap(); sleep(1) }
+        snap("workout-lock-screen")
+    }
     func testWidgetsOnTheHomeScreen() {
         example(); sleep(3)
         let home = XCUIApplication(bundleIdentifier: "com.apple.springboard"); XCUIDevice.shared.press(.home); sleep(2)
