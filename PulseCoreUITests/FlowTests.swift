@@ -25,22 +25,21 @@ import XCTest
     func back() { let b = app.navigationBars.buttons.element(boundBy: 0); XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap() }
     /// Opens a card, checks the screen, comes back.
     func visit(_ s: String, _ title: String, then f: () -> Void = {}, line: UInt = #line) { card(s, line: line).tap(); XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10), "\(s) should open \(title)", line: line); f(); back() }
-    /// Apple's own Health sheet. It belongs to another process on some versions, so both places are searched.
-    func healthSheet(allow: Bool = true, only: String? = nil) {
-        let homes = [app!, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService"), XCUIApplication(bundleIdentifier: "com.apple.springboard")]
-        func any(_ s: String, in h: XCUIApplication) -> XCUIElement { h.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Turn On All' OR label CONTAINS[c] 'Turn All On' OR label CONTAINS[c] 'Allow All' OR label CONTAINS[c] 'Turn All Categories On'")).firstMatch }
-        func names(_ h: XCUIApplication) -> String { let t = h.debugDescription, r = try! NSRegularExpression(pattern: "(\\w+), 0x\\w+, (\\{\\{[^}]*\\}, \\{[^}]*\\}\\})[^\\n]*?(label|identifier): '([^']*)'"); return r.matches(in: t, range: NSRange(t.startIndex..., in: t)).map { m in (1...4).map { String(t[Range(m.range(at: $0), in: t)!]) }.joined(separator: " ") }.joined(separator: " / ") }
-        var home: XCUIApplication?
-        for _ in 0..<10 { home = homes.first { any("Turn On All", in: $0).exists }; if home != nil { break }; sleep(1) }
-        guard let h = home else {
-            shot("health-sheet-not-found"); for (n, h) in zip(["app", "health", "home"], homes) where h.exists { print("AUDIT sheet \(n): \(names(h).prefix(3500))") }; return
+    /// Apple's own Health sheet: first what the app may add, then what it may read. `only` turns on one kind of data and nothing else.
+    func healthSheet(only: String? = nil) {
+        for page in 1...3 {
+            let all = app.cells["UIA.Health.AuthSheet.AllCategoryButton"].firstMatch
+            guard all.waitForExistence(timeout: page == 1 ? 15 : 4) else { if page == 1 { shot("health-sheet-not-found") }; return }
+            let reads = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'UIA.Health.Read'")).firstMatch.exists
+            if let o = only {
+                if reads { let s = app.switches["UIA.Health.Read.\(o).SwitchCell.Switch"].firstMatch; for _ in 0..<10 where !(s.exists && s.isHittable) { app.swipeUp() }; if s.exists { s.tap() } }
+            } else { all.tap() }
+            sleep(1); shot("health-sheet-\(only == nil ? "all" : "some")-\(page)")
+            let b = app.buttons.allElementsBoundByIndex.filter { $0.isEnabled && $0.isHittable && !$0.label.isEmpty }
+            print("AUDIT sheet page \(page), reads \(reads): \(b.map { $0.label + " [" + $0.identifier + "]" })")
+            guard let go = ["Allow", "Continue", "Next", "Done", "Share", "Skip", "Don’t Allow", "Don't Allow"].compactMap({ n in b.first { $0.label == n } }).first else { return }
+            go.tap(); sleep(2)
         }
-        shot("health-sheet")
-        if let o = only { let s = h.switches[o].firstMatch; for _ in 0..<8 where !(s.exists && s.isHittable) { h.swipeUp() }; if s.exists { s.tap() } }
-        else if allow { any("Turn On All", in: h).tap() }
-        sleep(1)
-        for n in ["Allow", "Continue", "Done"] { let b = h.buttons[n].firstMatch; if b.exists, b.isEnabled { b.tap(); return } }
-        print("AUDIT sheet buttons: \(h.buttons.allElementsBoundByIndex.map(\.label))")
     }
 }
 
