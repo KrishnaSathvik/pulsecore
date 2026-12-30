@@ -199,9 +199,9 @@ struct FirstDayStep: View {
         let reading = if case .reading = importing { true } else { false }
         StepPage(button: "Open PulseCore", busy: busy, go: done) {
             if reading, case .reading(let p, let t) = importing {
-                StepHead(title: "Reading your history", text: "This is done once, on your iPhone. You can already go on.")
-                ImportCard(share: p, text: t)
+                StepHead(title: "One moment", text: "Your iPhone is reading your history. You can already go on. This is what each tab is for.")
                 Tour()
+                ImportCard(share: p, text: t)
             } else {
                 let w = Self.words(have)
                 StepHead(title: w.0, text: w.1)
@@ -214,7 +214,7 @@ struct FirstDayStep: View {
         case .ready: ("Everything is ready", "You already have enough nights for all of it. Here is what each tab is for.")
         case .nights(let n): ("Most of it works today", "Recovery needs \(Usual.need) nights with your watch on. You have \(n), so \(Usual.need - n == 1 ? "one more" : "\(Usual.need - n) more") to go.")
         case .newWatch: ("Wear your watch tonight", "Your steps and workouts are here now. Sleep and heart fill in overnight.")
-        case .phone: ("A lot works with just your iPhone", "Sleep and heart need an Apple Watch. Everything else starts today.")
+        case .phone: ("A lot works with just your iPhone", "Sleep, heart and energy need an Apple Watch. Everything else starts today.")
         case .nothing: ("You can start right away", "Nothing came in from Apple Health. Today shows you how to share it when you like.")
         }
     }

@@ -46,14 +46,8 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
     /// While someone is pregnant, comparing nights with "usual" only worries them.
     var expecting: Bool { records.follows(.pregnancy) && records.pregnancy.map { $0.born == nil } ?? false }
     /// What Apple Health can answer for this person. The first day and Today are built around it.
-    enum Have: Equatable { case ready, nights(Int), newWatch, phone, nothing }
-    var have: Have {
-        let n = a.nightsSoFar
-        if n >= Usual.need { return .ready }
-        if n > 0 { return .nights(n) }
-        if data.isEmpty { return .nothing }
-        return watchPaired || a.data.latest(.restingHeart, upTo: today).map { today - $0.day < 30 } ?? false || a.data.heart[today]?.high.contains { $0 > 0 } ?? false ? .newWatch : .phone
-    }
+    typealias Have = HealthHas
+    var have: Have { a.has(nothingFromHealth: data.isEmpty, watchPaired: watchPaired) }
     func tip(_ id: String) -> Bool { !(records.settings.tipsSeen?.contains(id) ?? false) }
     func closeTip(_ id: String) { change { $0.settings.tipsSeen = ($0.settings.tipsSeen ?? []).union([id]) } }
     var isEvening: Bool { calendar.component(.hour, from: now) >= 18 }
@@ -160,7 +154,7 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
     }
     private func save() {
         guard !isExample else { return }
-        do { try store.save(records) } catch { toast = "This couldn’t be saved. Check that your phone has space left." }
+        do { try store.save(records) } catch { toast = "This couldn’t be saved. Check that your iPhone has space left." }
     }
     func say(_ s: String) { toast = s }
 

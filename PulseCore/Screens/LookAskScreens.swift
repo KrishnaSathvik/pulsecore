@@ -197,7 +197,7 @@ struct AskView: View {
             PageScroll {
                 VStack(alignment: .leading, spacing: 16) {
                     if items.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) { Text("What would you like to know?").font(.title.weight(.bold)); Text("Answers come from your own data, and never leave this phone.").font(.callout).foregroundStyle(Ink.sub) }.padding(.horizontal, 4)
+                        VStack(alignment: .leading, spacing: 6) { Text("What would you like to know?").font(.title.weight(.bold)); Text("Answers come from your own data, and never leave this iPhone.").font(.callout).foregroundStyle(Ink.sub) }.padding(.horizontal, 4)
                         VStack(spacing: 10) { ForEach(Array(zip(Analysis.starterQuestions, looks)), id: \.0) { q, l in Button { ask(q) } label: { HStack(spacing: 14) { Image(systemName: l.0).font(.body.weight(.semibold)).foregroundStyle(l.1.darkInk ? Color(hex: 0x231500) : .white).frame(width: 42, height: 42).background(l.1.darkInk ? AnyShapeStyle(l.1.mark) : AnyShapeStyle(l.1.field), in: .rect(cornerRadius: 13, style: .continuous)); Text(q).font(.body.weight(.semibold)).foregroundStyle(Ink.main).multilineTextAlignment(.leading); Spacer(minLength: 0); Chevron() }.padding(10).padding(.trailing, 8).background(Ink.card, in: .rect(cornerRadius: 22, style: .continuous)) }.buttonStyle(CardPress()).accessibilityIdentifier("ask-\(q)") } }
                     }
                     ForEach(items) { x in

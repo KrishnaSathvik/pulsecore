@@ -30,6 +30,9 @@ import PulseEngine
     func elapsed(_ d: Date) -> TimeInterval { builder?.elapsedTime(at: d) ?? kept?.elapsed(d) ?? 0 }
 
     func begin(_ a: Activity, _ n: String, _ s: String) async {
+        // A second tap, or the app coming forward after Apple's Health question, must not start or bring back a second workout.
+        guard !running, !looking else { return }
+        looking = true; defer { looking = false }
         problem = nil; note = nil
         #if DEBUG
         // The simulator has no heart rate, and pictures can't answer Apple's Health question.

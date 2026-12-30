@@ -8,7 +8,7 @@ struct TodayView: View {
         let a = m.a, t = a.today, have: AppModel.Have = m.isExample ? .ready : m.have, reading = if case .reading = m.importing { true } else { false }
         PageScroll {
             VStack(spacing: 14) {
-                Tip(id: "today", text: "This is your day at a glance: how rested you are, last night, and your energy. Tap anything to see more.")
+                Tip(id: "today", text: have == .ready ? "This is your day at a glance: how rested you are, last night and your energy. Tap anything to see more." : have == .nothing || have == .phone ? "This is where your day shows up. Start with anything below. It gets more useful with every day you add." : "This is your day at a glance. It fills in as your watch records more. Tap anything to see more.")
                 if case .reading(let p, let s) = m.importing { ImportCard(share: p, text: s) }
                 switch have {
                 case .nothing: if !reading { NoHealthCard() }
@@ -168,7 +168,7 @@ struct MorningHero: View {
         let w = m.a.words
         switch state {
         case .ready(let r): return w.recoveryWhy(r) + " " + w.recoveryAdvice(r)
-        case .learning(let n, let k): return "PulseCore compares you with yourself, so Recovery, how rested your body is, needs \(k) nights with your watch on. \(k - n == 1 ? "One more" : "\(k - n) more") to go. The rest already works."
+        case .learning(let n, let k): return "Recovery will show how rested your body is, next to what is usual for you. It needs \(k) nights with your watch on, so \(k - n == 1 ? "one more" : "\(k - n) more") to go. The rest already works."
         case .onBreak(let b): return (b.to.map { "Until \(w.date($0)). " } ?? "") + "No scores, goals or reminders. These days won’t count toward your usual."
         case .notSuited: return "Your heart rate and temperature change on purpose now, so there is no recovery score. Sleep and heart are still here."
         case .noNight: return "Recovery comes from what your watch sees while you sleep. Wear it tonight and it will be here in the morning."
@@ -224,7 +224,7 @@ struct UnusualCard: View {
     var body: some View {
         NavigationLink(value: Route.unusual(u.day)) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 5) { Image(systemName: "exclamationmark.bubble.fill"); Text("Different from your usual"); Spacer(); Image(systemName: "chevron.right").font(.caption.weight(.bold)) }.font(.subheadline.weight(.semibold))
+                HStack(spacing: 5) { Image(systemName: "exclamationmark.bubble.fill"); Text("Something’s different"); Spacer(); Image(systemName: "chevron.right").font(.caption.weight(.bold)) }.font(.subheadline.weight(.semibold))
                 Text(m.a.words.unusualTitle(u)).font(.title3.weight(.semibold))
                 ForEach(u.signs) { s in HStack { Text(m.a.words.signName(s.sign)); Spacer(); Image(systemName: s.distance > 0 ? "arrow.up" : "arrow.down").font(.footnote.weight(.bold)); Text(m.a.words.signValue(s)).fontWeight(.semibold) }.font(.subheadline) }
             }.foregroundStyle(.white).padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Tone.menopause.field, in: .rect(cornerRadius: 26, style: .continuous))
@@ -263,7 +263,7 @@ struct ImportCard: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Reading your history").font(.title3.weight(.semibold))
             ProgressView(value: share).tint(Tone.recovery.mark)
-            Text(text + ". The first time can take a few minutes. You can keep using your phone.").font(.subheadline).foregroundStyle(Ink.sub)
+            Text(text + ". The first time can take a few minutes. You can keep using your iPhone.").font(.subheadline).foregroundStyle(Ink.sub)
         }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous))
     }
 }
@@ -399,7 +399,7 @@ struct UnusualView: View {
                 HeroText(u.nights > 1 ? "This is night \(u.nights) in a row. Each bar shows how far it was from your usual." : "Each bar shows how far last night was from your usual.")
                 VStack(spacing: 18) { ForEach(u.signs) { s in FarBar(reading: s, words: w) } }.padding(.top, 22)
                 HeroNote("PulseCore can’t tell you why. It isn’t a medical check.")
-            } else { HeroTitle("Nothing unusual now"); HeroText("Everything your watch measured last night was in your usual range.") }
+            } else { HeroTitle("Nothing is different now"); HeroText("Everything your watch measured last night was in your usual range.") }
         } cards: {
             if a.unusual(day) != nil {
                 let note = m.records.signNotes[day] ?? SignNote(reasons: [], note: "")

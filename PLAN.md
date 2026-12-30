@@ -58,7 +58,7 @@ true is shown at once: last night's sleep, resting heart rate, movement. Recover
 **An ordinary day.** Open, read one sentence, tap how you feel, close. Under a minute. In the evening Today turns
 to the day you had and when to go to bed.
 
-**Something unusual.** A card appears on Today only when a sign is clearly outside this person's own range. It opens a
+**Something’s different.** A card appears on Today only when a sign is clearly outside this person's own range. It opens a
 screen with which sign, how far, for how many nights, what often goes along with it, a way to note what was going on, and
 when to talk to a doctor. It never names an illness.
 

@@ -69,7 +69,7 @@ struct DamagedView: View {
         VStack(alignment: .leading, spacing: 14) {
             Spacer()
             Text("Your notes couldn’t be opened").font(.title.weight(.bold))
-            Text("The file may be damaged, or your phone may still be locked. Unlock your phone and open PulseCore again. Nothing has been deleted.").foregroundStyle(Ink.sub)
+            Text("The file may be damaged, or your iPhone may still be locked. Unlock your iPhone and open PulseCore again. Nothing has been deleted.").foregroundStyle(Ink.sub)
             Spacer()
             Button("Delete my notes and start again", role: .destructive) { sure = true }.buttonStyle(QuietButton())
         }.padding(24).frame(maxWidth: .infinity, alignment: .leading).background(Ink.page)

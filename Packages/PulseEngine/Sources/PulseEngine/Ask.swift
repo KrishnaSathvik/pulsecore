@@ -51,7 +51,7 @@ public extension Analysis {
         if has("steps", "walk", "move") { return askSteps() }
         if has("recover", "rest", "ready", "push", "today", "feel") { return askRecovery() }
         if has("period", "cycle") { return askCycle() }
-        return .init(title: "I can’t answer that from your data", lines: ["I can only use what this phone has recorded or what you wrote down. Try one of these."], basis: "", next: Array(Self.starterQuestions.prefix(5)))
+        return .init(title: "I can’t answer that from your data", lines: ["I can only use what this iPhone has recorded or what you wrote down. Try one of these."], basis: "", next: Array(Self.starterQuestions.prefix(5)))
     }
 
     private func urgent(_ mind: Bool) -> AskAnswer {
@@ -68,7 +68,7 @@ public extension Analysis {
             ([" rem"], "REM is the part of sleep when you dream most", ["It comes mostly toward the morning, so a short night cuts it first."], .sleep),
             (["deep sleep"], "Deep sleep is when it’s hardest to wake you", ["Most of it comes in the first hours of the night."], .sleep),
             (["fitness", "vo2"], "Fitness is how much oxygen your body can use when you work hard", ["Your watch estimates it from walks, runs and hikes outside. Higher is fitter, and it changes slowly."], .fitness),
-            (["usual"], "Your usual range is what is normal for you", ["It covers the middle 80% of your own last 60 days. About one day in five will be outside it without anything being wrong."], .how)
+            (["usual"], "Your usual range is what is normal for you", ["It is where most of your last 60 days fall. About one day in five is outside it without anything being wrong."], .how)
         ]
         return all.first { $0.0.contains { t.contains($0) } }.map { .init(title: $0.1, lines: $0.2, go: $0.3, goName: "See yours", basis: "A definition, not a result.", next: ["How did I sleep?", "Why is my recovery like this?"]) }
     }
@@ -156,7 +156,7 @@ public extension Analysis {
     }
     private func askLabs(_ t: String) -> AskAnswer {
         let l = records.latestLabs
-        guard !l.isEmpty else { return .init(title: "No lab results yet", lines: ["You can add a report from a photo or a PDF. It is read on this phone."], go: .labs, goName: "Add a report", basis: "", next: Array(Self.starterQuestions.prefix(3))) }
+        guard !l.isEmpty else { return .init(title: "No lab results yet", lines: ["You can add a report from a photo or a PDF. It is read on this iPhone."], go: .labs, goName: "Add a report", basis: "", next: Array(Self.starterQuestions.prefix(3))) }
         if let m = Marker.all.filter({ m in l[m.id] != nil && (m.aliases + [m.name.lowercased()]).contains { t.contains(" " + $0) } }).max(by: { $0.name.count < $1.name.count }), let r = l[m.id] {
             let h = records.labHistory(m.id)
             var x = [m.about, rangeLine(r.value)]
@@ -186,7 +186,7 @@ public extension Analysis {
         let x = data.series(.steps, today - 7, today - 1).map(\.value)
         guard x.count >= 3 else { return none("There are too few days with steps.", .movement) }
         let u = Stats.median(data.series(.steps, today - 67, today - 8).map(\.value))
-        return .init(title: "About \(words.number((Stats.mean(x) / 100).rounded() * 100)) steps a day this week", lines: u > 0 ? ["Your usual is around \(words.number((u / 100).rounded() * 100))."] : [], go: .movement, goName: "See your movement", basis: "From your phone and watch.", next: ["Am I training more than usual?"])
+        return .init(title: "About \(words.number((Stats.mean(x) / 100).rounded() * 100)) steps a day this week", lines: u > 0 ? ["Your usual is around \(words.number((u / 100).rounded() * 100))."] : [], go: .movement, goName: "See your movement", basis: "From your iPhone and watch.", next: ["Am I training more than usual?"])
     }
     private func askCycle() -> AskAnswer {
         guard records.follows(.cycle) else { return .init(title: "You aren’t following your cycle", lines: ["You can switch it on under Body, Add to Body."], basis: "", next: Array(Self.starterQuestions.prefix(3))) }

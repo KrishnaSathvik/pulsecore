@@ -17,6 +17,8 @@ import PulseEngine
     /// The finished workout, until its result has been looked at.
     var finished: Workout?
     private(set) var problem: String?
+    /// Waiting for Apple Health to answer or to start recording.
+    private(set) var starting = false
     /// Set when the app was closed in the middle and the workout could not go on. The time it was closed.
     private(set) var cutAt: Date?
 
@@ -45,21 +47,28 @@ import PulseEngine
     }
 
     func begin(_ a: PulseEngine.Activity, example: Bool) async {
-        guard !running else { return }
+        // A second tap while Apple Health is still answering must not start a second workout.
+        guard !running, !starting else { return }
+        starting = true; defer { starting = false }
         problem = nil; finished = nil; cutAt = nil; heart = nil; km = 0; kcal = 0; trace = []; seconds = [0, 0, 0, 0]; pausedFor = 0; pausedAt = nil; pretend = example
         if !example {
-            guard HKHealthStore.isHealthDataAvailable() else { problem = "This phone can’t record workouts."; return }
+            guard HKHealthStore.isHealthDataAvailable() else { problem = "This iPhone can’t record workouts."; return }
+            var opened: HKWorkoutSession?
             do {
                 try await store.requestAuthorization(toShare: [.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)], read: [.workoutType(), HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)])
                 let c = HKWorkoutConfiguration(); c.activityType = Self.type(a); c.locationType = [.walk, .run, .hike, .cycle].contains(a) ? .outdoor : .indoor
                 let s = try HKWorkoutSession(healthStore: store, configuration: c), b = s.associatedWorkoutBuilder()
                 b.dataSource = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: c); s.delegate = self; b.delegate = self
                 let now = Date.now
-                s.startActivity(with: now); try await b.beginCollection(at: now)
-                session = s; builder = b
-            } catch { problem = "The workout couldn’t start. PulseCore needs to be allowed to save workouts in Apple Health."; return }
+                opened = s; s.startActivity(with: now)
+                // Written down before anything else, so it can't be lost even if the phone closes the app this very second.
+                app?.store.keep(KeptWorkout(activity: a, start: now))
+                try await b.beginCollection(at: now)
+                session = s; builder = b; start = now
+            } catch { opened?.end(); app?.store.keep(nil as KeptWorkout?); problem = "The workout couldn’t start. PulseCore needs to be allowed to save workouts in Apple Health."; return }
         }
-        activity = a; start = .now
+        if example || start == nil { start = .now }
+        activity = a
         kept = KeptWorkout(activity: a, start: start!, example: example); note()
         showCard(); loop()
     }
@@ -74,7 +83,7 @@ import PulseEngine
 
     /// Called when the app opens. Goes on with the workout if it is still running, or sets it aside to be saved by `settle`.
     func bringBack(example: Bool) async {
-        guard !running, cut == nil, let app, var k = app.store.keptWorkout else { return }
+        guard !running, !starting, cut == nil, let app, var k = app.store.keptWorkout else { return }
         guard k.example == example else { if example { return }; app.store.keep(nil as KeptWorkout?); return }
         pretend = example
         if example {

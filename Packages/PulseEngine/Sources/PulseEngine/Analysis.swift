@@ -1,5 +1,19 @@
 import Foundation
 
+/// What Apple Health can answer for this person. The first day and Today are built around it.
+public enum HealthHas: Sendable, Equatable {
+    /// Enough nights for everything.
+    case ready
+    /// A watch worn at night, but fewer nights than recovery needs.
+    case nights(Int)
+    /// A watch, and no night with it yet.
+    case newWatch
+    /// Only what an iPhone records by itself.
+    case phone
+    /// Health was not shared, or it is empty.
+    case nothing
+}
+
 /// Everything worked out from one read of the data. Made once, then only looked at.
 public struct Analysis: Sendable {
     public let data: Dataset, records: Records, calendar: Calendar, now: Date, today: Day, words: Words
@@ -55,6 +69,15 @@ public struct Analysis: Sendable {
     }
 
     public func recovery(_ d: Day) -> RecoveryState { model.state(d, history: recoveryHistory) }
+    /// How much this person can see today. `nothingFromHealth` is asked separately, because typed-in notes are part of `data` here.
+    public func has(nothingFromHealth: Bool, watchPaired: Bool) -> HealthHas {
+        let n = nightsSoFar
+        if n >= Usual.need { return .ready }
+        if n > 0 { return .nights(n) }
+        if nothingFromHealth { return .nothing }
+        let lately = data.latest(.restingHeart, upTo: today).map { today - $0.day < 30 } ?? false, now = data.heart[today]?.high.contains { $0 > 0 } ?? false
+        return watchPaired || lately || now ? .newWatch : .phone
+    }
     /// Nights that count toward recovery so far, last night included.
     public var nightsSoFar: Int { model.nights(before: today) + (sleep[today] != nil && (data[.sleepingHeart, today] ?? data[.restingHeart, today]) != nil ? 1 : 0) }
     public func signs(_ d: Day) -> [SignReading] { Signs.readings(d, data, baseline) }

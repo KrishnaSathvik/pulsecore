@@ -12,7 +12,7 @@ struct LabsView: View {
     var body: some View {
         let w = m.words, l = m.records.latestLabs, out = l.filter { [.above, .below].contains($0.value.value.place) }, last = m.records.labs.map(\.day).max()
         SubjectPage(tone: .labs, title: "Lab results") {
-            if l.isEmpty { HeroTitle("Keep your lab results together"); HeroText("Take a photo of a report, choose a PDF, or type it in. It is read on this phone and stays here.") }
+            if l.isEmpty { HeroTitle("Keep your lab results together"); HeroText("Take a photo of a report, choose a PDF, or type it in. It is read on this iPhone and stays here.") }
             else {
                 HeroTitle(out.isEmpty ? "All in the lab’s range" : "\(w.count(out.count, "result is", "results are")) outside the lab’s range")
                 HeroText("The latest of each result" + (last.map { ", newest from \(w.dateYear($0))" } ?? "") + ".")
@@ -81,7 +81,7 @@ struct LabRow: View {
             // A name like TSH or ALT says nothing by itself.
             if let a = Marker.byID[value.marker]?.about { Text(a).font(.footnote).foregroundStyle(Ink.sub).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading) }
             LabBar(value: value)
-        }.padding(.vertical, 7).contentShape(.rect).accessibilityElement(children: .ignore).accessibilityLabel("\(Marker.byID[value.marker]?.name ?? value.printedName), \(Self.number(value.value, words)) \(value.unit), \(value.place == .inside ? "in range" : value.place == .above ? "above the range" : value.place == .below ? "below the range" : "no range")").accessibilityAddTraits(.isButton)
+        }.padding(.vertical, 7).contentShape(.rect).accessibilityElement(children: .ignore).accessibilityLabel("\(Marker.byID[value.marker]?.name ?? value.printedName), \(Self.number(value.value, words)) \(value.unit), \(value.place == .inside ? "in range" : value.place == .above ? "above the range" : value.place == .below ? "below the range" : "no range"). \(Marker.byID[value.marker]?.about ?? "")").accessibilityAddTraits(.isButton)
     }
     static func number(_ v: Double, _ w: Words) -> String { w.number(v, v == v.rounded() ? 0 : v < 10 && (v * 10).rounded() != v * 10 ? 2 : 1) }
 }
@@ -189,7 +189,7 @@ struct AddLabView: View {
                             choice("doc.fill", "Choose a PDF", "From Files, or saved from your lab’s site") { files = true }
                             choice("keyboard.fill", "Type it in", "For just a few results") { draft = .init(day: m.today, lab: "", rows: []) }.accessibilityIdentifier("typeLabs")
                             if m.isExample { choice("wand.and.stars", "Try a sample report", "A made-up page, to see how it works") { take(LabDraft.sample, nil) }.accessibilityIdentifier("sampleReport") }
-                            if busy { HStack(spacing: 10) { ProgressView(); Text("Reading it on this phone") }.padding(.top, 10) }
+                            if busy { HStack(spacing: 10) { ProgressView(); Text("Reading it on this iPhone") }.padding(.top, 10) }
                             if let p = problem { Text(p).font(.subheadline.weight(.medium)).foregroundStyle(Tone.heart.text).padding(.top, 6) }
                         }.padding(20)
                     }.background(Ink.page).navigationTitle("Add a report").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }

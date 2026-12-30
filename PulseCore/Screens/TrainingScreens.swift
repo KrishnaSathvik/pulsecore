@@ -181,7 +181,7 @@ struct AddWorkoutView: View {
     @Environment(AppModel.self) private var m
     var body: some View {
         SheetFrame(title: "Add a workout") {
-            big("figure.run", "Start a workout", "Walk, run, ride and more, recorded by this phone", "startWorkout") { m.sheet = .start }
+            big("figure.run", "Start a workout", "Walk, run, ride and more, recorded by this iPhone", "startWorkout") { m.sheet = .start }
             big("dumbbell.fill", "Strength", "Write down sets as you do them", "startLift") { m.sheet = .lift(nil) }
             big("clock.arrow.circlepath", "Add a past workout", "Something you did without your watch", "addPast") { m.sheet = .past }
         }.presentationDetents([.medium, .large])
@@ -197,8 +197,9 @@ struct StartWorkoutView: View {
         SheetFrame(title: "Start a workout") {
             Text("Heart rate shows up if your watch, earbuds or chest strap sends it to your iPhone.").font(.subheadline).foregroundStyle(Ink.sub)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) { ForEach(list, id: \.self) { k in
-                Button { Task { await m.workout.begin(k, example: m.isExample); if m.workout.running { m.sheet = .live } } } label: { VStack(alignment: .leading, spacing: 14) { Image(systemName: k.symbol).font(.title.weight(.semibold)); Text(m.words.choice(k)).font(.headline).lineLimit(1).minimumScaleFactor(0.7) }.foregroundStyle(.white).padding(16).frame(maxWidth: .infinity, minHeight: 104, alignment: .leading).background(Tone.training.field, in: .rect(cornerRadius: 24, style: .continuous)) }.buttonStyle(CardPress()).accessibilityIdentifier("start-\(k.rawValue)")
+                Button { Task { await m.workout.begin(k, example: m.isExample); if m.workout.running { m.sheet = .live } } } label: { VStack(alignment: .leading, spacing: 14) { Image(systemName: k.symbol).font(.title.weight(.semibold)); Text(m.words.choice(k)).font(.headline).lineLimit(1).minimumScaleFactor(0.7) }.foregroundStyle(.white).padding(16).frame(maxWidth: .infinity, minHeight: 104, alignment: .leading).background(Tone.training.field, in: .rect(cornerRadius: 24, style: .continuous)) }.buttonStyle(CardPress()).disabled(m.workout.starting).accessibilityIdentifier("start-\(k.rawValue)")
             } }
+            if m.workout.starting { HStack(spacing: 10) { ProgressView(); Text("Getting ready").font(.subheadline.weight(.medium)).foregroundStyle(Ink.sub) } }
             if let p = m.workout.problem { Text(p).font(.subheadline.weight(.medium)).foregroundStyle(Tone.heart.text) }
         }
     }
