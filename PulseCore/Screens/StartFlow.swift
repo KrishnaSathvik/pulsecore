@@ -31,7 +31,8 @@ struct StartFlow: View {
             let p = await m.health.profile()
             draft.profile.birthYear = p.birthYear; draft.profile.sex = p.sex; draft.profile.height = p.height
         }
-        path.append(.about)
+        // Skip works while Health is still answering, so this step may already be behind.
+        if path.last == .health { path.append(.about) }
     }
 }
 

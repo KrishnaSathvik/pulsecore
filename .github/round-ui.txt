@@ -1,1 +1,1 @@
-ui:FirstOpenTests/testHealthPartly ui:WidgetTests/testWorkoutOnTheLockScreen
+none
