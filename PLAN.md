@@ -94,7 +94,7 @@ Bedtime is part of Sleep. "The future band" is dropped.
 
 ## 5. What Apple Health gives
 
-Checked against Apple's HealthKit documentation and the iOS 27.2 SDK (see `Docs/healthkit.md` for the full table).
+Checked against Apple's HealthKit documentation and the iOS 27.2 SDK (the full table is in `Docs/healthkit.md`).
 
 | Data | Type | From | Notes |
 |---|---|---|---|
@@ -107,10 +107,10 @@ Checked against Apple's HealthKit documentation and the iOS 27.2 SDK (see `Docs/
 | Heart recording | `HKElectrocardiogram` | iOS 14 | Apple's result is shown as Apple wrote it |
 | Breathing, oxygen, wrist temperature | `respiratoryRate`, `oxygenSaturation`, `appleSleepingWristTemperature` | iOS 8, 8, 16 | |
 | Fitness | `vo2Max`, `heartRateRecoveryOneMinute` | iOS 11, 16 | |
-| Workouts and zones | `HKWorkout`, `HKWorkoutZoneGroup` | iOS 8, 27 | own zones where Apple's are missing |
+| Workouts | `HKWorkout` | iOS 8 | Easy, steady, hard and very hard are PulseCore's own levels, the same for every workout |
 | Workouts on iPhone | `HKWorkoutSession` | iOS 26 on iPhone | live workout without a watch |
 | Walking quality | `walkingSpeed`, `walkingStepLength`, `walkingAsymmetryPercentage`, `appleWalkingSteadiness` | iOS 14 to 15 | |
-| Cycle, pregnancy, menopause | `menstrualFlow`, `pregnancy`, `menopausalState` | iOS 9, 14.3, 27 | only if the person follows it |
+| Period | `menstrualFlow`, `intermenstrualBleeding` | iOS 9 | only if the person follows it. Due date, birth and menopause are typed in |
 | Food, weight, blood pressure, daylight, noise | dietary types, `bodyMass`, `bloodPressure`, `timeInDaylight`, audio exposure | | |
 
 Not available to other apps: Apple's sleep score, Readiness and Health Age. Apple does not say whether reading was allowed.
