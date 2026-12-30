@@ -5,12 +5,13 @@ import PulseEngine
 // MARK: Body tab
 
 struct BodyView: View {
+    @Environment(\.dynamicTypeSize) private var size
     @Environment(AppModel.self) private var m
     var body: some View {
         let a = m.a, t = a.today, w = a.words, follow = m.records.settings.follows
         PlainPage(title: "Body", large: true) {
             if m.data.isEmpty, !m.isExample { NoHealthCard() }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: size.isAccessibilitySize ? 1 : 2), spacing: 12) {
                 if follow.contains(.sleep) {
                     let x = a.sleep.recent(7, upTo: t)
                     Tile(tone: .sleep, icon: "moon.stars.fill", label: "Sleep", value: x.isEmpty ? "None yet" : w.hm(Stats.mean(x.map(\.asleep))), unit: x.isEmpty ? nil : "a night", to: .sleep(t)) { TinyBars(values: days(t - 6, t).map { a.sleep[$0]?.asleep }, ink: .white) }
@@ -137,7 +138,7 @@ struct SleepView: View {
                     if u.allSatisfy({ $0 != nil }) {
                         let out = zip(p, u).filter { !$1!.contains(n.main.minutes($0.1)) }
                         Card(tone: .sleep, icon: "moon.stars.fill", label: "Next to your usual", title: out.isEmpty ? "Every part was a normal amount" : out.count == 1 ? "\(out[0].0.0 == "Awake" ? "Time awake" : out[0].0.0 + " sleep") was \(n.main.minutes(out[0].0.1) > out[0].1!.high ? "longer" : "shorter") than usual" : "Some parts were different from usual") {
-                            VStack(spacing: 14) { ForEach(Array(zip(p, u)), id: \.0.0) { q, r in HStack(spacing: 10) { Text(q.0).font(.subheadline.weight(.medium)).foregroundStyle(Ink.sub).frame(width: 54, alignment: .leading); RangeBar(low: r!.low, high: r!.high, value: n.main.minutes(q.1), span: 0...max(r!.high * 1.45, n.main.minutes(q.1) * 1.05)); Text(w.hm(n.main.minutes(q.1))).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).frame(width: 64, alignment: .trailing) }.accessibilityElement(children: .combine) } }
+                            VStack(spacing: 14) { ForEach(Array(zip(p, u)), id: \.0.0) { q, r in HStack(spacing: 10) { Text(q.0).font(.subheadline.weight(.medium)).foregroundStyle(Ink.sub).frame(width: 54, alignment: .leading); RangeBar(low: r!.low, high: r!.high, value: n.main.minutes(q.1), span: 0...max(r!.high * 1.45, n.main.minutes(q.1) * 1.05)); Text(w.hm(n.main.minutes(q.1))).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).frame(width: 64, alignment: .trailing) }.drawnText().accessibilityElement(children: .combine) } }
                             Legend(items: [.init(Tone.sleep.soft, "Your usual range"), .init(Color(0x1B3FC0, 0xFFFFFF), day == a.today ? "Last night" : "This night")])
                         }
                     }

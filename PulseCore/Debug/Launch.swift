@@ -101,7 +101,7 @@ enum Tall {
         w.overrideUserInterfaceStyle = dark ? .dark : .light; w.frame = .init(x: 0, y: 0, width: 402, height: most); h.view.frame = w.bounds
         h.additionalSafeAreaInsets = .init(top: max(0, 62 - w.safeAreaInsets.top), left: 0, bottom: 0, right: 0)
         w.rootViewController = h; w.makeKeyAndVisible(); try? await Task.sleep(for: .milliseconds(350))
-        let tall = max(874, page.height + x.2), view = min(most, tall)
+        let tall = max(874, page.height + x.2 + (big ? 70 : 0)), view = min(most, tall)
         w.frame.size.height = view; try? await Task.sleep(for: .milliseconds(850))
         let f = UIGraphicsImageRendererFormat(); f.scale = 2
         func shot() -> UIImage { UIGraphicsImageRenderer(bounds: w.bounds, format: f).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: true) } }

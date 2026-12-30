@@ -1,1 +1,1 @@
-tall-light ui:WalkTests ui:FirstOpenTests watch ui:WidgetTests
+tall-light tall-big ui:WalkTests ui:FirstOpenTests watch ui:WidgetTests

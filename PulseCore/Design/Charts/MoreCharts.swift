@@ -24,7 +24,7 @@ struct EffortWeek: View {
             .chartXAxis { AxisMarks { v in AxisValueLabel { if let s = v.as(String.self) { Text(s).font(.caption.weight(s == words.shortWeekday(today) ? .bold : .medium)).foregroundStyle(.white.opacity(s == words.shortWeekday(today) ? 1 : 0.86)) } } } }
             .chartYAxis { AxisMarks(position: .trailing, values: top > 100 ? [0, 60, 120] : [0, 30, 60]) { v in AxisGridLine().foregroundStyle(.white.opacity(0.17)); AxisValueLabel { if let x = v.as(Int.self) { Text(x == 0 ? "0" : "\(x) min").font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
             .frame(height: 222)
-            .accessibilityElement(children: .ignore).accessibilityLabel(days.map { "\(words.weekday($0.day)): \($0.total > 0 ? "\(Int($0.total.rounded())) minutes" : "rest")" }.joined(separator: ". "))
+            .drawnText().accessibilityElement(children: .ignore).accessibilityLabel(days.map { "\(words.weekday($0.day)): \($0.total > 0 ? "\(Int($0.total.rounded())) minutes" : "rest")" }.joined(separator: ". "))
             EffortKey(effort: (0..<4).map { i in days.reduce(0) { $0 + $1.effort[i] } }, onField: true)
         }
     }
@@ -70,7 +70,7 @@ struct ActiveCalendar: View {
             HStack(spacing: 10) { Text("Minutes active").foregroundStyle(Ink.axis); ForEach(Array(["Rest", "10+", "30+", "50+"].enumerated()), id: \.offset) { i, t in HStack(spacing: 4) { RoundedRectangle(cornerRadius: 4).fill(Ink.greens[i]).frame(width: 13, height: 13); Text(t).foregroundStyle(Ink.sub) } } }.font(.caption2.weight(.medium)).padding(.leading, 32)
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .accessibilityElement(children: .ignore).accessibilityLabel("Active days over the last \(weeks) weeks. \(minutes.filter { $0.key >= first && $0.value >= 10 }.count) days with 10 minutes or more.")
+        .drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Active days over the last \(weeks) weeks. \(minutes.filter { $0.key >= first && $0.value >= 10 }.count) days with 10 minutes or more.")
     }
 }
 
@@ -93,7 +93,7 @@ struct PaceAndHeart: View {
             .frame(height: 96)
             Text("Beats a minute").font(.caption.weight(.semibold)).foregroundStyle(Ink.main).padding(.top, 6)
             HeartLine(x: dist, heart: Array(workout.heart.prefix(n)), end: end, top: top) { $0 == 0 ? "Start" : words.number($0) + " " + (words.metric ? "km" : $0 == 1 ? "mile" : "miles") }
-        }.accessibilityElement(children: .ignore).accessibilityLabel("Pace stayed near \(words.pace(mid / words.unitKm)) a \(words.distanceUnit). Heart rate rose to \(top).")
+        }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Pace stayed near \(words.pace(mid / words.unitKm)) a \(words.distanceUnit). Heart rate rose to \(top).")
     }
 }
 struct HeartLine: View {
@@ -124,13 +124,13 @@ struct SplitBars: View {
         VStack(spacing: 8) {
             ForEach(splits) { s in
                 HStack(spacing: 10) {
-                    Text(s.part >= 0.99 ? "\(s.n)" : words.number(Double(s.n - 1) + s.part, 1)).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.sub).frame(width: 30, alignment: .leading)
+                    Text(s.part >= 0.99 ? "\(s.n)" : words.number(Double(s.n - 1) + s.part, 1)).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.sub).frame(width: 30, alignment: .leading).drawnText()
                     GeometryReader { g in
                         Capsule().fill(LinearGradient(colors: s.n == fast?.n ? [Tone.training.mark, Color(0x137A3A, 0x7DF09A)] : [Tone.training.soft.opacity(0.55), Tone.training.mark.opacity(0.65)], startPoint: .leading, endPoint: .trailing)).frame(width: g.size.width * CGFloat(0.45 + 0.55 * s.minutes / slow))
                     }.frame(height: 24)
                     Text(words.pace(s.minutes / words.unitKm)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.main).frame(width: 46, alignment: .trailing)
                     if let h = s.heart { Text("\(Int(h.rounded()))").font(.subheadline).monospacedDigit().foregroundStyle(Ink.sub).frame(width: 34, alignment: .trailing) }
-                }.accessibilityElement(children: .ignore).accessibilityLabel("\(words.distanceUnit) \(s.n), \(words.pace(s.minutes / words.unitKm))" + (s.heart.map { ", heart rate \(Int($0))" } ?? ""))
+                }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel("\(words.distanceUnit) \(s.n), \(words.pace(s.minutes / words.unitKm))" + (s.heart.map { ", heart rate \(Int($0))" } ?? ""))
             }
         }
     }
@@ -154,7 +154,7 @@ struct LiftSteps: View {
         .chartYScale(domain: lo...hi)
         .chartXAxis { AxisMarks(values: .stride(by: .month)) { v in AxisValueLabel(format: .dateTime.month(.abbreviated)).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in AxisGridLine().foregroundStyle(.white.opacity(0.17)); AxisValueLabel().font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }
-        .frame(height: 220).accessibilityElement(children: .ignore).accessibilityLabel("Estimated single lift, from \(words.number(v.first ?? 0)) to \(words.number(v.last ?? 0)) \(words.weightUnit)")
+        .frame(height: 220).drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Estimated single lift, from \(words.number(v.first ?? 0)) to \(words.number(v.last ?? 0)) \(words.weightUnit)")
     }
 }
 
@@ -166,10 +166,10 @@ struct MuscleBars: View {
         VStack(spacing: 10) {
             ForEach(Muscle.allCases.sorted { (sets[$0] ?? 0) > (sets[$1] ?? 0) }, id: \.self) { m in
                 HStack(spacing: 10) {
-                    Text(m.rawValue.capitalized).font(.subheadline.weight(.medium)).foregroundStyle(Ink.main).frame(width: 82, alignment: .leading)
+                    Text(m.rawValue.capitalized).font(.subheadline.weight(.medium)).foregroundStyle(Ink.main).frame(width: 82, alignment: .leading).drawnText()
                     HStack(spacing: 3) { ForEach(0..<max(0, sets[m] ?? 0), id: \.self) { _ in RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Tone.training.mark.gradient).frame(maxWidth: 14) }; Spacer(minLength: 0) }.frame(height: 20)
                     Text("\(sets[m] ?? 0)").font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).frame(width: 28, alignment: .trailing)
-                }.accessibilityElement(children: .ignore).accessibilityLabel("\(m.rawValue), \(sets[m] ?? 0) sets").opacity(top > 0 ? 1 : 0)
+                }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel("\(m.rawValue), \(sets[m] ?? 0) sets").opacity(top > 0 ? 1 : 0)
             }
         }
     }
@@ -207,7 +207,7 @@ struct TwoSides: View {
             }
             .frame(height: 262)
             if scatter { Text("Minutes walked that day").font(.footnote.weight(.medium)).opacity(0.88).frame(maxWidth: .infinity) }
-        }.accessibilityElement(children: .ignore).accessibilityLabel("\(sides.with): typically \(words.outcomeValue(pattern.outcome, pattern.withMiddle)). \(sides.without): typically \(words.outcomeValue(pattern.outcome, pattern.withoutMiddle)).")
+        }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel("\(sides.with): typically \(words.outcomeValue(pattern.outcome, pattern.withMiddle)). \(sides.without): typically \(words.outcomeValue(pattern.outcome, pattern.withoutMiddle)).")
     }
     private func spread(_ i: Int) -> Double { var r = Seeded(UInt64(i) &+ 3); return (r.unit() - 0.5) * 0.7 }
     @ChartContentBuilder private func bar(from a: Double, to b: Double, at y: Double, left: Bool) -> some ChartContent {
@@ -234,7 +234,7 @@ struct MirrorBars: View {
                     side(b.with, top, [Tone.training.soft, Color(0x17A561, 0x35C776)], left: true)
                     Text(b.name).font(.footnote.weight(.medium)).foregroundStyle(Ink.sub).multilineTextAlignment(.center).frame(width: 96)
                     side(b.without, top, [Color(0x3D7BF2, 0x5B93FA), Color(0x8FB8FF, 0xA9C8FF)], left: false)
-                }.accessibilityElement(children: .ignore).accessibilityLabel("\(b.name): \(b.with) days with, \(b.without) without")
+                }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel("\(b.name): \(b.with) days with, \(b.without) without")
             }
         }
     }
@@ -261,7 +261,7 @@ struct PlanDots: View {
                     if let d = done[i] { Image(systemName: d == p ? "checkmark" : "minus").font(.system(size: 12, weight: .heavy)).foregroundStyle(p ? .white : Ink.axis) }
                 }.frame(width: 28, height: 28).overlay { if i == today { Circle().strokeBorder(Ink.main, lineWidth: 2).padding(-3.5) } }
             }
-        }.accessibilityElement(children: .ignore).accessibilityLabel("\(plan.count) days, \(plan.filter { $0 }.count) of them with it")
+        }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel("\(plan.count) days, \(plan.filter { $0 }.count) of them with it")
     }
 }
 
@@ -281,7 +281,7 @@ struct WeightChart: View {
         .chartYScale(domain: lo...hi).chartXScale(domain: a.n...max(b.n + 1, a.n + 2))
         .chartXAxis { AxisMarks(values: ticks(a, b)) { v in AxisValueLabel { if let n = v.as(Int.self) { Text(b - a > 60 ? String(Words.months[Day(n).month - 1].prefix(3)) : words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in AxisGridLine().foregroundStyle(.white.opacity(0.17)); AxisValueLabel().font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }
-        .frame(height: 232).accessibilityElement(children: .ignore).accessibilityLabel("Weekly average weight, now \(smooth.last.map { words.weight($0.value) } ?? "unknown")")
+        .frame(height: 232).drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Weekly average weight, now \(smooth.last.map { words.weight($0.value) } ?? "unknown")")
     }
     private func ticks(_ a: Day, _ b: Day) -> [Int] { if b - a <= 60 { return stride(from: a.n, to: b.n, by: max(1, (b - a) / 4)).map { $0 } }; var o: [Int] = [], d = a.nextMonthStart; while d < b { o.append(d.n); d = d.nextMonthStart }; let k = max(1, o.count / 5); return o.enumerated().filter { $0.offset % k == 0 }.map(\.element) }
 }
@@ -294,7 +294,7 @@ struct SplitBar: View {
         VStack(alignment: .leading, spacing: 14) {
             GeometryReader { g in HStack(spacing: 3) { ForEach(parts) { p in RoundedRectangle(cornerRadius: 12, style: .continuous).fill(p.color).frame(width: max(8, (g.size.width - 6) * p.share)).overlay { if p.share > 0.13 { Text("\(Int((p.share * 100).rounded()))%").font(.subheadline.weight(.bold)).foregroundStyle(.black.opacity(0.78)) } } } } }.frame(height: 62)
             HStack(alignment: .top) { ForEach(parts) { p in VStack(alignment: .leading, spacing: 1) { HStack(spacing: 5) { Circle().fill(p.color).frame(width: 10, height: 10); Text(p.name).font(.footnote.weight(.medium)).opacity(0.88) }; Text(p.amount).font(.headline) }.frame(maxWidth: .infinity, alignment: .leading) } }
-        }.accessibilityElement(children: .ignore).accessibilityLabel(parts.map { "\($0.name) \($0.amount)" }.joined(separator: ", "))
+        }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel(parts.map { "\($0.name) \($0.amount)" }.joined(separator: ", "))
     }
 }
 
@@ -305,19 +305,31 @@ struct DayBars: View {
     var onField = false, today: Day
     let show: (Double) -> String
     var body: some View {
-        let ink = onField ? tone.ink : Ink.main, top = max(bars.compactMap(\.value).max() ?? 1, high ?? 0) * 1.16, best = bars.max { ($0.value ?? 0) < ($1.value ?? 0) }
+        let ink: Color = onField ? tone.ink : Ink.main, soft: Color = onField ? ink : tone.mark
+        let v: [Double] = bars.compactMap(\.value), most: Double = v.max() ?? 0, top: Double = max(most, high ?? 0, 1) * 1.16
+        let best: Day? = bars.first { $0.value == most }?.day
+        let many: Bool = bars.count > 8, wide: MarkDimension = .fixed(bars.count > 10 ? 6.5 : 26)
+        let first: Int = bars.first?.day.n ?? 0, last: Int = bars.last?.day.n ?? 1
+        let ticks: [Int] = many ? Array(stride(from: first, through: last, by: 7)) : bars.map(\.day.n)
+        let spoken: String = bars.compactMap { b in b.value.map { "\(words.weekday(b.day)) \(show($0))" } }.joined(separator: ", ")
         Chart {
-            if let l = low, let h = high { RectangleMark(yStart: .value("", l), yEnd: .value("", h)).foregroundStyle((onField ? ink : tone.mark).opacity(0.15)).cornerRadius(6) }
+            if let l = low, let h = high { RectangleMark(yStart: .value("", l), yEnd: .value("", h)).foregroundStyle(soft.opacity(0.15)).cornerRadius(6) }
             ForEach(bars) { b in
-                BarMark(x: .value("", b.day.n), y: .value("", b.value ?? 0), width: .fixed(bars.count > 10 ? 6.5 : 26)).cornerRadius(bars.count > 10 ? 3 : 8)
-                    .foregroundStyle(onField ? AnyShapeStyle(ink.opacity(b.day == today ? 0.55 : 0.95)) : AnyShapeStyle(LinearGradient(colors: [tone.soft, tone.mark], startPoint: .top, endPoint: .bottom)))
-                    .annotation(position: .top, spacing: 3) { if bars.count <= 8 || b.id == best?.id, let v = b.value { Text(show(v)).font(.caption.weight(.bold)).foregroundStyle(ink).fixedSize() } }
+                BarMark(x: .value("", b.day.n), y: .value("", b.value ?? 0), width: wide).cornerRadius(many ? 3 : 8)
+                    .foregroundStyle(fill(b))
+                    .annotation(position: .top, spacing: 3) { if !many || b.day == best, let v = b.value { Text(show(v)).font(.caption.weight(.bold)).foregroundStyle(ink).fixedSize() } }
             }
         }
         .chartYScale(domain: 0...top).chartYAxis(.hidden)
-        .chartXScale(domain: (Double(bars.first?.day.n ?? 0) - 0.5)...(Double(bars.last?.day.n ?? 1) + 0.5))
-        .chartXAxis { AxisMarks(values: bars.count <= 8 ? bars.map(\.day.n) : bars.enumerated().filter { $0.offset % 7 == 0 }.map(\.element.day.n)) { v in AxisValueLabel(anchor: .top, horizontalSpacing: 0) { if let n = v.as(Int.self) { Text(bars.count <= 8 ? words.shortWeekday(Day(n)) : words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(onField ? ink.opacity(0.86) : Ink.axis).fixedSize() } } } }
-        .frame(height: 170).accessibilityElement(children: .ignore).accessibilityLabel(bars.compactMap { b in b.value.map { "\(words.weekday(b.day)) \(show($0))" } }.joined(separator: ", "))
+        .chartXScale(domain: (Double(first) - 0.5)...(Double(last) + 0.5))
+        .chartXAxis { AxisMarks(values: ticks) { v in AxisValueLabel(anchor: .top, horizontalSpacing: 0) { if let n = v.as(Int.self) { name(n, many) } } } }
+        .frame(height: 170).drawnText().accessibilityElement(children: .ignore).accessibilityLabel(spoken)
+    }
+    private func name(_ n: Int, _ many: Bool) -> some View {
+        Text(many ? words.date(Day(n)) : words.shortWeekday(Day(n))).font(.caption.weight(.medium)).foregroundStyle(onField ? tone.ink.opacity(0.86) : Ink.axis).fixedSize()
+    }
+    private func fill(_ b: B) -> AnyShapeStyle {
+        onField ? AnyShapeStyle(tone.ink.opacity(b.day == today ? 0.55 : 0.95)) : AnyShapeStyle(LinearGradient(colors: [tone.soft, tone.mark], startPoint: .top, endPoint: .bottom))
     }
 }
 
@@ -356,13 +368,13 @@ struct CycleRows: View {
             ForEach(Array(l.enumerated()), id: \.offset) { _, c in
                 let bleed = book.periods.first { $0.start == c.start }?.length ?? 4
                 HStack(spacing: 10) {
-                    Text(words.date(c.start)).font(.footnote.weight(.medium)).foregroundStyle(Ink.sub).frame(width: 52, alignment: .leading)
+                    Text(words.date(c.start)).font(.footnote.weight(.medium)).foregroundStyle(Ink.sub).frame(width: 52, alignment: .leading).drawnText()
                     GeometryReader { g in ZStack(alignment: .leading) {
                         Capsule().fill(Tone.cycle.soft.opacity(0.45)).frame(width: g.size.width * CGFloat(c.days) / top)
                         Capsule().fill(Tone.cycle.mark.gradient).frame(width: g.size.width * CGFloat(bleed) / top)
                     } }.frame(height: 20)
                     Text("\(c.days) days").font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).frame(width: 62, alignment: .trailing)
-                }.accessibilityElement(children: .combine)
+                }.drawnText().accessibilityElement(children: .combine)
             }
         }
     }
@@ -386,7 +398,7 @@ struct WeekPath: View {
                     }
                 }
             }
-        }.accessibilityElement(children: .ignore).accessibilityLabel("Week \(weeks) and \(day) days of 40")
+        }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Week \(weeks) and \(day) days of 40")
     }
 }
 
@@ -402,7 +414,7 @@ struct FlashMap: View {
         .chartXScale(domain: -0.6...Double(weeks) - 0.4).chartYScale(domain: [8.2, -0.7])
         .chartYAxis { AxisMarks(position: .leading, values: [0, 2, 4, 6]) { v in AxisGridLine().foregroundStyle(.white.opacity(0.17)); AxisValueLabel { if let i = v.as(Int.self) { Text(words.hour(Double(i * 180))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
         .chartXAxis { AxisMarks(values: [0, 2, 4, 7]) { v in AxisValueLabel { if let i = v.as(Int.self) { Text(i == 7 ? "Now" : words.date(first + i * 7)).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)).fixedSize() } } } }
-        .frame(height: 230).accessibilityElement(children: .ignore).accessibilityLabel("Hot flashes over eight weeks by time of day")
+        .frame(height: 230).drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Hot flashes over eight weeks by time of day")
     }
 }
 
@@ -442,9 +454,9 @@ struct LabHistory: View {
             }
         }
         .chartYScale(domain: lo...hi).chartXScale(domain: ((points.first?.day.n ?? 0) - 40)...((points.last?.day.n ?? 1) + 40))
-        .chartXAxis { AxisMarks(values: points.map(\.day.n)) { v in AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.index == points.count - 1 ? .topTrailing : .top, collisionResolution: .disabled) { if let n = v.as(Int.self) { Text("\(Words.months[Day(n).month - 1].prefix(3)) \(String(Day(n).year))").font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)).fixedSize() } } } }
+        .chartXAxis { AxisMarks(values: points.map(\.day.n)) { v in AxisValueLabel(anchor: edge(v.index, of: points.count), collisionResolution: .disabled) { if let n = v.as(Int.self) { Text("\(Words.months[Day(n).month - 1].prefix(3)) \(String(Day(n).year))").font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)).fixedSize() } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in AxisGridLine().foregroundStyle(.white.opacity(0.14)); AxisValueLabel().font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }
-        .frame(height: 236).accessibilityElement(children: .ignore).accessibilityLabel(points.map { "\(words.dateYear($0.day)): \(words.number($0.value, 1))" }.joined(separator: ". "))
+        .frame(height: 236).drawnText().accessibilityElement(children: .ignore).accessibilityLabel(points.map { "\(words.dateYear($0.day)): \(words.number($0.value, 1))" }.joined(separator: ". "))
     }
 }
 

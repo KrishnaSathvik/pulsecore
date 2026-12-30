@@ -108,7 +108,7 @@ struct ConnectView: View {
                     Toggle(isOn: Binding { follows.contains(t) } set: { if $0 { follows.insert(t) } else { follows.remove(t) } }) { Row(icon: t.symbol, tint: t.tone.text, title: t.name, detail: s) { EmptyView() } }.tint(Tone.recovery.mark)
                 }
             }
-            Label("Nothing leaves this phone. PulseCore has no server.", systemImage: "lock.fill").font(.subheadline.weight(.medium)).foregroundStyle(Tone.recovery.text).padding(.horizontal, 6)
+            Label("Nothing leaves this phone. Not even we can see it.", systemImage: "lock.fill").font(.subheadline.weight(.medium)).foregroundStyle(Tone.recovery.text).padding(.horizontal, 6)
         }
     }
 }

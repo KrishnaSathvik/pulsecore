@@ -396,3 +396,11 @@ struct FiveSteps: View {
         }
     }
 }
+
+extension View {
+    /// Text that belongs to a drawing grows only until it would cover the drawing. The words around it keep growing.
+    func drawnText() -> some View { dynamicTypeSize(...DynamicTypeSize.xxLarge) }
+}
+
+/// Keeps the first and last label of an axis inside the chart.
+func edge(_ i: Int, of n: Int) -> UnitPoint { i == 0 ? .topLeading : i == n - 1 ? .topTrailing : .top }

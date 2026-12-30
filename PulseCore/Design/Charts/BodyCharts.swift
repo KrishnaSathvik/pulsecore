@@ -84,7 +84,7 @@ struct SignBars: View {
                         Text(words.signValue(s)).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).lineLimit(1).minimumScaleFactor(0.7)
                         Text(words.signShort(s.sign)).font(.caption2.weight(.medium)).foregroundStyle(Ink.sub).multilineTextAlignment(.center)
                     }.frame(maxWidth: .infinity)
-                    .accessibilityElement(children: .ignore).accessibilityLabel("\(words.signName(s.sign)), \(words.signLong(s)), \(s.inside ? "in your usual range" : s.distance > 0 ? "higher than usual" : "lower than usual")")
+                    .drawnText().accessibilityElement(children: .ignore).accessibilityLabel("\(words.signName(s.sign)), \(words.signLong(s)), \(s.inside ? "in your usual range" : s.distance > 0 ? "higher than usual" : "lower than usual")")
                 }
             }
         }
@@ -129,7 +129,7 @@ struct StageChart: View {
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .accessibilityElement(children: .ignore)
+        .drawnText().accessibilityElement(children: .ignore)
         .accessibilityLabel("Your night from \(words.time(night.start)) to \(words.time(night.end)). Deep \(words.longHM(night.minutes(.deep))), REM \(words.longHM(night.minutes(.rem))), light \(words.longHM(night.minutes(.light))), awake \(words.longHM(night.awake)).")
     }
     private var longestWake: SleepPiece? { night.pieces.filter { $0.stage == .awake }.max { $0.minutes < $1.minutes } }
@@ -163,7 +163,7 @@ struct WeekNights: View {
         .chartXAxis { AxisMarks(position: .top, values: Array(stride(from: lo, through: hi, by: 120))) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel(anchor: .top) { if let m = v.as(Double.self) { Text(words.hour(m - 720)).font(.caption2.weight(.medium)).foregroundStyle(Ink.axis) } } } }
         .chartYAxis { AxisMarks(position: .leading) { v in AxisValueLabel(centered: true) { if let s = v.as(String.self) { Text(s).font(.footnote.weight(s == words.shortWeekday(today) ? .bold : .medium)).foregroundStyle(s == words.shortWeekday(today) ? Ink.main : Ink.sub) } } } }
         .frame(height: CGFloat(nights.count) * 32 + 26)
-        .accessibilityElement(children: .ignore)
+        .drawnText().accessibilityElement(children: .ignore)
         .accessibilityLabel(nights.map { "\(words.weekday($0.day)): asleep \(words.pastNoon(book.asleepAt($0))), up \(words.pastNoon(book.upAt($0))), \(words.longHM($0.asleep))" }.joined(separator: ". "))
     }
 }
@@ -190,7 +190,7 @@ struct NightRaster: View {
                 ForEach([540.0, 720, 900, 1080, 1260], id: \.self) { m in Text(words.hour(m - 720)).fixedSize().offset(x: g.size.width * (m - from) / (to - from)) }
             }.font(.caption.weight(.medium)).opacity(0.86).frame(height: 16)
         }
-        .accessibilityElement(children: .ignore).accessibilityLabel("Your last \(nights.count) nights, one line each, from falling asleep to waking up.")
+        .drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Your last \(nights.count) nights, one line each, from falling asleep to waking up.")
     }
 }
 
@@ -215,7 +215,7 @@ struct HourlyHeart: View {
         .chartXAxis { AxisMarks(values: [0.0, 6, 12, 18]) { v in AxisValueLabel(anchor: .topLeading) { if let h = v.as(Double.self) { Text(words.hour(h * 60)).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: Array(stride(from: 40.0, through: hi, by: 40))) { v in AxisGridLine().foregroundStyle(.white.opacity(0.17)); AxisValueLabel { if let x = v.as(Double.self) { Text("\(Int(x))").font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
         .frame(height: 230)
-        .accessibilityElement(children: .ignore)
+        .drawnText().accessibilityElement(children: .ignore)
         .accessibilityLabel("Heart rate by hour. Lowest \(heart.low.filter { $0 > 0 }.min() ?? 0), highest \(heart.high.max() ?? 0) beats a minute.")
     }
 }
@@ -236,7 +236,7 @@ struct BeatTrace: View {
         .chartXScale(domain: 0...seconds).chartYScale(domain: lo...hi)
         .chartYAxis(.hidden)
         .chartXAxis { AxisMarks(values: Array(stride(from: 0.0, through: seconds, by: 1))) { v in AxisValueLabel { if let x = v.as(Double.self) { Text("\(Int(x)) sec").font(.caption2.weight(.medium)).foregroundStyle(Ink.axis) } } } }
-        .frame(height: height).accessibilityElement(children: .ignore).accessibilityLabel("The first \(Int(seconds)) seconds of your heart recording")
+        .frame(height: height).drawnText().accessibilityElement(children: .ignore).accessibilityLabel("The first \(Int(seconds)) seconds of your heart recording")
     }
     static func peaks(_ w: [Float], _ rate: Double) -> [Double] {
         guard let m = w.max(), m > 0 else { return [] }
@@ -312,9 +312,9 @@ struct PressureBars: View {
         }
         .chartYScale(domain: lo...hi)
         .chartXScale(domain: -0.7...(Double(max(r.count, 2)) - 0.3))
-        .chartXAxis { AxisMarks(values: r.count < 5 ? [0, r.count - 1] : [0, r.count / 2, r.count - 1]) { v in AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.as(Int.self) == r.count - 1 ? .topTrailing : .top, collisionResolution: .disabled) { if let i = v.as(Int.self), r.indices.contains(i) { Text(words.date(Day(r[i].at, cal))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
+        .chartXAxis { AxisMarks(values: r.count < 5 ? [0, r.count - 1] : [0, r.count / 2, r.count - 1]) { v in AxisValueLabel(anchor: edge(v.index, of: r.count < 5 ? 2 : 3), collisionResolution: .disabled) { if let i = v.as(Int.self), r.indices.contains(i) { Text(words.date(Day(r[i].at, cal))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: [60, 80, 100, 120, 140]) { v in AxisGridLine().foregroundStyle(.white.opacity(0.17)); AxisValueLabel().font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }
-        .frame(height: 230).accessibilityElement(children: .ignore).accessibilityLabel("Your last \(r.count) blood pressure readings")
+        .frame(height: 230).drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Your last \(r.count) blood pressure readings")
     }
 }
 
@@ -354,7 +354,7 @@ struct EnergyCurve: View {
         .chartXAxis { AxisMarks(values: Array(stride(from: (a / 240 + 1) * 240, to: b - 30, by: 240))) { v in AxisValueLabel { if let m = v.as(Int.self) { Text(words.hour(Double(m))).font(.caption.weight(.medium)).foregroundStyle(axis) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: [0, 50, 100]) { v in if !small { AxisGridLine().foregroundStyle(ink.opacity(0.14)); AxisValueLabel { Text(["Low", "Mid", "High"][v.index]).font(.caption.weight(.medium)).foregroundStyle(axis) } } } }
         .frame(height: small ? 124 : 260)
-        .accessibilityElement(children: .ignore)
+        .drawnText().accessibilityElement(children: .ignore)
         .accessibilityLabel("Estimated energy. Best around \(words.hour(words.roundHour(day.best.minute)))." + (day.dip.map { " Dips around \(words.hour(words.roundHour($0.minute)))." } ?? "") + " Lower toward bedtime.")
     }
     private func label(_ s: String) -> some View { Text(s).font(small ? .caption.weight(.semibold) : .subheadline.weight(.bold)).foregroundStyle(small ? Ink.main : tone.ink).fixedSize() }
@@ -373,7 +373,7 @@ struct StressGrid: View {
             Grid(horizontalSpacing: 3, verticalSpacing: 3) {
                 ForEach(1...7, id: \.self) { d in
                     GridRow {
-                        Text(Words.weekdays[d - 1].prefix(3)).font(.footnote.weight(.medium)).foregroundStyle(Ink.sub).frame(width: 34, alignment: .leading)
+                        Text(Words.weekdays[d - 1].prefix(3)).font(.footnote.weight(.medium)).foregroundStyle(Ink.sub).frame(width: 34, alignment: .leading).drawnText()
                         ForEach(0..<8, id: \.self) { b in
                             let c = cells.first { $0.weekday == d && $0.block == b }
                             Group {
@@ -391,7 +391,7 @@ struct StressGrid: View {
                 RoundedRectangle(cornerRadius: 4).strokeBorder(Ink.axis, style: .init(lineWidth: 1.2, dash: [3, 3])).frame(width: 17, height: 12); Text("No reading")
             }.font(.caption.weight(.medium)).foregroundStyle(Ink.sub).padding(.leading, 38)
         }.dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .accessibilityElement(children: .ignore).accessibilityLabel(words.stressTitle(cells))
+        .drawnText().accessibilityElement(children: .ignore).accessibilityLabel(words.stressTitle(cells))
     }
 }
 
@@ -434,6 +434,6 @@ struct FeltAndSeen: View {
         .chartXAxis { AxisMarks(values: [0, 5, 10]) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.index == 2 ? .topTrailing : .top) { Text(["Calm", "Medium", "Very tense"][v.index]).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } }
         .chartYAxis { AxisMarks(position: .leading) { v in AxisValueLabel(centered: true) { if let s = v.as(String.self) { let on = gap.map { words.shortWeekday($0.day) } == s; Text(s).font(.footnote.weight(on ? .bold : .medium)).foregroundStyle(on ? Ink.main : Ink.sub) } } } }
         .frame(height: CGFloat(days.count) * 28 + 28)
-        .accessibilityElement(children: .ignore).accessibilityLabel(days.map { "\(words.weekday($0.day)): you said \(words.level($0.felt).lowercased()), your watch showed \(words.level($0.seen).lowercased())" }.joined(separator: ". "))
+        .drawnText().accessibilityElement(children: .ignore).accessibilityLabel(days.map { "\(words.weekday($0.day)): you said \(words.level($0.felt).lowercased()), your watch showed \(words.level($0.seen).lowercased())" }.joined(separator: ". "))
     }
 }

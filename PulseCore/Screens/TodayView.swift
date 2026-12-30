@@ -2,6 +2,7 @@ import SwiftUI
 import PulseEngine
 
 struct TodayView: View {
+    @Environment(\.dynamicTypeSize) private var size
     @Environment(AppModel.self) private var m
     var body: some View {
         let a = m.a, t = a.today, state = a.recovery(t), nothing = m.data.isEmpty && !m.isExample
@@ -14,7 +15,7 @@ struct TodayView: View {
                 if !nothing {
                     if let u = a.unusual(t) { UnusualCard(u: u) }
                     if a.records.onBreak(t) == nil, let x = m.runningTrial(), let p = x.planned(t) { TrialTodayCard(trial: x, doIt: p) }
-                    HStack(spacing: 12) {
+                    (size.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))) {
                         if m.records.follows(.sleep), let n = a.sleep[t] {
                             Tile(tone: .sleep, icon: "moon.stars.fill", label: "Sleep", value: a.words.hm(n.asleep), to: .sleep(t)) { VStack(spacing: 6) { MiniNight(night: n.main).frame(height: 46); HStack { Text(a.words.time(n.main.start)); Spacer(); Text(a.words.time(n.main.end)) }.font(.caption2.weight(.medium)).opacity(0.84) } }
                         }
@@ -253,7 +254,7 @@ struct PushBars: View {
         VStack(spacing: 10) {
             ForEach(parts.sorted { $0.points > $1.points }) { p in
                 HStack(spacing: 10) {
-                    Text(words.partName(p.kind)).font(.subheadline.weight(.medium)).frame(width: 136, alignment: .leading).lineLimit(2).minimumScaleFactor(0.8)
+                    Text(words.partName(p.kind)).font(.subheadline.weight(.medium)).frame(width: 136, alignment: .leading).drawnText().lineLimit(2).minimumScaleFactor(0.8)
                     GeometryReader { g in
                         let mid = g.size.width / 2, w = max(4, mid * CGFloat(abs(p.points) / top))
                         ZStack(alignment: .leading) {

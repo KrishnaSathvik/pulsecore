@@ -223,7 +223,7 @@ struct PrivacyView: View {
         PlainPage(title: "Privacy and your data", wash: .labs) {
             Text("It stays on this phone").font(.title.weight(.bold)).padding(.horizontal, 4)
             Group_ {
-                Row(icon: "iphone", tint: Tone.recovery.text, title: "No account and no server", detail: "PulseCore has no way to send your data anywhere") { EmptyView() }
+                Row(icon: "iphone", tint: Tone.recovery.text, title: "No account, and nothing is sent to us", detail: "PulseCore has no way to send your data anywhere") { EmptyView() }
                 Row(icon: "eye.slash.fill", tint: Tone.recovery.text, title: "No tracking and no ads", detail: "Nobody counts what you tap") { EmptyView() }
                 Row(icon: "key.fill", tint: Tone.recovery.text, title: "Locked with your phone", detail: "The files can’t be opened while your phone is locked. What you wrote is part of your own iPhone backup. What came from Health is not.") { EmptyView() }
             }
