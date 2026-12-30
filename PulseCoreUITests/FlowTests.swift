@@ -164,7 +164,7 @@ final class WidgetTests: FlowCase {
         XCUIDevice.shared.press(.home); sleep(2); snap("workout-island")
         let lock = NSSelectorFromString("pressLockButton"); guard XCUIDevice.shared.responds(to: lock) else { return }
         XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
-        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard"); let ok = home.buttons["Allow"]; if ok.exists { ok.tap(); sleep(1) }
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard"); let ok = home.buttons["Always Allow"]; if ok.waitForExistence(timeout: 3) { ok.tap(); sleep(1) }
         snap("workout-lock-screen")
     }
     func testWidgetsOnTheHomeScreen() {

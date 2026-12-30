@@ -157,5 +157,5 @@ struct LiveWorkout: Widget {
         if s.paused { let t = Int(s.pausedAt); Text(t >= 3600 ? String(format: "%d:%02d:%02d", t / 3600, t / 60 % 60, t % 60) : String(format: "%d:%02d", t / 60, t % 60)).monospacedDigit().opacity(0.6) }
         else { Text(timerInterval: s.start...s.start.addingTimeInterval(12 * 3600), countsDown: false).monospacedDigit().multilineTextAlignment(.trailing).frame(maxWidth: 110, alignment: .trailing) }
     }
-    private func mix(_ s: WorkoutActivity.ContentState) -> some View { GeometryReader { g in let t = max(0.001, s.mix.reduce(0, +)); HStack(spacing: 2) { ForEach(Array(s.mix.enumerated()), id: \.offset) { i, v in Capsule().fill(Ink.effort[min(3, i)].1).frame(width: max(4, (g.size.width - 6) * CGFloat(v / t))) } } }.frame(height: 9).accessibilityHidden(true) }
+    private func mix(_ s: WorkoutActivity.ContentState) -> some View { GeometryReader { g in let t = max(0.001, s.mix.reduce(0, +)), used = s.mix.enumerated().filter { $0.element / t > 0.01 }; HStack(spacing: 2) { ForEach(used, id: \.offset) { i, v in Capsule().fill(Ink.effort[min(3, i)].1).frame(width: max(5, (g.size.width - CGFloat(used.count - 1) * 2) * CGFloat(v / t) - (used.count > 1 ? 2 : 0))) } } }.frame(height: 9).accessibilityHidden(true) }
 }

@@ -12,7 +12,7 @@ struct LookBackView: View {
         let a = m.a, w = a.words, c = a.lookBack(span), r = span.range(a.today)
         SubjectPage(tone: .look, title: "Look back") {
             Segments(options: [(Span.week, "Week"), (.month, "Month"), (.year, "Year")], pick: $span, onField: true).padding(.bottom, 16)
-            Text("\(w.date(Day(r.now.lowerBound))) to \(w.date(Day(r.now.upperBound)))").font(.subheadline.weight(.semibold)).opacity(0.88)
+            Text(span == .year ? "\(w.dateYear(Day(r.now.lowerBound))) to \(w.dateYear(Day(r.now.upperBound)))" : "\(w.date(Day(r.now.lowerBound))) to \(w.date(Day(r.now.upperBound)))").font(.subheadline.weight(.semibold)).opacity(0.88)
             HeroTitle(c.isEmpty ? "Not enough days yet" : a.lookBackTitle(c, span))
             if c.isEmpty { HeroText("A week needs at least three days with data.") }
             else if span == .year, bloom.count >= 4 { YearBloom(values: bloom, ink: .white).padding(.top, 12); HeroNote("Hours you were active in each month. Longer means more.") }
