@@ -288,7 +288,7 @@ struct LongLine: View {
         .chartXSelection(value: $picked)
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let x = v.as(Double.self) { Text(axis(x)).font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }
         .chartXAxis { AxisMarks(values: ticks.map { Double($0.n) }) { v in AxisValueLabel(anchor: .topLeading) { if let n = v.as(Double.self) { Text(tick(Day(Int(n)))).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } } }
-        .frame(height: height)
+        .frame(height: height).drawnText()
         .accessibilityLabel("Line from \(points.first.map { show($0.value) } ?? "") to \(points.last.map { show($0.value) } ?? "")")
     }
     private var span: Int { (points.last?.day.n ?? 0) - (points.first?.day.n ?? 0) }

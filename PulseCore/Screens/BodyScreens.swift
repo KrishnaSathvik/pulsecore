@@ -58,7 +58,7 @@ struct BodyView: View {
 /// Tiny charts for tiles. Each has its own shape so the tiles can be told apart at a glance.
 struct TinyBars: View { let values: [Double?], ink: Color
     var body: some View { let top = max(values.compactMap { $0 }.max() ?? 1, 0.001)
-        HStack(alignment: .bottom, spacing: 5) { ForEach(Array(values.enumerated()), id: \.offset) { i, v in Capsule().fill(ink.opacity(v == nil ? 0.18 : i == values.count - 1 ? 1 : 0.6)).frame(height: v.map { max(5, 46 * CGFloat($0 / top)) } ?? 5) } }.frame(height: 46, alignment: .bottom).accessibilityHidden(true) } }
+        HStack(alignment: .bottom, spacing: 5) { ForEach(Array(values.enumerated()), id: \.offset) { i, v in Capsule().fill(ink.opacity(v == nil ? 0.18 : i == values.count - 1 ? 1 : 0.6)).frame(maxWidth: 24).frame(height: v.map { max(5, 46 * CGFloat($0 / top)) } ?? 5) } }.frame(height: 46, alignment: .bottom).accessibilityHidden(true) } }
 struct TinyRange: View { let heart: DayHeart?
     var body: some View { GeometryReader { g in let h = heart ?? DayHeart(), hi = CGFloat(max(100, h.high.max() ?? 100)), w = g.size.width / 24
         ZStack(alignment: .topLeading) { ForEach(0..<24, id: \.self) { i in if h.high[i] > 0 { let y = { (v: UInt8) in g.size.height * (1 - (CGFloat(v) - 40) / (hi - 40)) }; Capsule().fill(.white.opacity(0.85)).frame(width: w * 0.62, height: max(4, y(h.low[i]) - y(h.high[i]))).offset(x: CGFloat(i) * w, y: y(h.high[i])) } } } }.frame(height: 46).accessibilityHidden(true) } }
@@ -138,7 +138,7 @@ struct SleepView: View {
                     if u.allSatisfy({ $0 != nil }) {
                         let out = zip(p, u).filter { !$1!.contains(n.main.minutes($0.1)) }
                         Card(tone: .sleep, icon: "moon.stars.fill", label: "Next to your usual", title: out.isEmpty ? "Every part was a normal amount" : out.count == 1 ? "\(out[0].0.0 == "Awake" ? "Time awake" : out[0].0.0 + " sleep") was \(n.main.minutes(out[0].0.1) > out[0].1!.high ? "longer" : "shorter") than usual" : "Some parts were different from usual") {
-                            VStack(spacing: 14) { ForEach(Array(zip(p, u)), id: \.0.0) { q, r in HStack(spacing: 10) { Text(q.0).font(.subheadline.weight(.medium)).foregroundStyle(Ink.sub).frame(width: 54, alignment: .leading); RangeBar(low: r!.low, high: r!.high, value: n.main.minutes(q.1), span: 0...max(r!.high * 1.45, n.main.minutes(q.1) * 1.05)); Text(w.hm(n.main.minutes(q.1))).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).frame(width: 64, alignment: .trailing) }.drawnText().accessibilityElement(children: .combine) } }
+                            VStack(spacing: 14) { ForEach(Array(zip(p, u)), id: \.0.0) { q, r in HStack(spacing: 10) { Text(q.0).font(.subheadline.weight(.medium)).foregroundStyle(Ink.sub).lineLimit(1).minimumScaleFactor(0.7).frame(width: 54, alignment: .leading); RangeBar(low: r!.low, high: r!.high, value: n.main.minutes(q.1), span: 0...max(r!.high * 1.45, n.main.minutes(q.1) * 1.05)); Text(w.hm(n.main.minutes(q.1))).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).lineLimit(1).minimumScaleFactor(0.7).frame(width: 64, alignment: .trailing) }.drawnText().accessibilityElement(children: .combine) } }
                             Legend(items: [.init(Tone.sleep.soft, "Your usual range"), .init(Color(0x1B3FC0, 0xFFFFFF), day == a.today ? "Last night" : "This night")])
                         }
                     }
