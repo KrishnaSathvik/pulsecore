@@ -58,9 +58,11 @@ struct PlainPage<Content: View>: View {
 struct PageScroll<Content: View>: View {
     @Environment(\.wholePage) private var whole
     @ViewBuilder var content: Content
-    var body: some View { if whole { content } else { ScrollView { content }.scrollDismissesKeyboard(.interactively) } }
+    var body: some View { if whole { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { WholePage.height = max(WholePage.height, $0) }.frame(maxHeight: .infinity, alignment: .top) } else { ScrollView { content }.scrollDismissesKeyboard(.interactively) } }
 }
 extension EnvironmentValues { @Entry var wholePage = false }
+/// How tall the page wants to be, read when a picture of all of it is taken.
+enum WholePage { static var height: CGFloat = 0 }
 
 // MARK: Cards
 
