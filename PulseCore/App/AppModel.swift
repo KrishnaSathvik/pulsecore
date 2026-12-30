@@ -106,7 +106,7 @@ import WidgetKit
     }
     private func save() {
         guard !isExample else { return }
-        do { try store.save(records) } catch { toast = "This couldn't be saved. Check that your phone has space left." }
+        do { try store.save(records) } catch { toast = "This couldn’t be saved. Check that your phone has space left." }
     }
     func say(_ s: String) { toast = s }
 

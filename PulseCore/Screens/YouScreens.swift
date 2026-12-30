@@ -8,7 +8,7 @@ struct YouView: View {
         let r = m.records, w = m.words
         SheetFrame(title: "You", cancel: "Done") {
             if m.isExample {
-                VStack(alignment: .leading, spacing: 8) { Text("You're looking at an example").font(.headline); Text("Everything here belongs to a made-up person. Nothing you change is saved.").font(.subheadline).opacity(0.88); Button("Leave the example") { Task { await m.leaveExample() } }.buttonStyle(FieldButton()).padding(.top, 6) }.foregroundStyle(.white).padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Tone.look.field, in: .rect(cornerRadius: 26, style: .continuous))
+                VStack(alignment: .leading, spacing: 8) { Text("You’re looking at an example").font(.headline); Text("Everything here belongs to a made-up person. Nothing you change is saved.").font(.subheadline).opacity(0.88); Button("Leave the example") { Task { await m.leaveExample() } }.buttonStyle(FieldButton()).padding(.top, 6) }.foregroundStyle(.white).padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Tone.look.field, in: .rect(cornerRadius: 26, style: .continuous))
             }
             Group_ {
                 link(.about, "person.fill", Tone.recovery, "About you", r.profile.age(m.today).map { "\($0) years old" } ?? "Age, height, sleep")
@@ -27,7 +27,7 @@ struct YouView: View {
                 link(.advanced, "waveform.path.ecg.rectangle.fill", .heart, "Advanced data", "The technical numbers")
             }
             if !m.isExample { Button("See an example") { Task { m.sheet = nil; await m.showExample() } }.buttonStyle(QuietButton()).accessibilityIdentifier("seeExample") }
-            Text("PulseCore is not a medical device. It can't find or rule out an illness. If something feels wrong, talk to a doctor.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
+            Text("PulseCore is not a medical device. It can’t find or rule out an illness. If something feels wrong, talk to a doctor.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
         }
     }
     private func link(_ r: Route, _ s: String, _ t: Tone, _ n: String, _ d: String) -> some View { NavigationLink(value: r) { Row(icon: s, tint: t.text, title: n, detail: d) }.buttonStyle(.plain).accessibilityIdentifier("you-\(n)") }
@@ -45,7 +45,7 @@ struct AboutView: View {
                 DatePicker("When you want to get up", selection: Binding { m.today.date(m.calendar).addingTimeInterval(Double(m.wakeAt) * 60) } set: { v in m.change { $0.profile.wakeAt = m.calendar.minuteOfDay(v) } }, displayedComponents: .hourAndMinute).frame(minHeight: 48)
                 Toggle(isOn: Binding { p.irregularShifts } set: { v in m.change { $0.profile.irregularShifts = v } }) { Row(title: "I work changing shifts", detail: "Leaves out remarks about a regular bedtime") { EmptyView() } }.tint(Tone.sleep.mark)
             }
-            Group_(title: "Heart", note: "Only change this if you've really seen a higher number, such as in a test. It sets what counts as easy or hard.") {
+            Group_(title: "Heart", note: "Only change this if you’ve really seen a higher number, such as in a test. It sets what counts as easy or hard.") {
                 Row(title: "Highest heart rate", detail: p.topHeart == nil ? "Estimated: \(w.number(a.limits.top)) bpm" : "Set by you") { Picker("Highest heart rate", selection: Binding { p.topHeart } set: { v in m.change { $0.profile.topHeart = v } }) { Text("Automatic").tag(Double?.none); ForEach(Array(stride(from: 130.0, through: 225, by: 1)), id: \.self) { Text(w.number($0)).tag(Double?.some($0)) } }.labelsHidden().tint(Ink.act) }
             }
         }
@@ -56,7 +56,7 @@ struct FollowsView: View {
     @Environment(AppModel.self) private var m
     var body: some View {
         PlainPage(title: "What you follow") {
-            Text("Turn off what you don't care about. It disappears from the app, and your data stays.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
+            Text("Turn off what you don’t care about. It disappears from the app, and your data stays.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
             ForEach([false, true], id: \.self) { opt in
                 Group_(title: opt ? "Only if you want it" : "The basics") { ForEach(Topic.allCases.filter { $0.optional == opt }) { t in
                     Toggle(isOn: Binding { m.records.follows(t) } set: { v in m.change { if v { $0.settings.follows.insert(t) } else { $0.settings.follows.remove(t) } }; if !v, (t == .training && m.tab == .training) || (t == .journal && m.tab == .journal) { m.tab = .today }; if v, !m.isExample { Task { try? await m.health.ask([t]); await m.readAgain() } } }) { Row(icon: t.symbol, tint: t.tone.text, title: t.name, detail: t.about) { EmptyView() } }.tint(t.tone.mark).accessibilityIdentifier("follows-\(t.rawValue)")
@@ -74,7 +74,7 @@ struct GoalsView: View {
     var body: some View {
         let a = m.a, w = a.words, t = a.today
         PlainPage(title: "Goals", wash: .training) {
-            Text(m.records.goals.isEmpty ? "No goals, and that's fine" : "This week so far").font(.title.weight(.bold)).padding(.horizontal, 4)
+            Text(m.records.goals.isEmpty ? "No goals, and that’s fine" : "This week so far").font(.title.weight(.bold)).padding(.horizontal, 4)
             Text("Goals count by the week, so one missed day changes little. There are no streaks to lose.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
             ForEach(m.records.goals) { g in
                 let p = a.progress(g, week: t), mins: Bool = { if case .activeMinutes = g.kind { true } else { false } }()
@@ -123,18 +123,18 @@ struct BreaksView: View {
     @State private var why = Break.Reason.rest
     @State private var open = true
     @State private var until = Date.now.addingTimeInterval(3 * 86_400)
-    static func name(_ r: Break.Reason) -> String { switch r { case .rest: "A rest"; case .ill: "I'm ill"; case .injured: "I'm injured"; case .vacation: "Vacation"; case .other: "Something else" } }
+    static func name(_ r: Break.Reason) -> String { switch r { case .rest: "A rest"; case .ill: "I’m ill"; case .injured: "I’m injured"; case .vacation: "Vacation"; case .other: "Something else" } }
     var body: some View {
         let w = m.words, t = m.today, now = m.records.onBreak(t)
         PlainPage(title: "Take a break", wash: .recovery) {
-            Text(now == nil ? "Life gets in the way sometimes" : "You're on a break").font(.title.weight(.bold)).padding(.horizontal, 4)
-            Text("On a break there are no scores, goals or reminders. These days don't count toward your usual, so coming back is easy.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
+            Text(now == nil ? "Life gets in the way sometimes" : "You’re on a break").font(.title.weight(.bold)).padding(.horizontal, 4)
+            Text("On a break there are no scores, goals or reminders. These days don’t count toward your usual, so coming back is easy.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
             if let b = now {
                 Group_ { Row(title: Self.name(b.reason), detail: "Since \(w.date(b.from))" + (b.to.map { ", until \(w.date($0))" } ?? "")) { EmptyView() } }
-                Button("I'm back") { m.change { r in if let i = r.breaks.lastIndex(where: { $0.id == b.id }) { if b.from == t { r.breaks.remove(at: i) } else { r.breaks[i].to = t - 1 } } }; m.say("Welcome back"); Reminder.plan(m) }.buttonStyle(MainButton()).accessibilityIdentifier("endBreak")
+                Button("I’m back") { m.change { r in if let i = r.breaks.lastIndex(where: { $0.id == b.id }) { if b.from == t { r.breaks.remove(at: i) } else { r.breaks[i].to = t - 1 } } }; m.say("Welcome back"); Reminder.plan(m) }.buttonStyle(MainButton()).accessibilityIdentifier("endBreak")
             } else {
                 FlowLayout { ForEach(Break.Reason.allCases, id: \.self) { r in Button { why = r } label: { Pill(text: Self.name(r), on: why == r, tone: .recovery) }.buttonStyle(.plain) } }
-                Group_ { Toggle("Until I say I'm back", isOn: $open).tint(Tone.recovery.mark).frame(minHeight: 48); if !open { DatePicker("Last day", selection: $until, in: m.now..., displayedComponents: .date).frame(minHeight: 48) } }
+                Group_ { Toggle("Until I say I’m back", isOn: $open).tint(Tone.recovery.mark).frame(minHeight: 48); if !open { DatePicker("Last day", selection: $until, in: m.now..., displayedComponents: .date).frame(minHeight: 48) } }
                 Button("Start the break") { m.change { $0.breaks.append(.init(reason: why, from: t, to: open ? nil : Day(until, m.calendar))) }; m.say("Break started. Take care."); Reminder.plan(m) }.buttonStyle(MainButton()).accessibilityIdentifier("startBreak")
             }
             let old = m.records.breaks.filter { $0.id != now?.id }
@@ -185,7 +185,7 @@ struct HealthView: View {
         PlainPage(title: "Apple Health", wash: .heart) {
             Text(d.isEmpty ? "Nothing came in yet" : "\(w.count((d.lastDay ?? m.today) - (d.firstDay ?? m.today) + 1, "day")) of history").font(.title.weight(.bold)).padding(.horizontal, 4)
             Text("PulseCore reads Apple Health on this phone and keeps what it works out here. Nothing is sent anywhere.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
-            if !d.isEmpty { Group_(title: "What came in", note: "A gap here means your phone or watch didn't record it, or you didn't share it.") { ForEach(coverage(d), id: \.0) { n, s, t, v in HStack(spacing: 10) { Image(systemName: s).font(.body.weight(.semibold)).foregroundStyle(t.text).frame(width: 26); Text(n).font(.subheadline.weight(.medium)).foregroundStyle(Ink.main).frame(width: 96, alignment: .leading); HStack(spacing: 1.5) { ForEach(v.indices, id: \.self) { RoundedRectangle(cornerRadius: 2).fill(v[$0] ? AnyShapeStyle(t.mark) : AnyShapeStyle(Ink.track)).frame(height: 22) } } }.frame(minHeight: 40).accessibilityElement(children: .ignore).accessibilityLabel("\(n), on \(v.filter { $0 }.count) of the last 30 days") } }
+            if !d.isEmpty { Group_(title: "What came in", note: "A gap here means your phone or watch didn’t record it, or you didn’t share it.") { ForEach(coverage(d), id: \.0) { n, s, t, v in HStack(spacing: 10) { Image(systemName: s).font(.body.weight(.semibold)).foregroundStyle(t.text).frame(width: 26); Text(n).font(.subheadline.weight(.medium)).foregroundStyle(Ink.main).frame(width: 96, alignment: .leading); HStack(spacing: 1.5) { ForEach(v.indices, id: \.self) { RoundedRectangle(cornerRadius: 2).fill(v[$0] ? AnyShapeStyle(t.mark) : AnyShapeStyle(Ink.track)).frame(height: 22) } } }.frame(minHeight: 40).accessibilityElement(children: .ignore).accessibilityLabel("\(n), on \(v.filter { $0 }.count) of the last 30 days") } }
                 Text("Each stripe is one of the last 30 days.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6) }
             if !d.sources.isEmpty { Group_(title: "Where it comes from") { ForEach(d.sources) { s in Row(title: s.device.map { "\(s.name), \($0)" } ?? s.name, detail: s.kinds.sorted().joined(separator: ", ")) { EmptyView() } } } }
             if !m.isExample {
@@ -225,13 +225,13 @@ struct PrivacyView: View {
             Group_ {
                 Row(icon: "iphone", tint: Tone.recovery.text, title: "No account and no server", detail: "PulseCore has no way to send your data anywhere") { EmptyView() }
                 Row(icon: "eye.slash.fill", tint: Tone.recovery.text, title: "No tracking and no ads", detail: "Nobody counts what you tap") { EmptyView() }
-                Row(icon: "key.fill", tint: Tone.recovery.text, title: "Locked with your phone", detail: "The files can't be opened while your phone is locked. What you wrote is part of your own iPhone backup. What came from Health is not.") { EmptyView() }
+                Row(icon: "key.fill", tint: Tone.recovery.text, title: "Locked with your phone", detail: "The files can’t be opened while your phone is locked. What you wrote is part of your own iPhone backup. What came from Health is not.") { EmptyView() }
             }
             Group_ {
                 Toggle(isOn: Binding { m.records.settings.lock } set: { v in if m.isExample { m.change { $0.settings.lock = v } } else { Task { if await Lock.open() { m.change { $0.settings.lock = v } } } } }) { Row(icon: "faceid", tint: Tone.labs.text, title: "Ask for \(Lock.kind)", detail: "Each time you open PulseCore") { EmptyView() } }.tint(Tone.recovery.mark).accessibilityIdentifier("lock")
                 if Rephrase.available { Toggle(isOn: Binding { m.records.settings.useAppleModel } set: { v in m.change { $0.settings.useAppleModel = v } }) { Row(icon: "text.bubble.fill", tint: Tone.labs.text, title: "Friendlier answers in Ask", detail: "Apple Intelligence on this phone words them. It never sees your raw data.") { EmptyView() } }.tint(Tone.recovery.mark) }
             }
-            Group_(title: "Save a copy", note: "Tables open in Numbers or Excel. The full copy holds everything. Keep it somewhere safe, because it isn't locked.") {
+            Group_(title: "Save a copy", note: "Tables open in Numbers or Excel. The full copy holds everything. Keep it somewhere safe, because it isn’t locked.") {
                 if let f = file { ShareLink(item: f) { Row(icon: "square.and.arrow.up", tint: Ink.act, title: "Share or save the copy", detail: f.lastPathComponent) }.buttonStyle(.plain).accessibilityIdentifier("shareCopy") }
                 else { Button { make() } label: { Row(icon: "tray.and.arrow.down.fill", tint: Ink.act, title: making ? "Making your copy" : "Make a copy of everything") { if making { ProgressView() } else { Chevron() } } }.buttonStyle(.plain).disabled(making).accessibilityIdentifier("makeCopy") }
             }
@@ -242,7 +242,7 @@ struct PrivacyView: View {
     private func make() {
         making = true
         let a = m.a, day = m.today.description, ex = m.isExample
-        Task { file = await Task.detached { try? Copy.make(a, day, ex) }.value; making = false; if file == nil { m.say("The copy couldn't be made. Check your free space.") } }
+        Task { file = await Task.detached { try? Copy.make(a, day, ex) }.value; making = false; if file == nil { m.say("The copy couldn’t be made. Check your free space.") } }
     }
 }
 nonisolated enum Copy {
@@ -297,29 +297,29 @@ struct AdvancedView: View {
 
 struct HowView: View {
     private let all: [(String, Tone, String, String)] = [
-        ("leaf.fill", .recovery, "Recovery", "Compares last night with your own last 60 days: how much your heartbeat varied, your heart rate asleep, how long you slept next to what you need, and recent training. Breathing and wrist temperature count a little. It needs 14 nights. The mix is our own choice, so it won't match other apps."),
+        ("leaf.fill", .recovery, "Recovery", "Compares last night with your own last 60 days: how much your heartbeat varied, your heart rate asleep, how long you slept next to what you need, and recent training. Breathing and wrist temperature count a little. It needs 14 nights. The mix is our own choice, so it won’t match other apps."),
         ("moon.stars.fill", .sleep, "Sleep", "The times and parts come from your watch. The sleep you need is worked out from your own longer nights and kept inside what experts advise for your age."),
-        ("bolt.fill", .energy, "Energy", "An estimate of how awake you'll feel. It mixes how long you've been up, your body's daily rhythm, last night's recovery and what you did today."),
-        ("waveform", .energy, "Stress", "How much faster your heart beats while you sit still, next to your own calm hours. Workouts and walking are left out. It can't tell worry from coffee or joy."),
+        ("bolt.fill", .energy, "Energy", "An estimate of how awake you’ll feel. It mixes how long you’ve been up, your body’s daily rhythm, last night’s recovery and what you did today."),
+        ("waveform", .energy, "Stress", "How much faster your heart beats while you sit still, next to your own calm hours. Workouts and walking are left out. It can’t tell worry from coffee or joy."),
         ("figure.run", .training, "Training", "Easy, steady, hard and very hard come from your heart rate, between your resting and your highest. Without a heart rate, how hard it felt is used."),
         ("ruler.fill", .pattern, "Your usual", "The middle 8 of 10 of your own recent days. Breaks are left out. PulseCore never compares you with other people."),
-        ("sparkle.magnifyingglass", .pattern, "Patterns", "Compares days with and without a habit, after taking out what the day of the week explains. A link is only shown if pure chance would rarely give it. It still isn't proof."),
+        ("sparkle.magnifyingglass", .pattern, "Patterns", "Compares days with and without a habit, after taking out what the day of the week explains. A link is only shown if pure chance would rarely give it. It still isn’t proof."),
         ("flask.fill", .pattern, "Tests", "Days are picked at random. Only days that went to plan are compared."),
         ("circle.dotted", .cycle, "Cycle", "Counted from your last six cycles. The more they vary, the wider the range of days."),
-        ("testtube.2", .labs, "Lab results", "The numbers and the ranges are your lab's own. PulseCore only shows where you are in them and how they change.")
+        ("testtube.2", .labs, "Lab results", "The numbers and the ranges are your lab’s own. PulseCore only shows where you are in them and how they change.")
     ]
     @State private var open: Set<String> = ["Recovery"]
     var body: some View {
         PlainPage(title: "How it works", wash: .pattern) {
             Text("Every result compares you with yourself").font(.title.weight(.bold)).padding(.horizontal, 4)
-            Text("When there's too little to go on, PulseCore says so instead of guessing.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
+            Text("When there’s too little to go on, PulseCore says so instead of guessing.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
             ForEach(all, id: \.2) { s, t, n, d in
                 VStack(alignment: .leading, spacing: 10) {
                     Button { withAnimation(.snappy) { if open.contains(n) { open.remove(n) } else { open.insert(n) } } } label: { HStack(spacing: 12) { Image(systemName: s).font(.body.weight(.semibold)).foregroundStyle(t.darkInk ? Color(hex: 0x231500) : .white).frame(width: 38, height: 38).background(t.darkInk ? AnyShapeStyle(t.mark) : AnyShapeStyle(t.field), in: .rect(cornerRadius: 12, style: .continuous)); Text(n).font(.headline).foregroundStyle(Ink.main); Spacer(); Image(systemName: "chevron.down").font(.footnote.weight(.bold)).foregroundStyle(Ink.axis).rotationEffect(.degrees(open.contains(n) ? 180 : 0)) }.contentShape(.rect) }.buttonStyle(.plain).accessibilityHint(open.contains(n) ? "Closes" : "Opens")
                     if open.contains(n) { Text(d).font(.subheadline).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true) }
                 }.padding(14).background(Ink.card, in: .rect(cornerRadius: 22, style: .continuous))
             }
-            Text("PulseCore is not a medical device and doesn't find illnesses. The full list of methods and studies is with the source code.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
+            Text("PulseCore is not a medical device and doesn’t find illnesses. The full list of methods and studies is with the source code.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
         }
     }
 }

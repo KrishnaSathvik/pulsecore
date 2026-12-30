@@ -14,14 +14,14 @@ struct LabsView: View {
         SubjectPage(tone: .labs, title: "Lab results") {
             if l.isEmpty { HeroTitle("Keep your lab results together"); HeroText("Take a photo of a report, choose a PDF, or type it in. It is read on this phone and stays here.") }
             else {
-                HeroTitle(out.isEmpty ? "All in the lab's range" : "\(w.count(out.count, "result is", "results are")) outside the lab's range")
+                HeroTitle(out.isEmpty ? "All in the lab’s range" : "\(w.count(out.count, "result is", "results are")) outside the lab’s range")
                 HeroText("The latest of each result" + (last.map { ", newest from \(w.dateYear($0))" } ?? "") + ".")
                 LabBoard(values: l.values.map(\.value).sorted { rank($0) < rank($1) }).padding(.top, 18)
                 Legend(items: [.init(Color(hex: 0x5FE0A6), "In range"), .init(Color(hex: 0xFFC233), "Outside"), .init(.white.opacity(0.35), "No range given")]).environment(\.colorScheme, .dark).padding(.top, 14)
             }
             Button("Add a report") { m.sheet = .addLab }.buttonStyle(FieldButton()).padding(.top, 18).accessibilityIdentifier("addReport")
         } cards: {
-            if !out.isEmpty { Card(tone: .labs, icon: "info.circle.fill", label: "Good to know", title: "Outside the range isn't always a problem", note: "Labs set their ranges so that some healthy people fall outside. Your doctor can say what it means for you.") { EmptyView() } }
+            if !out.isEmpty { Card(tone: .labs, icon: "info.circle.fill", label: "Good to know", title: "Outside the range isn’t always a problem", note: "Labs set their ranges so that some healthy people fall outside. Your doctor can say what it means for you.") { EmptyView() } }
             ForEach(LabGroup.allCases, id: \.self) { g in
                 let v = l.filter { (Marker.byID[$0.key]?.group ?? .other) == g }.map(\.value).sorted { rank($0.value) < rank($1.value) }
                 if !v.isEmpty { Group_(title: g.name) { ForEach(v, id: \.value.id) { x in NavigationLink(value: Route.lab(x.value.marker)) { LabRow(value: x.value, words: w) }.buttonStyle(.plain) } } }
@@ -45,7 +45,7 @@ struct LabBoard: View {
                     Circle().fill(c).frame(width: v.place == .inside || v.place == .noRange ? 13 : 18).offset(x: w * (CGFloat(i) + 0.5) - (v.place == .inside || v.place == .noRange ? 6.5 : 9), y: y - 8)
                     if v.place == .above || v.place == .below { Text(Marker.byID[v.marker]?.name ?? v.printedName).font(.footnote.weight(.bold)).fixedSize().frame(width: 1, alignment: i < values.count / 3 ? .leading : i > values.count * 2 / 3 ? .trailing : .center).offset(x: w * (CGFloat(i) + 0.5), y: v.place == .above ? max(0, y - 30) : min(122, y + 12)) }
                 }
-                Text("Lab's range").font(.caption2.weight(.semibold)).opacity(0.75).offset(x: 8, y: 80)
+                Text("Lab’s range").font(.caption2.weight(.semibold)).opacity(0.75).offset(x: 8, y: 80)
             }
         }.frame(height: 140).accessibilityElement(children: .ignore).accessibilityLabel(values.map { "\(Marker.byID[$0.marker]?.name ?? $0.printedName) \($0.place == .inside ? "in range" : $0.place == .above ? "above" : $0.place == .below ? "below" : "no range")" }.joined(separator: ", "))
     }
@@ -89,11 +89,11 @@ struct LabView: View {
                 if h.count >= 2 { LabHistory(points: h, words: w).padding(.top, 14); HeroNote(direction(h, w)) } else { HeroNote("Add another report later, and this shows how it changes.") }
             } else { HeroTitle("No result") }
         } cards: {
-            if let k { Card(tone: .labs, icon: "info.circle.fill", label: "What it is", title: k.about, note: "PulseCore shows the lab's own range and leaves what it means to you and your doctor.") { EmptyView() } }
+            if let k { Card(tone: .labs, icon: "info.circle.fill", label: "What it is", title: k.about, note: "PulseCore shows the lab’s own range and leaves what it means to you and your doctor.") { EmptyView() } }
             Group_(title: "Every result") { ForEach(m.records.labs.sorted { $0.day > $1.day }) { r in ForEach(r.values.filter { $0.marker == marker }) { v in NavigationLink(value: Route.labReport(r.id)) { Row(title: "\(v.sign ?? "")\(LabRow.number(v.value, w)) \(v.unit)", detail: "\(w.dateYear(r.day)). \(m.a.rangeLine(v))") }.buttonStyle(.plain) } } }
         }
     }
-    private func direction(_ h: [LabPoint], _ w: Words) -> String { let a = h.first!, b = h.last!, k = (b.value - a.value) / max(1e-9, abs(a.value)); return abs(k) < 0.05 ? "About the same since \(w.dateYear(a.day))." : "\(k > 0 ? "Up" : "Down") from \(LabRow.number(a.value, w)) since \(w.dateYear(a.day)). The green band is the lab's range." }
+    private func direction(_ h: [LabPoint], _ w: Words) -> String { let a = h.first!, b = h.last!, k = (b.value - a.value) / max(1e-9, abs(a.value)); return abs(k) < 0.05 ? "About the same since \(w.dateYear(a.day))." : "\(k > 0 ? "Up" : "Down") from \(LabRow.number(a.value, w)) since \(w.dateYear(a.day)). The green band is the lab’s range." }
 }
 
 struct LabReportView: View {
@@ -122,7 +122,7 @@ struct LabReportView: View {
 nonisolated enum ReportReader {
     struct Problem: Error { var text: String }
     static func pdf(_ d: Data) async throws -> String {
-        guard let doc = PDFDocument(data: d) else { throw Problem(text: "This PDF couldn't be opened.") }
+        guard let doc = PDFDocument(data: d) else { throw Problem(text: "This PDF couldn’t be opened.") }
         if doc.isLocked { throw Problem(text: "This PDF has a password. Save a copy without one, then try again.") }
         var out: [String] = []
         for i in 0..<min(doc.pageCount, 20) {
@@ -137,11 +137,11 @@ nonisolated enum ReportReader {
         return out.joined(separator: "\n")
     }
     static func photo(_ d: Data) async throws -> String {
-        guard let u = UIImage(data: d) else { throw Problem(text: "This picture couldn't be opened.") }
+        guard let u = UIImage(data: d) else { throw Problem(text: "This picture couldn’t be opened.") }
         // Drawn again so that a picture taken sideways is read the right way up.
         let f = UIGraphicsImageRendererFormat(); f.scale = 1
         let k = min(1, 4000 / max(u.size.width, u.size.height)), z = CGSize(width: u.size.width * k, height: u.size.height * k), r = UIGraphicsImageRenderer(size: z, format: f).image { _ in u.draw(in: .init(origin: .zero, size: z)) }
-        guard let c = r.cgImage else { throw Problem(text: "This picture couldn't be opened.") }
+        guard let c = r.cgImage else { throw Problem(text: "This picture couldn’t be opened.") }
         return try await image(c)
     }
     static func image(_ c: CGImage) async throws -> String {
@@ -177,7 +177,7 @@ struct AddLabView: View {
                             Text("PulseCore finds the results for you. You check them before anything is saved.").font(.callout).foregroundStyle(Ink.sub).padding(.bottom, 4)
                             if VNDocumentCameraViewController.isSupported { choice("camera.fill", "Take a photo", "Of a paper report") { scan = true } }
                             PhotosPicker(selection: $photo, matching: .images) { label("photo.on.rectangle", "Choose a photo", "Or a screenshot of your results") }.buttonStyle(CardPress())
-                            choice("doc.fill", "Choose a PDF", "From Files, or saved from your lab's site") { files = true }
+                            choice("doc.fill", "Choose a PDF", "From Files, or saved from your lab’s site") { files = true }
                             choice("keyboard.fill", "Type it in", "For just a few results") { draft = .init(day: m.today, lab: "", rows: []) }.accessibilityIdentifier("typeLabs")
                             if m.isExample { choice("wand.and.stars", "Try a sample report", "A made-up page, to see how it works") { take(LabDraft.sample, nil) }.accessibilityIdentifier("sampleReport") }
                             if busy { HStack(spacing: 10) { ProgressView(); Text("Reading it on this phone") }.padding(.top, 10) }
@@ -193,11 +193,11 @@ struct AddLabView: View {
         .fileImporter(isPresented: $files, allowedContentTypes: [.pdf, .image]) { r in
             guard case .success(let u) = r else { return }
             let ok = u.startAccessingSecurityScopedResource(); defer { if ok { u.stopAccessingSecurityScopedResource() } }
-            guard let d = try? Data(contentsOf: u) else { problem = "This file couldn't be opened."; return }
+            guard let d = try? Data(contentsOf: u) else { problem = "This file couldn’t be opened."; return }
             let isPDF = UTType(filenameExtension: u.pathExtension)?.conforms(to: .pdf) == true
             read(d, isPDF ? "pdf" : "jpg")
         }
-        .onChange(of: photo) { _, p in guard let p else { return }; Task { if let d = try? await p.loadTransferable(type: Data.self) { read(d, "jpg") } else { problem = "This picture couldn't be opened." }; photo = nil } }
+        .onChange(of: photo) { _, p in guard let p else { return }; Task { if let d = try? await p.loadTransferable(type: Data.self) { read(d, "jpg") } else { problem = "This picture couldn’t be opened." }; photo = nil } }
         .fullScreenCover(isPresented: $scan) { Scanner { pages in scan = false; if let d = pages { read(d, "pdf") } }.ignoresSafeArea() }
     }
     private func label(_ s: String, _ t: String, _ d: String) -> some View {
@@ -208,7 +208,7 @@ struct AddLabView: View {
         busy = true; problem = nil
         Task {
             do { let t = ext == "pdf" ? try await ReportReader.pdf(d) : try await ReportReader.photo(d); take(t, (d, ext)) }
-            catch let e as ReportReader.Problem { problem = e.text } catch { problem = "This couldn't be read. A sharper photo often helps." }
+            catch let e as ReportReader.Problem { problem = e.text } catch { problem = "This couldn’t be read. A sharper photo often helps." }
             busy = false
         }
     }
@@ -265,7 +265,7 @@ struct CheckLabs: View {
         PageScroll {
             VStack(alignment: .leading, spacing: 16) {
                 Text(draft.rows.isEmpty ? "Add your results" : "Is this right?").font(.title.weight(.bold))
-                Text(draft.rows.isEmpty ? "Copy each number, its unit and the lab's range from your report." : "PulseCore can misread a number. Look at each one next to the original line. Tap to fix it.").font(.callout).foregroundStyle(Ink.sub)
+                Text(draft.rows.isEmpty ? "Copy each number, its unit and the lab’s range from your report." : "PulseCore can misread a number. Look at each one next to the original line. Tap to fix it.").font(.callout).foregroundStyle(Ink.sub)
                 Group_(note: draft.foundDay ? nil : "No date was found, so please check it.") {
                     DatePicker("Date of the test", selection: date, in: ...m.now, displayedComponents: .date).frame(minHeight: 48)
                     TextField("Lab name, if you like", text: $draft.lab).frame(minHeight: 48)

@@ -27,4 +27,17 @@ final class ExampleTests: XCTestCase {
         print("CSV", Export.csv(a).mapValues { $0.count })
         print("RING", Dictionary(grouping: a.ring, by: \.kind).mapValues(\.count))
     }
+    func testUrgentWordsAreCaughtHoweverTheyAreTyped() {
+        let now = DateComponents(calendar: .current, year: 2026, month: 12, day: 30, hour: 7, minute: 24).date!, (d, r) = Example.make(now: now, calendar: .current), a = Analysis(data: d, records: r, calendar: .current, now: now)
+        for q in ["I can't breathe", "I can\u{2019}t breathe", "chest pain", "I want to kill myself"] { XCTAssertTrue(["Get help now", "Please talk to someone right now"].contains(a.ask(q).title), q) }
+        XCTAssertEqual(a.ask("what's recovery?").title, a.ask("what\u{2019}s recovery?").title)
+    }
+    func testAnEveningExampleHasADayInIt() {
+        let now = DateComponents(calendar: .current, year: 2026, month: 12, day: 29, hour: 20, minute: 40).date!, (d, r) = Example.make(now: now, calendar: .current), a = Analysis(data: d, records: r, calendar: .current, now: now)
+        XCTAssertGreaterThan(d[.steps, a.today] ?? 0, 4000); XCTAssertTrue(d.workouts.contains { Day($0.start, .current) == a.today })
+    }
+    func testTheEverydayMorningIsInTheUsualRange() {
+        let now = DateComponents(calendar: .current, year: 2026, month: 12, day: 30, hour: 7, minute: 24).date!, (d, r) = Example.make(now: now, calendar: .current), a = Analysis(data: d, records: r, calendar: .current, now: now)
+        XCTAssertEqual(a.words.signsTitle(a.signs(a.today)), "All five were in your usual range")
+    }
 }

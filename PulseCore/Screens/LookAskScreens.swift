@@ -83,7 +83,7 @@ struct PrintPage: View {
                 ForEach(c) { x in GridRow { Text(w.topicName(x.topic)); Text(w.topicValue(x.topic, x.now)).bold(); Text(x.before.map { w.topicValue(x.topic, $0) } ?? "No data") }.font(.system(size: 13)); Divider() }
             }
             if !a.data.pressure.isEmpty, a.records.follows(.pressure), let p = a.data.pressure.last { Text("Blood pressure: \(w.number(p.upper)) over \(w.number(p.lower)), \(w.dateYear(Day(p.at, a.calendar)))").font(.system(size: 13)) }
-            if !out.isEmpty { Text("Lab results outside the lab's range").font(.system(size: 15, weight: .bold)); ForEach(out, id: \.value.id) { d, v in Text("\(v.printedName): \(w.number(v.value, v.value < 10 ? 1 : 0)) \(v.unit), \(w.dateYear(d)). \(a.rangeLine(v))").font(.system(size: 12)) } }
+            if !out.isEmpty { Text("Lab results outside the lab’s range").font(.system(size: 15, weight: .bold)); ForEach(out, id: \.value.id) { d, v in Text("\(v.printedName): \(w.number(v.value, v.value < 10 ? 1 : 0)) \(v.unit), \(w.dateYear(d)). \(a.rangeLine(v))").font(.system(size: 12)) } }
             if !meds.isEmpty { Text("Medicines and supplements").font(.system(size: 15, weight: .bold)); ForEach(meds) { Text([$0.name, $0.amount].filter { !$0.isEmpty }.joined(separator: ", ")).font(.system(size: 12)) } }
             Text("Made on an iPhone with PulseCore from a watch, a phone and typed-in notes. Recovery is an estimate, not a medical measurement.").font(.system(size: 10)).foregroundStyle(.gray).padding(.top, 8)
         }.padding(48).frame(maxWidth: .infinity, alignment: .leading).background(.white).foregroundStyle(.black)
@@ -100,7 +100,7 @@ struct YearsView: View {
                 let best = sleep.max { $0.value < $1.value }!
                 HeroTitle("You slept most in \(Words.months[best.key.month - 1])"); HeroText("Each square is one month. Brighter means more sleep a night.")
                 YearHeat(values: sleep, words: w) { w.hm($0) }.padding(.top, 18)
-            } else { HeroTitle("This grows with time"); HeroText("After three months you'll see how your sleep moves through the year.") }
+            } else { HeroTitle("This grows with time"); HeroText("After three months you’ll see how your sleep moves through the year.") }
         } cards: {
             if rest.count >= 3, let f = rest.min(by: { $0.key < $1.key }), let l = rest.max(by: { $0.key < $1.key }) { let d = l.value - f.value; Card(tone: .heart, icon: "heart.fill", label: "Resting heart rate", title: abs(d) < 1.5 ? "Steady since \(Words.months[f.key.month - 1]) \(String(f.key.year))" : "\(w.number(abs(d))) beats \(d < 0 ? "lower" : "higher") than in \(Words.months[f.key.month - 1]) \(String(f.key.year))", to: .heart(t)) { Spark(values: rest.sorted { $0.key < $1.key }.map(\.value), tone: .heart).frame(height: 70) } }
             if fit.count >= 3, let f = fit.min(by: { $0.key < $1.key }), let l = fit.max(by: { $0.key < $1.key }) { let d = l.value - f.value; Card(tone: .training, icon: "lungs.fill", label: "Fitness", title: abs(d) < 0.8 ? "Holding steady" : "\(d > 0 ? "Up" : "Down") from \(w.number(f.value, 1)) to \(w.number(l.value, 1))", to: .fitness) { Spark(values: fit.sorted { $0.key < $1.key }.map(\.value), tone: .training).frame(height: 70) } }
@@ -196,7 +196,7 @@ struct AskView: View {
         thinking = true
         Task {
             var r = first
-            if first.basis.isEmpty, first.go == nil, first.title.hasPrefix("I can't answer"), let k = await Rephrase.closest(q, Analysis.starterQuestions) { r = a.ask(k) }
+            if first.basis.isEmpty, first.go == nil, first.title.hasPrefix("I can’t answer"), let k = await Rephrase.closest(q, Analysis.starterQuestions) { r = a.ask(k) }
             items.append(.init(q: q, a: r)); thinking = false
             let id = items.last!.id
             if let t = await Rephrase.friendlier(r, to: q), let i = items.firstIndex(where: { $0.id == id }) { items[i].warm = t }

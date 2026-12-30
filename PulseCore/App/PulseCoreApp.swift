@@ -66,7 +66,7 @@ struct DamagedView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Spacer()
-            Text("Your notes couldn't be opened").font(.title.weight(.bold))
+            Text("Your notes couldn’t be opened").font(.title.weight(.bold))
             Text("The file may be damaged, or your phone may still be locked. Unlock your phone and open PulseCore again. Nothing has been deleted.").foregroundStyle(Ink.sub)
             Spacer()
             Button("Delete my notes and start again", role: .destructive) { sure = true }.buttonStyle(QuietButton())
@@ -79,15 +79,17 @@ struct MainTabs: View {
     @Environment(AppModel.self) private var m
     var body: some View {
         @Bindable var m = m
-        TabView(selection: $m.tab) {
-            Tab("Today", systemImage: "sun.horizon.fill", value: Tab_.today) { stack(.today) { TodayView() } }
-            if hasBody { Tab("Body", systemImage: "heart.fill", value: Tab_.body) { stack(.body) { BodyView() } } }
-            if m.records.follows(.training) { Tab("Training", systemImage: "figure.run", value: Tab_.training) { stack(.training) { TrainingView() } } }
-            if m.records.follows(.journal) { Tab("Journal", systemImage: "book.closed.fill", value: Tab_.journal) { stack(.journal) { JournalView() } } }
-            Tab("Ask", systemImage: "text.bubble.fill", value: Tab_.ask, role: .search) { stack(.ask) { AskView() } }
+        VStack(spacing: 0) {
+            if m.isExample { ExampleBar() }
+            TabView(selection: $m.tab) {
+                Tab("Today", systemImage: "sun.horizon.fill", value: Tab_.today) { stack(.today) { TodayView() } }
+                if hasBody { Tab("Body", systemImage: "heart.fill", value: Tab_.body) { stack(.body) { BodyView() } } }
+                if m.records.follows(.training) { Tab("Training", systemImage: "figure.run", value: Tab_.training) { stack(.training) { TrainingView() } } }
+                if m.records.follows(.journal) { Tab("Journal", systemImage: "book.closed.fill", value: Tab_.journal) { stack(.journal) { JournalView() } } }
+                Tab("Ask", systemImage: "text.bubble.fill", value: Tab_.ask, role: .search) { stack(.ask) { AskView() } }
+            }
         }
         .tint(Ink.act)
-        .safeAreaInset(edge: .top, spacing: 0) { if m.isExample { ExampleBar() } }
         .sheet(item: $m.sheet) { s in SheetView(sheet: s).environment(m) }
         .overlay(alignment: .bottom) { if let t = m.toast { Toast(text: t).padding(.bottom, 74).transition(.move(edge: .bottom).combined(with: .opacity)).task(id: t) { try? await Task.sleep(for: .seconds(2.6)); m.toast = nil } } }
         .animation(.snappy, value: m.toast)

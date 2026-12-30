@@ -31,13 +31,13 @@ import PulseEngine
             b.dataSource = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: k); x.delegate = self; b.delegate = self
             let now = Date.now; x.startActivity(with: now); try await b.beginCollection(at: now)
             session = x; builder = b; name = n; symbol = s; heart = nil; kcal = 0; km = 0; paused = false; running = true
-        } catch { problem = "This workout couldn't start. Allow PulseCore in the Health app on your iPhone." }
+        } catch { problem = "This workout couldn’t start. Allow PulseCore in the Health app on your iPhone." }
     }
     func togglePause() { if paused { session?.resume() } else { session?.pause() }; paused.toggle() }
     func finish() async {
         guard let s = session, let b = builder else { running = false; return }
         s.end()
-        do { try await b.endCollection(at: .now); _ = try await b.finishWorkout() } catch { problem = "This workout couldn't be saved." }
+        do { try await b.endCollection(at: .now); _ = try await b.finishWorkout() } catch { problem = "This workout couldn’t be saved." }
         session = nil; builder = nil; running = false
     }
     static func type(_ a: Activity) -> HKWorkoutActivityType { switch a { case .walk: .walking; case .run: .running; case .cycle: .cycling; case .hike: .hiking; case .strength: .traditionalStrengthTraining; case .intervals: .highIntensityIntervalTraining; case .yoga: .yoga; default: .other } }

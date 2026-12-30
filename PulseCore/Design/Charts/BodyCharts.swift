@@ -277,7 +277,7 @@ struct LongLine: View {
             }
         }
         .chartYScale(domain: lo...hi)
-        .chartXScale(domain: Double(first)...Double(last))
+        .chartXScale(domain: Double(first)...Double(last), range: .plotDimension(startPadding: 6, endPadding: 16))
         .chartXSelection(value: $picked)
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let x = v.as(Double.self) { Text(axis(x)).font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }
         .chartXAxis { AxisMarks(values: ticks.map { Double($0.n) }) { v in AxisValueLabel(anchor: .topLeading) { if let n = v.as(Double.self) { Text(tick(Day(Int(n)))).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } } }
@@ -340,11 +340,11 @@ struct EnergyCurve: View {
             if let n = day.now, small { dot(n, ink, Ink.card); PointMark(x: .value("", n.minute), y: .value("", n.value)).opacity(0).annotation(position: .bottomTrailing, spacing: 3) { label("Now") } }
             if !small {
                 dot(day.best, Color(hex: 0x18B982), ink)
-                PointMark(x: .value("", day.best.minute), y: .value("", day.best.value)).opacity(0).annotation(position: .trailing, spacing: 9) { label("Best, \(words.hour(half(day.best.minute)))") }
+                PointMark(x: .value("", day.best.minute), y: .value("", day.best.value)).opacity(0).annotation(position: .trailing, spacing: 9) { label("Best, \(words.hour(words.roundHour(day.best.minute)))") }
             }
             if let d = day.dip {
                 if !small { dot(d, Ink.low, ink) }
-                PointMark(x: .value("", d.minute), y: .value("", d.value)).opacity(0).annotation(position: .bottom, spacing: small ? 6 : 12) { label(small ? "Often dips, \(words.hour(half(d.minute)))" : "Afternoon dip, \(words.hour(half(d.minute)))") }
+                PointMark(x: .value("", d.minute), y: .value("", d.value)).opacity(0).annotation(position: .bottom, spacing: small ? 6 : 12) { label(small ? "Often dips, \(words.hour(words.roundHour(d.minute)))" : "Afternoon dip, \(words.hour(words.roundHour(d.minute)))") }
             }
             if !small { ForEach(workouts, id: \.0) { m, t in if let p = day.points.min(by: { abs($0.minute - m) < abs($1.minute - m) }) {
                 PointMark(x: .value("", p.minute), y: .value("", p.value)).opacity(0).annotation(position: .top, spacing: 12) { Label(t, systemImage: "figure.run").font(.caption.weight(.semibold)).foregroundStyle(tone.darkInk ? Color(0xFFFFFF, 0x231500) : .black).padding(.horizontal, 9).frame(height: 24).background(ink, in: .capsule).fixedSize() }
@@ -355,9 +355,8 @@ struct EnergyCurve: View {
         .chartYAxis { AxisMarks(position: .trailing, values: [0, 50, 100]) { v in if !small { AxisGridLine().foregroundStyle(ink.opacity(0.14)); AxisValueLabel { Text(["Low", "Mid", "High"][v.index]).font(.caption.weight(.medium)).foregroundStyle(axis) } } } }
         .frame(height: small ? 124 : 260)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Estimated energy. Best around \(words.hour(half(day.best.minute)))." + (day.dip.map { " Dips around \(words.hour(half($0.minute)))." } ?? "") + " Lower toward bedtime.")
+        .accessibilityLabel("Estimated energy. Best around \(words.hour(words.roundHour(day.best.minute)))." + (day.dip.map { " Dips around \(words.hour(words.roundHour($0.minute)))." } ?? "") + " Lower toward bedtime.")
     }
-    private func half(_ m: Int) -> Double { (Double(m) / 30).rounded() * 30 }
     private func label(_ s: String) -> some View { Text(s).font(small ? .caption.weight(.semibold) : .subheadline.weight(.bold)).foregroundStyle(small ? Ink.main : tone.ink).fixedSize() }
     @ChartContentBuilder private func dot(_ p: EnergyPoint, _ fill: Color, _ ring: Color) -> some ChartContent {
         PointMark(x: .value("", p.minute), y: .value("", p.value)).symbolSize(small ? 150 : 190).foregroundStyle(ring)

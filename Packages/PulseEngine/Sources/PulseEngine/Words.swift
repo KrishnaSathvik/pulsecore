@@ -73,7 +73,7 @@ public struct Words: Sendable {
     // Recovery
 
     public func recoveryTitle(_ r: Recovery) -> String {
-        switch r.word { case .better: "You're extra well recovered"; case .well: "You're well recovered"; case .fair: "You're recovered enough"; case .low: "Your body is still catching up" }
+        switch r.word { case .better: "You’re extra well recovered"; case .well: "You’re well recovered"; case .fair: "You’re recovered enough"; case .low: "Your body is still catching up" }
     }
     public func recoveryShort(_ r: Recovery) -> String { switch r.word { case .better: "Extra rested"; case .well: "Well rested"; case .fair: "Rested enough"; case .low: "Still catching up" } }
     public func recoveryAdvice(_ r: Recovery) -> String {
@@ -171,7 +171,7 @@ public struct Words: Sendable {
         if n.minute < e.best.minute { return "\(word). Best around \(hour(roundHour(e.best.minute)))." }
         return "\(word). It winds down from here."
     }
-    func roundHour(_ m: Int) -> Double { (Double(m) / 60).rounded() * 60 }
+    public func roundHour(_ m: Int) -> Double { (Double(m) / 30).rounded() * 30 }
     public func bestTime(_ e: EnergyDay) -> String {
         let m = e.best.minute % 1440
         return m < 12 * 60 ? "Mornings are your best time" : m < 17 * 60 ? "Afternoons are your best time" : "Evenings are your best time"
@@ -235,8 +235,8 @@ public struct Words: Sendable {
         guard let h else { return ("With it", "Without it") }
         return switch h.id {
         case "walk": ("Walked 30 min or more", "Walked less"); case "coffeeLate": ("Late coffee", "No late coffee"); case "alcohol": ("Alcohol", "No alcohol"); case "mealLate": ("Ate late", "Ate earlier")
-        case "screens": ("Screen in bed", "No screen"); case "sunlight": ("Morning light", "No morning light"); case "read": ("Read", "Didn't read"); case "meditate": ("Meditated", "Didn't meditate"); case "workLate": ("Worked late", "Didn't work late")
-        case "exerciseLate": ("Late exercise", "No late exercise"); case "stretch": ("Stretched", "Didn't stretch"); case "social": ("With people", "Quieter day"); case "travel": ("Traveled", "At home"); case "nap": ("Nap", "No nap")
+        case "screens": ("Screen in bed", "No screen"); case "sunlight": ("Morning light", "No morning light"); case "read": ("Read", "Didn’t read"); case "meditate": ("Meditated", "Didn’t meditate"); case "workLate": ("Worked late", "Didn’t work late")
+        case "exerciseLate": ("Late exercise", "No late exercise"); case "stretch": ("Stretched", "Didn’t stretch"); case "social": ("With people", "Quieter day"); case "travel": ("Traveled", "At home"); case "nap": ("Nap", "No nap")
         default: ("Said yes", "Said no") }
     }
     /// How a habit reads in the middle of a sentence: "less coffee", "more walking".

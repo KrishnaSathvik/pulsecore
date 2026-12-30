@@ -68,7 +68,7 @@ struct TinySigns: View { let signs: [SignReading]
 struct TinyDots: View { let day: Int?, of: Int
     var body: some View { GeometryReader { g in let n = max(1, of), w = g.size.width / 14; ZStack(alignment: .topLeading) { ForEach(0..<n, id: \.self) { i in Circle().fill(.white.opacity(i < (day ?? 0) ? 0.95 : 0.3)).frame(width: w * 0.6, height: w * 0.6).offset(x: CGFloat(i % 14) * w, y: CGFloat(i / 14) * w + 8) } } }.frame(height: 46).accessibilityHidden(true) } }
 struct TinyLabs: View { let values: [LabValue]
-    var body: some View { let out = values.filter { $0.place == .above || $0.place == .below }.count; VStack(alignment: .leading, spacing: 6) { HStack(spacing: 4) { ForEach(0..<min(14, values.count), id: \.self) { i in Capsule().fill(i < out ? Color(hex: 0xFFC233) : Color(hex: 0x5FE0A6)).frame(width: 6, height: 24) } }; if !values.isEmpty { Text(out == 0 ? "All in the lab's range" : "\(out) outside the range").font(.caption2.weight(.medium)).opacity(0.88) } }.frame(height: 46, alignment: .bottomLeading).accessibilityHidden(true) } }
+    var body: some View { let out = values.filter { $0.place == .above || $0.place == .below }.count; VStack(alignment: .leading, spacing: 6) { HStack(spacing: 4) { ForEach(0..<min(14, values.count), id: \.self) { i in Capsule().fill(i < out ? Color(hex: 0xFFC233) : Color(hex: 0x5FE0A6)).frame(width: 6, height: 24) } }; if !values.isEmpty { Text(out == 0 ? "All in the lab’s range" : "\(out) outside the range").font(.caption2.weight(.medium)).opacity(0.88) } }.frame(height: 46, alignment: .bottomLeading).accessibilityHidden(true) } }
 
 struct FollowMoreView: View {
     @Environment(AppModel.self) private var m
@@ -177,7 +177,7 @@ struct SleepTimeView: View {
         } cards: {
             let need = a.need, s = a.sleep.short(need.minutes, upTo: t)
             if s.nights >= 7 {
-                Card(tone: .sleep, icon: "scalemass.fill", label: "Enough sleep?", title: s.minutes < 60 ? "You're getting enough" : "About \(w.hm((s.minutes / 15).rounded() * 15)) short over two weeks", note: need.own ? "You seem to need about \(w.hm(need.minutes)). That comes from your own better nights." : "Adults are advised 7 to 9 hours. After two weeks this becomes your own number.") {
+                Card(tone: .sleep, icon: "scalemass.fill", label: "Enough sleep?", title: s.minutes < 60 ? "You’re getting enough" : "About \(w.hm((s.minutes / 15).rounded() * 15)) short over two weeks", note: need.own ? "You seem to need about \(w.hm(need.minutes)). That comes from your own better nights." : "Adults are advised 7 to 9 hours. After two weeks this becomes your own number.") {
                     NeedBars(nights: days(t - 13, t).map { ($0, a.sleep[$0]?.asleepWithNaps) }, need: need.minutes, words: w)
                 }
             }
@@ -185,7 +185,7 @@ struct SleepTimeView: View {
                 Card(tone: .sleep, icon: "calendar", label: "Work week and weekend", title: abs(sh) < 30 ? "Weekends look like your work week" : "You sleep \(w.hm(abs(sh))) \(sh > 0 ? "later" : "earlier") on weekends", note: abs(sh) >= 60 ? "A shift this big can make Monday mornings harder, like a small jet lag." : "A small shift like this is easy on your body.") {
                     HStack(spacing: 12) { side("Work week", wd, r.asleep, w); side("Weekend", we, nil, w) }
                 }
-                if let b = r.bodyClock { Card(tone: .sleep, icon: "clock.fill", label: "Your body clock", title: b - 720 < 180 ? "You lean toward mornings" : b - 720 > 330 ? "You lean toward evenings" : "You're in the middle, like most people", note: "The middle of your sleep on free days is around \(w.pastNoon((b / 5).rounded() * 5)).") { ClockLine(value: b - 720) } }
+                if let b = r.bodyClock { Card(tone: .sleep, icon: "clock.fill", label: "Your body clock", title: b - 720 < 180 ? "You lean toward mornings" : b - 720 > 330 ? "You lean toward evenings" : "You’re in the middle, like most people", note: "The middle of your sleep on free days is around \(w.pastNoon((b / 5).rounded() * 5)).") { ClockLine(value: b - 720) } }
             }
             let p = days(t - 89, t).compactMap { d in a.sleep[d].map { LongLine.P(day: d, value: $0.asleep / 60) } }
             if p.count >= 14 { Card(tone: .sleep, icon: "chart.line.uptrend.xyaxis", label: "Last three months", title: "Hours asleep, week by week", note: "Each point is the average of seven nights.", touchable: true) { LongLine(points: rolling(p), tone: .sleep, words: w, show: { w.hm($0 * 60) }, axis: { w.number($0, 1) + "h" }, height: 190, pickText: { "Week to " + w.date($0) }) } }
@@ -222,7 +222,7 @@ struct TonightView: View {
                 Text("Lights out around").font(.title3.weight(.medium)).opacity(0.88)
                 HeroNumber(value: w.pastNoon((t.lightsOut / 5).rounded() * 5))
                 NightPlan(lights: t.lightsOut, asleep: t.asleep, up: Double(at) + 720, words: w).padding(.top, 20)
-                HeroNote("You usually take \(w.number(t.toFallAsleep)) minutes to fall asleep." + (s.minutes >= 60 ? " This includes a little extra, because you're short on sleep." : ""))
+                HeroNote("You usually take \(w.number(t.toFallAsleep)) minutes to fall asleep." + (s.minutes >= 60 ? " This includes a little extra, because you’re short on sleep." : ""))
             } else { HeroTitle("Five nights are needed first"); HeroText("Then PulseCore can work back from when you want to get up.") }
         } cards: {
             Group_(note: "Changing this here changes it for every day.") {
@@ -271,7 +271,7 @@ struct HeartView: View {
             }
         } cards: {
             if let e = a.data.recordings.first {
-                Card(tone: .heart, icon: "waveform.path.ecg", label: "Heart recording", trailing: w.when(Day(e.at, a.calendar), today: t), title: ecgTitle(e), note: "Apple Watch called it “\(e.result)”\(e.result == "sinus rhythm" ? ", its name for a regular beat" : ""). This isn't a medical check.", to: .recordings) { BeatTrace(recording: e) }
+                Card(tone: .heart, icon: "waveform.path.ecg", label: "Heart recording", trailing: w.when(Day(e.at, a.calendar), today: t), title: ecgTitle(e), note: "Apple Watch called it “\(e.result)”\(e.result == "sinus rhythm" ? ", its name for a regular beat" : ""). This isn’t a medical check.", to: .recordings) { BeatTrace(recording: e) }
             }
             let wk = weekly(.restingHeart, 26)
             if wk.count >= 6 {
@@ -284,7 +284,7 @@ struct HeartView: View {
             Card(tone: .training, icon: "lungs.fill", label: "Fitness", title: "See how fit your heart is", to: .fitness) { EmptyView() }
         }
     }
-    private func ecgTitle(_ e: HeartRecording) -> String { e.result == "sinus rhythm" ? "Your last one had a steady rhythm" : e.result.hasPrefix("inconclusive") ? "Your watch couldn't tell from the last one" : e.result == "atrial fibrillation" ? "Your last one showed an uneven rhythm. Show it to a doctor." : "Your last recording" }
+    private func ecgTitle(_ e: HeartRecording) -> String { e.result == "sinus rhythm" ? "Your last one had a steady rhythm" : e.result.hasPrefix("inconclusive") ? "Your watch couldn’t tell from the last one" : e.result == "atrial fibrillation" ? "Your last one showed an uneven rhythm. Show it to a doctor." : "Your last recording" }
     private func weekly(_ k: Metric, _ n: Int) -> [LongLine.P] { let t = m.today; return (0..<n).reversed().compactMap { i in let b = t - i * 7, v = m.a.data.series(k, b - 6, b).map(\.value); return v.count >= 3 ? .init(day: b - 6, value: Stats.mean(v)) : nil } }
     private func change(_ p: [LongLine.P]) -> String {
         let w = m.a.words, a = Stats.mean(p.prefix(3).map(\.value)), b = Stats.mean(p.suffix(3).map(\.value))
@@ -304,7 +304,7 @@ struct VariationView: View {
                 HeroNote("Each dot is one night. The band is your usual range.")
             } else { HeroTitle("Nothing recorded yet"); HeroText("Your watch measures this while you sleep.") }
         } cards: {
-            Card(tone: .heart, icon: "questionmark.circle.fill", label: "What is this?", title: "A steady heart isn't a perfect clock", note: "The time between beats changes a little all the time. When you're rested it usually changes more. After a hard day, alcohol or stress it often changes less. It is very personal, so comparing it with other people says little.") { GapPicture() }
+            Card(tone: .heart, icon: "questionmark.circle.fill", label: "What is this?", title: "A steady heart isn’t a perfect clock", note: "The time between beats changes a little all the time. When you’re rested it usually changes more. After a hard day, alcohol or stress it often changes less. It is very personal, so comparing it with other people says little.") { GapPicture() }
             if let p = m.clearPatterns.first(where: { $0.outcome == .variation }) { Card(tone: .pattern, icon: "sparkle.magnifyingglass", label: "A pattern", title: w.patternTitle(p, a.habit(p.habit)), to: .pattern(p.id)) { EmptyView() } }
         }
     }
@@ -342,11 +342,11 @@ struct RecordingsView: View {
         PlainPage(title: "Heart recordings", wash: .heart) {
             if a.data.recordings.isEmpty { NotYet(title: "No recordings yet", text: "Open the ECG app on your Apple Watch and hold the crown for 30 seconds. It then shows up here.", icon: "waveform.path.ecg") }
             else {
-                Text("Made with the ECG app on your watch. Apple's result is shown word for word.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
+                Text("Made with the ECG app on your watch. Apple’s result is shown word for word.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
                 ForEach(a.data.recordings) { e in
                     Card(tone: .heart, icon: "waveform.path.ecg", label: w.when(Day(e.at, a.calendar), today: a.today) + ", " + w.time(e.at), title: e.result.prefix(1).uppercased() + e.result.dropFirst(), note: e.average.map { "\(w.number($0)) beats a minute on average" }, to: .recording(e.id)) { BeatTrace(recording: e, showBeat: false).frame(height: 110) }
                 }
-                Text("If you feel unwell, don't wait for a recording. Call a doctor or emergency services.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
+                Text("If you feel unwell, don’t wait for a recording. Call a doctor or emergency services.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
             }
         }
     }
@@ -363,7 +363,7 @@ struct RecordingView: View {
                 Card(tone: .heart, icon: "arrow.left.and.right", label: "The first 10 seconds", title: nil, note: "Swipe sideways. One small square is 0.2 seconds.") {
                     ScrollView(.horizontal) { BeatTrace(recording: e, seconds: min(10, Double(e.wave.count) / e.rate)).frame(width: 1000, height: 190) }.scrollIndicators(.visible)
                 }
-                Card(tone: .heart, icon: "info.circle.fill", label: "What it can and can't show", title: "It looks at your rhythm", note: "It can't find a heart attack, a blood clot or a stroke. To share the full recording with a doctor, open it in the Health app and export the PDF there.") { EmptyView() }
+                Card(tone: .heart, icon: "info.circle.fill", label: "What it can and can’t show", title: "It looks at your rhythm", note: "It can’t find a heart attack, a blood clot or a stroke. To share the full recording with a doctor, open it in the Health app and export the PDF there.") { EmptyView() }
             }
         }
     }
@@ -430,7 +430,7 @@ struct EnergyView: View {
             else { NotYet(title: "Stress needs a week with your watch on", text: "It compares your heart rate while sitting still with your own calm hours.", icon: "waveform") }
             let f = days(t - 7, t - 1).compactMap { d in a.records.checkIns[d]?.stress.flatMap { s in a.stressHistory[d].map { FeltAndSeen.D(day: d, felt: Double(s - 1) * 2.5, seen: $0) } } }.suffix(6)
             if f.count >= 3, let x = f.max(by: { abs($0.felt - $0.seen) < abs($1.felt - $1.seen) }) {
-                Card(tone: .energy, icon: "person.wave.2.fill", label: "How you felt", title: abs(x.felt - x.seen) < 2 ? "You and your watch agreed" : "\(w.weekday(x.day)) felt \(x.felt > x.seen ? "worse" : "better") than it looked", note: "Both count. A watch can't know the reason.") {
+                Card(tone: .energy, icon: "person.wave.2.fill", label: "How you felt", title: abs(x.felt - x.seen) < 2 ? "You and your watch agreed" : "\(w.weekday(x.day)) felt \(x.felt > x.seen ? "worse" : "better") than it looked", note: "Both count. A watch can’t know the reason.") {
                     Legend(items: [.init(Ink.said, "You said"), .init(Ink.low, "Your watch showed")]); FeltAndSeen(days: Array(f), words: w)
                 }
             }
@@ -452,7 +452,7 @@ struct StressDayView: View {
             HeroText(peak(s, w))
             StressDay(states: s, words: w).padding(.top, 18)
             FlowLayout(spacing: 14, line: 6) { key(Color(0x231500, 0xFFE3A3).opacity(0.38), "Calm"); key(Color(0xE8650A, 0xFFA23E), "Medium"); key(Color(0xC21733, 0xFF4F62), "Tense"); key(Color(0x0D6D3C, 0x35BE6D), "Moving"); key(Color(0x2A4FC4, 0x7DB1FF), "Asleep") }.padding(.top, 12)
-            HeroNote("Taller bars mean your body was more worked up while still. Gaps are times without a reading. They're left empty, never guessed.")
+            HeroNote("Taller bars mean your body was more worked up while still. Gaps are times without a reading. They’re left empty, never guessed.")
         } cards: {
             let still = s.compactMap { if case .level(let x) = $0 { x } else { nil } }
             if still.count >= 24 {

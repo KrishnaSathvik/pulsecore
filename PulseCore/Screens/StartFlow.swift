@@ -150,8 +150,8 @@ struct NumbersStep: View {
     var body: some View {
         StepPage(button: "Open PulseCore", busy: busy, go: done) {
             StepHead(title: "Numbers, or just words?", text: "Some people like a score. Others feel better without one. Both get the same answers.")
-            choice(true, "Words and numbers", "“You're well recovered”, with a score from 1 to 99 next to what is usual for you.", "78")
-            choice(false, "Only words", "“You're well recovered”. No scores to watch or chase.", "Well")
+            choice(true, "Words and numbers", "“You’re well recovered”, with a score from 1 to 99 next to what is usual for you.", "78")
+            choice(false, "Only words", "“You’re well recovered”. No scores to watch or chase.", "Well")
             Text("You can switch at any time.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
         }
     }

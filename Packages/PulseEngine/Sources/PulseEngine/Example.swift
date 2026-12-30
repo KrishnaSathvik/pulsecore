@@ -70,9 +70,9 @@ public enum Example {
             if kind == .everyday, x == today - 4 { let a = at(x, 14 * 60 + 20); d.sleep.append(.init(pieces: [.init(.light, a, a.addingTimeInterval(26 * 60))], source: watch)) }
 
             // Overnight signs
-            let trend = ago < 180 ? 55.9 + ago * 0.0245 : 60.3 + 0.7 * sin(ago / 40), drink = y.contains("alcohol") ? 1.0 : 0
-            var rest = trend + 1.9 * r.normal() + drink * 2.6 + (late(x) ? 0.8 : -0.5), vari = 58 + 5.5 * r.normal() - drink * 9 - (late(x) ? 2 : -1), breath = 14.2 + 0.28 * r.normal() + (late(x) ? 0.1 : 0), temp = 36.1 + 0.09 * r.normal() + (late(x) ? 0.2 : 0), oxy = 97 + 0.55 * r.normal()
-            if x == today { rest = 54.4; vari = 62; breath = 14.2; temp = 36.16 + (late(x) ? 0.12 : 0); oxy = 97.2 }
+            let trend = ago < 180 ? 55.3 + ago * 0.0275 : 60.3 + 0.7 * sin(ago / 40), drink = y.contains("alcohol") ? 1.0 : 0
+            var rest = trend + 1.6 * r.normal() + drink * 2.2 + (late(x) ? 0.8 : -0.5), vari = 58 + 5.5 * r.normal() - drink * 9 - (late(x) ? 2 : -1), breath = 14.2 + 0.28 * r.normal() + (late(x) ? 0.1 : 0), temp = 36.1 + 0.09 * r.normal() + (late(x) ? 0.2 : 0), oxy = 97 + 0.55 * r.normal()
+            if x == today { rest = 56; vari = 61; breath = 14.2; temp = 36.16 + (late(x) ? 0.12 : 0); oxy = 97.2 }
             if kind == .unusual, ago <= 1 { rest += ago == 0 ? 12 : 6; vari -= ago == 0 ? 24 : 11; breath += ago == 0 ? 1.7 : 0.8; temp += ago == 0 ? 0.62 : 0.35 }
             if kind == .pregnant { let k = max(0, 160 - ago) / 160; rest += 11 * k; vari -= 14 * k; breath += 1.4 * k; temp += 0.25 * min(1, k * 3) }
             if kind == .afterBirth { let k = min(1, ago / 42); rest += 7 * k; vari -= 9 * k }
@@ -92,8 +92,9 @@ public enum Example {
             d.workouts.append(w)
         }
         let warm: (Double) -> Double = { 0.86 * (1 - exp(-$0 * 7)) + 0.14 * $0 }, wave: (Double) -> Double = { t in min(1, t * 8) * (0.55 + 0.45 * sin(t * 6 * 2 * .pi)) }
-        for x in days(first, today - 1) where kind != .newcomer {
+        for x in days(first, today) where kind != .newcomer {
             let ago = today - x, wd = x.weekday, more = ago < 120 ? 1.0 : 0.72
+            if ago == 0 { add(.walk, x, 12 * 60 + 10, 32, km: 2.7, effort: [32, 0, 0, 0], 88, 107, warm); add(.strength, x, 17.5 * 60, 45, effort: [20, 19, 6, 0], name: "Strength", 88, 138, wave); continue }
             if ago == 6 { add(.strength, x, 17.5 * 60, 45, effort: [20, 19, 6, 0], felt: 6, name: "Strength", 88, 138, wave); continue }
             if ago == 5 { add(.walk, x, 12 * 60 + 10, 34, km: 2.9, effort: [34, 0, 0, 0], felt: 2, 88, 108, warm); continue }
             if ago == 4 { add(.run, x, 9 * 60, 62, km: 10.1, effort: [22, 34, 6, 0], felt: 6, name: "Long run", 104, 150, warm); continue }
@@ -116,7 +117,7 @@ public enum Example {
 
         // Daily totals
         for x in days(first, today) {
-            let ago = Double(today - x), part = x == today ? 0.04 : 1, w = walked[x]!, act = d.workouts.filter { Day($0.start, cal) == x }
+            let ago = Double(today - x), part = x == today ? max(0.04, min(1, (Double(cal.minuteOfDay(now)) - 420) / 840)) : 1, w = walked[x]!, act = d.workouts.filter { Day($0.start, cal) == x }
             let run = act.filter { $0.activity == .run }.reduce(0) { $0 + ($1.km ?? 0) }
             let steps = (3300 + 104 * w + 1150 * run + 900 * r.normal()) * part
             d.set(.steps, x, max(120, steps).rounded()); d.set(.distance, x, max(0.1, steps * 0.00074)); d.set(.flights, x, (max(0, 6 + 4 * r.normal()) * part).rounded())

@@ -14,12 +14,12 @@ import XCTest
     @discardableResult func find(_ id: String, line: UInt = #line) -> XCUIElement {
         let e = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == %@ OR label == %@", id, id)).firstMatch
         for _ in 0..<14 { if e.exists, e.isHittable { return e }; app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(e.exists && e.isHittable, "can't reach \(id)", line: line); return e
+        XCTAssertTrue(e.exists && e.isHittable, "can’t reach \(id)", line: line); return e
     }
     func card(_ s: String, line: UInt = #line) -> XCUIElement {
         let e = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", s)).firstMatch
         for _ in 0..<14 { if e.exists, e.isHittable { return e }; app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(e.exists && e.isHittable, "can't reach card \(s)", line: line); return e
+        XCTAssertTrue(e.exists && e.isHittable, "can’t reach card \(s)", line: line); return e
     }
     func back() { let b = app.navigationBars.buttons.element(boundBy: 0); XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap() }
     /// Opens a card, checks the screen, comes back.
@@ -29,7 +29,7 @@ import XCTest
         let all = app.tables.cells.containing(NSPredicate(format: "label CONTAINS[c] 'Turn On All'")).firstMatch, all2 = app.staticTexts["Turn On All"]
         guard all2.waitForExistence(timeout: 15) || all.exists else { return }
         if let o = only { let s = app.switches[o].firstMatch; for _ in 0..<8 where !(s.exists && s.isHittable) { app.swipeUp() }; if s.exists { s.tap() } } else if allow { (all2.exists ? all2 : all).tap() }
-        for n in ["Allow", "Done", "Don’t Allow", "Don't Allow"] { let b = app.navigationBars.buttons[n].exists ? app.navigationBars.buttons[n] : app.buttons[n]; if b.exists, b.isEnabled { b.tap(); break } }
+        for n in ["Allow", "Done", "Don’t Allow", "Don’t Allow"] { let b = app.navigationBars.buttons[n].exists ? app.navigationBars.buttons[n] : app.buttons[n]; if b.exists, b.isEnabled { b.tap(); break } }
     }
 }
 
@@ -68,7 +68,7 @@ final class FirstOpenTests: FlowCase {
 
 final class WalkTests: FlowCase {
     func testToday() {
-        example(); see("You're well recovered"); shot("walk-today")
+        example(); see("You’re well recovered"); shot("walk-today")
         app.buttons["seeWhy"].tap(); see("What pushed it up or down"); shot("walk-recovery"); back()
         visit("Sleep, ", "Sleep"); visit("Resting heart", "Heart"); visit("Energy, an estimate", "Energy and stress"); visit("Overnight signs", "Overnight signs")
         tab("Today"); app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
@@ -108,7 +108,7 @@ final class WalkTests: FlowCase {
         app.buttons["you"].tap()
         for n in ["About you", "What you follow", "Goals", "Reminders", "Apple Health", "Privacy and your data", "How it works", "Advanced data"] { find("you-\(n)").tap(); XCTAssertTrue(app.navigationBars[n].waitForExistence(timeout: 10), n); back() }
         app.swipeDown(velocity: .slow); if !app.buttons["you-Take a break"].exists { app.buttons["you"].tap() }
-        find("you-Take a break").tap(); find("startBreak").tap(); see("You're on a break"); find("endBreak").tap(); see("Life gets in the way")
+        find("you-Take a break").tap(); find("startBreak").tap(); see("You’re on a break"); find("endBreak").tap(); see("Life gets in the way")
     }
     func testCopyAndDelete() {
         open(); app.buttons["Get started"].tap(); app.buttons["Skip"].tap(); app.buttons["Continue"].tap(); app.buttons["Open PulseCore"].tap()

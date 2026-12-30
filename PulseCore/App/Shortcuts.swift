@@ -20,7 +20,7 @@ nonisolated struct SleepIntent: AppIntent {
 }
 nonisolated struct CheckInIntent: AppIntent {
     static let title: LocalizedStringResource = "Open check-in"
-    static let description = IntentDescription("Opens today's check-in.")
+    static let description = IntentDescription("Opens today’s check-in.")
     static let openAppWhenRun = true
     @MainActor func perform() async throws -> some IntentResult {
         if let m = Shared_.model { await m.open(); if m.phase == .ready { m.go(.today); m.sheet = .checkIn(m.today) } }

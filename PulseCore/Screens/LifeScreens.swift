@@ -78,7 +78,7 @@ struct FoodView: View {
             Button("Add food or a drink") { m.sheet = .addFood }.buttonStyle(FieldButton()).padding(.top, 20)
         } cards: {
             let e = wk.compactMap { a.data[.energyIn, $0] }
-            if e.count >= 3 { Card(tone: .food, icon: "chart.bar.fill", label: "Last 7 days", title: "About \(w.number((Stats.mean(e) / 10).rounded() * 10)) kcal a day", note: "Days without an entry stay empty. They don't count as zero.") { DayBars(bars: wk.map { .init(day: $0, value: a.data[.energyIn, $0]) }, tone: .food, words: w, low: nil, high: nil, today: t) { w.number($0) } } }
+            if e.count >= 3 { Card(tone: .food, icon: "chart.bar.fill", label: "Last 7 days", title: "About \(w.number((Stats.mean(e) / 10).rounded() * 10)) kcal a day", note: "Days without an entry stay empty. They don’t count as zero.") { DayBars(bars: wk.map { .init(day: $0, value: a.data[.energyIn, $0]) }, tone: .food, words: w, low: nil, high: nil, today: t) { w.number($0) } } }
             let fib = wk.compactMap { a.data[.fiber, $0] }; if fib.count >= 3 { let x = Stats.mean(fib); Card(tone: .food, icon: "leaf.fill", label: "Fiber", title: "\(w.number(x)) g a day", note: "US guidance is about 25 g a day for most women and 38 g for most men. Beans, oats, berries and vegetables add the most.") { RangeBar(low: 25, high: 38, value: x, tone: .food, span: 0...50) } }
             let wa = a.data[.water, d], ca = a.data[.caffeine, d], al = a.data[.alcohol, d]
             Group_(title: "Drinks, \(w.when(d, today: t).lowercased() == "today" || w.when(d, today: t) == "Yesterday" ? w.when(d, today: t).lowercased() : w.when(d, today: t))") {
@@ -149,9 +149,9 @@ struct CycleView: View {
                     }
                 }
             }
-            Group_(note: "These dates are estimates. Don't use them to prevent or plan a pregnancy.") {
-                Toggle(isOn: Binding { m.records.cycle.hormonalBirthControl } set: { v in m.change { $0.cycle.hormonalBirthControl = v } }) { Row(title: "I use hormonal birth control", detail: "Then the parts of the cycle don't apply and are hidden") { EmptyView() } }.tint(Tone.cycle.mark)
-                NavigationLink(value: Route.pregnancy) { Row(title: "I'm pregnant or just had a baby") }.buttonStyle(.plain).simultaneousGesture(TapGesture().onEnded { m.change { $0.settings.follows.insert(.pregnancy) } })
+            Group_(note: "These dates are estimates. Don’t use them to prevent or plan a pregnancy.") {
+                Toggle(isOn: Binding { m.records.cycle.hormonalBirthControl } set: { v in m.change { $0.cycle.hormonalBirthControl = v } }) { Row(title: "I use hormonal birth control", detail: "Then the parts of the cycle don’t apply and are hidden") { EmptyView() } }.tint(Tone.cycle.mark)
+                NavigationLink(value: Route.pregnancy) { Row(title: "I’m pregnant or just had a baby") }.buttonStyle(.plain).simultaneousGesture(TapGesture().onEnded { m.change { $0.settings.follows.insert(.pregnancy) } })
             }
         }.sheet(isPresented: $editing) { PeriodSheet() }
     }
@@ -226,9 +226,9 @@ struct PregnancyView: View {
                 } else {
                     Card(tone: .pregnancy, icon: "arrow.clockwise.circle.fill", label: "A fresh start", title: "Your usual ranges start again from the birth", note: "They need about two months to settle. Until then, PulseCore says less and compares nothing with before.") { EmptyView() }
                     Card(tone: .pregnancy, icon: "bubble.left.and.text.bubble.right.fill", label: "How you feel", title: "Low mood after birth is common, and help works", note: "If you feel low, very worried or not like yourself for two weeks or more, tell your doctor or midwife. In the US you can call or text 1-833-852-6262, the National Maternal Mental Health Hotline, at any hour.") { EmptyView() }
-                    Group_ { Toggle("I'm breastfeeding", isOn: Binding { p.feeding } set: { v in m.change { $0.pregnancy?.feeding = v } }).tint(Tone.pregnancy.mark).frame(minHeight: 48) }
+                    Group_ { Toggle("I’m breastfeeding", isOn: Binding { p.feeding } set: { v in m.change { $0.pregnancy?.feeding = v } }).tint(Tone.pregnancy.mark).frame(minHeight: 48) }
                 }
-                Card(tone: .pregnancy, icon: "phone.fill", label: "When to call", title: "Call your care team right away for", note: p.born == nil ? "Heavy bleeding, a bad headache that won't go, trouble seeing, a very swollen face or hands, strong belly pain, a fever, or your baby moving less." : "Heavy bleeding, chest pain, trouble breathing, a bad headache that won't go, a fever, a red and painful leg, or thoughts of hurting yourself or your baby. In an emergency call your local emergency number.") { EmptyView() }
+                Card(tone: .pregnancy, icon: "phone.fill", label: "When to call", title: "Call your care team right away for", note: p.born == nil ? "Heavy bleeding, a bad headache that won’t go, trouble seeing, a very swollen face or hands, strong belly pain, a fever, or your baby moving less." : "Heavy bleeding, chest pain, trouble breathing, a bad headache that won’t go, a fever, a red and painful leg, or thoughts of hurting yourself or your baby. In an emergency call your local emergency number.") { EmptyView() }
                 Group_ {
                     if p.born == nil { Button { asking = true } label: { Row(title: "My baby is here") }.buttonStyle(.plain); DatePicker("Due date", selection: Binding { p.due.date(m.calendar) } set: { v in m.change { $0.pregnancy?.due = Day(v, m.calendar) } }, displayedComponents: .date).frame(minHeight: 48) }
                     Button("Stop following this") { ending = true }.frame(maxWidth: .infinity, minHeight: 48, alignment: .leading).foregroundStyle(Ink.main)
@@ -259,7 +259,7 @@ struct MenopauseView: View {
         let a = m.a, w = a.words, t = a.today, x = m.records.menopause, wk = x.flashes.filter { Day($0.at, a.calendar) > t - 7 }.count, before = (1...7).map { k in x.flashes.filter { let d = t - Day($0.at, a.calendar); return d >= 7 * k && d < 7 * k + 7 }.count }, old = before.contains { $0 > 0 }
         SubjectPage(tone: .menopause, title: "Menopause") {
             HeroNumber(value: "\(wk)", unit: wk == 1 ? "hot flash in 7 days" : "hot flashes in 7 days")
-            HeroText(!old ? "Add one when it happens. After a few weeks you'll see when they come." : trend(Double(wk), Stats.mean(before.map(Double.init))))
+            HeroText(!old ? "Add one when it happens. After a few weeks you’ll see when they come." : trend(Double(wk), Stats.mean(before.map(Double.init))))
             if !x.flashes.isEmpty { FlashMap(flashes: x.flashes, today: t, cal: a.calendar, words: w).padding(.top, 16); Legend(items: [.init(Color(hex: 0xFFE07A), "Day"), .init(Color(hex: 0x9CC9FF), "Night")]).environment(\.colorScheme, .dark).padding(.top, 10); HeroNote("Each column is a week. A bigger dot means more of them around that time.") }
             Button("Add a hot flash") { m.sheet = .flash }.buttonStyle(FieldButton()).padding(.top, 18).accessibilityIdentifier("addFlash")
         } cards: {
@@ -270,7 +270,7 @@ struct MenopauseView: View {
             let nights = Set(x.flashes.filter(\.night).map { Day($0.at, a.calendar) }), n = a.sleep.recent(60, upTo: t), hot = n.filter { nights.contains($0.day) }.map { $0.main.awake }, cool = n.filter { !nights.contains($0.day) }.map { $0.main.awake }
             if hot.count >= 5, cool.count >= 5 { let d = Stats.mean(hot) - Stats.mean(cool); Card(tone: .sleep, icon: "moon.zzz.fill", label: "Nights with a hot flash", title: d >= 4 ? "You were awake \(w.number(d)) minutes longer" : "You slept about as well as on other nights", note: "Compared over your last \(hot.count + cool.count) nights.", to: .sleepTime) { EmptyView() } }
             Card(tone: .menopause, icon: "stethoscope", label: "Good to know", title: "Bleeding after a year without a period needs a check", note: "It is often harmless, but tell your doctor about it soon.") { EmptyView() }
-            Group_(title: "About you", note: "PulseCore doesn't work out where you are. Only you and your doctor can say.") {
+            Group_(title: "About you", note: "PulseCore doesn’t work out where you are. Only you and your doctor can say.") {
                 Row(title: "Where you are") { Picker("Where you are", selection: Binding { x.stage } set: { v in m.change { $0.menopause.stage = v } }) { Text("Not sure").tag(MenopauseStage.notSure); Text("Periods still regular").tag(MenopauseStage.before); Text("Periods changing").tag(MenopauseStage.during); Text("A year without").tag(MenopauseStage.after) }.labelsHidden().tint(Ink.act) }
                 Toggle("Hormone therapy", isOn: Binding { x.therapySince != nil } set: { v in m.change { $0.menopause.therapySince = v ? m.today : nil } }).tint(Tone.menopause.mark).frame(minHeight: 48)
                 if let s = x.therapySince { DatePicker("Since", selection: Binding { s.date(m.calendar) } set: { v in m.change { $0.menopause.therapySince = Day(v, m.calendar) } }, in: ...m.now, displayedComponents: .date).frame(minHeight: 48) }
@@ -305,13 +305,13 @@ struct MedicinesView: View {
         SubjectPage(tone: .labs, title: "Medicines") {
             let doses = now.flatMap { x in x.times.map { (x, $0) } }.sorted { $0.1 < $1.1 }
             HeroTitle(now.isEmpty ? "Nothing added yet" : doses.isEmpty ? "Taken when needed" : doses.allSatisfy { taken.contains(key($0.0, $0.1)) } ? "All done for today" : "\(w.count(doses.filter { !taken.contains(key($0.0, $0.1)) }.count, "thing")) left today")
-            HeroText(now.isEmpty ? "Keep a simple list of what you take. It also helps at the doctor's." : "Tap one when you've taken it.")
+            HeroText(now.isEmpty ? "Keep a simple list of what you take. It also helps at the doctor’s." : "Tap one when you’ve taken it.")
             VStack(spacing: 10) { ForEach(Array(doses.enumerated()), id: \.offset) { _, q in let x = q.0, at = q.1, on = taken.contains(key(x, at)); Button { m.change { var s = $0.taken[t] ?? []; if on { s.remove(key(x, at)) } else { s.insert(key(x, at)) }; $0.taken[t] = s } } label: { HStack(spacing: 14) { Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2); VStack(alignment: .leading) { Text(x.name).font(.headline); Text([w.clock(Double(at)), x.amount].filter { !$0.isEmpty }.joined(separator: ", ")).font(.subheadline).opacity(0.88) }; Spacer() }.padding(16).background(.white.opacity(on ? 0.26 : 0.14), in: .rect(cornerRadius: 20, style: .continuous)) }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : []) } }.padding(.top, doses.isEmpty ? 0 : 18)
             Button("Add a medicine") { adding = true }.buttonStyle(FieldButton()).padding(.top, 18).accessibilityIdentifier("addMedicine")
         } cards: {
             if !now.isEmpty { Group_(title: "What you take") { ForEach(now) { x in Row(icon: x.supplement ? "leaf.fill" : "pills.fill", tint: Tone.labs.text, title: x.name, detail: "Since \(x.from.year == t.year ? w.date(x.from) : w.dateYear(x.from))") { Menu { Button("I stopped taking this") { m.change { r in if let i = r.medicines.firstIndex(where: { $0.id == x.id }) { r.medicines[i].to = t } } }; Button("Delete", role: .destructive) { m.change { $0.medicines.removeAll { $0.id == x.id } } } } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44) }.accessibilityLabel("Change \(x.name)") } } } }
             if !old.isEmpty { Group_(title: "Before") { ForEach(old) { x in Row(title: x.name, detail: "Until \(w.dateYear(x.to!))") { EmptyView() } } } }
-            Card(tone: .labs, icon: "info.circle.fill", label: "Good to know", title: "PulseCore doesn't check if medicines go together", note: "Some change your heart rate or sleep, which can shift your usual ranges. Ask your pharmacist about anything new.") { EmptyView() }
+            Card(tone: .labs, icon: "info.circle.fill", label: "Good to know", title: "PulseCore doesn’t check if medicines go together", note: "Some change your heart rate or sleep, which can shift your usual ranges. Ask your pharmacist about anything new.") { EmptyView() }
         }.sheet(isPresented: $adding) { AddMedicineView() }
     }
     private func key(_ x: Medicine, _ t: Int) -> String { "\(x.id.uuidString)@\(t)" }

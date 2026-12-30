@@ -38,7 +38,7 @@ nonisolated struct Glance: Codable, Hashable, Sendable {
         switch a.recovery(t) {
         case .ready(let r): recovery = r.score; usualLow = r.usualLow; usualHigh = r.usualHigh; title = w.recoveryTitle(r); short = w.recoveryShort(r); why = w.recoveryWhy(r)
         case .learning(let n, let k): title = "Getting to know you"; short = "Night \(n) of \(k)"; why = "Recovery starts after \(k) nights."
-        case .onBreak: title = "You're on a break"; short = "On a break"; why = "Nothing to keep up with."
+        case .onBreak: title = "You’re on a break"; short = "On a break"; why = "Nothing to keep up with."
         case .notSuited: title = "One day at a time"; short = "No score"; why = "Recovery is off during pregnancy."
         case .noNight: title = "No sleep recorded"; short = "No night yet"; why = "Wear your watch to bed to see this."
         }

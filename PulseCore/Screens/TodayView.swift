@@ -13,14 +13,14 @@ struct TodayView: View {
                 if m.records.follows(.journal) { FeelCard() }
                 if !nothing {
                     if let u = a.unusual(t) { UnusualCard(u: u) }
-                    if let x = m.runningTrial(), let p = x.planned(t) { TrialTodayCard(trial: x, doIt: p) }
+                    if a.records.onBreak(t) == nil, let x = m.runningTrial(), let p = x.planned(t) { TrialTodayCard(trial: x, doIt: p) }
                     HStack(spacing: 12) {
                         if m.records.follows(.sleep), let n = a.sleep[t] {
                             Tile(tone: .sleep, icon: "moon.stars.fill", label: "Sleep", value: a.words.hm(n.asleep), to: .sleep(t)) { VStack(spacing: 6) { MiniNight(night: n.main).frame(height: 46); HStack { Text(a.words.time(n.main.start)); Spacer(); Text(a.words.time(n.main.end)) }.font(.caption2.weight(.medium)).opacity(0.84) } }
                         }
                         if m.records.follows(.heart), let r = a.data.latest(.restingHeart, upTo: t), t - r.day <= 1 {
-                            let x = a.data.series(.restingHeart, t - 13, t).map(\.value), u = a.baseline.usual(.restingHeart, before: t)
-                            Tile(tone: .heart, icon: "heart.fill", label: "Resting heart", value: a.words.number(r.value), unit: "bpm", to: .heart(t)) { VStack(spacing: 6) { MiniBand(values: x, low: u?.low ?? r.value - 2, high: u?.high ?? r.value + 2).frame(height: 46); HStack { Text("2 weeks ago"); Spacer(); Text("Today").fontWeight(.semibold) }.font(.caption2.weight(.medium)).opacity(0.84) } }
+                            let z = a.data.series(.restingHeart, t - 13, t), x = z.map(\.value), back = z.first.map { t - $0.day } ?? 0, u = a.baseline.usual(.restingHeart, before: t)
+                            Tile(tone: .heart, icon: "heart.fill", label: "Resting heart", value: a.words.number(r.value), unit: "bpm", to: .heart(t)) { VStack(spacing: 6) { MiniBand(values: x, low: u?.low ?? r.value - 2, high: u?.high ?? r.value + 2).frame(height: 46); HStack { Text(back >= 12 ? "2 weeks ago" : back == 1 ? "Yesterday" : "\(back) days ago"); Spacer(); Text("Today").fontWeight(.semibold) }.font(.caption2.weight(.medium)).opacity(0.84) } }
                         }
                     }.fixedSize(horizontal: false, vertical: true)
                     if m.isEvening { BedtimeCard() }
@@ -56,7 +56,7 @@ struct MorningHero: View {
                 Text(text).font(.callout).foregroundStyle(Ink.sub).multilineTextAlignment(.center)
             }.fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4).padding(.top, 6)
             if state.value != nil { NavigationLink(value: Route.recovery(a.today)) { Label("See why", systemImage: "chevron.right").labelStyle(TrailingIcon()).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.recovery.text).frame(minHeight: 34) }.accessibilityIdentifier("seeWhy") }
-            if case .onBreak = state { Button("I'm back") { m.change { r in if let i = r.breaks.lastIndex(where: { $0.covers(a.today) }) { r.breaks[i].to = a.today - 1 } } }.buttonStyle(QuietButton()).frame(width: 180) }
+            if case .onBreak = state { Button("I’m back") { m.change { r in if let i = r.breaks.lastIndex(where: { $0.covers(a.today) }) { r.breaks[i].to = a.today - 1 } } }.buttonStyle(QuietButton()).frame(width: 180) }
         }.padding(.top, 2).padding(.bottom, 8)
     }
     @ViewBuilder private var center: some View {
@@ -66,24 +66,24 @@ struct MorningHero: View {
             VStack(spacing: 0) {
                 Text("Recovery").font(.system(size: 15, weight: .semibold)).foregroundStyle(Tone.recovery.text)
                 if m.showNumbers { Text("\(r.score)").font(.system(size: 72, weight: .bold)).tracking(-3); if let l = r.usualLow, let h = r.usualHigh { Text("Usual \(l) to \(h)").font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.sub) } }
-                else { Text(w.recoveryShort(r)).font(.system(size: 30, weight: .bold)).multilineTextAlignment(.center).padding(.top, 4) }
+                else { Text(w.recoveryShort(r)).font(.system(size: 32, weight: .bold)).tracking(-0.5).multilineTextAlignment(.center).frame(width: 128).padding(.top, 2) }
             }.accessibilityElement(children: .combine)
         case .learning(let n, let k): VStack(spacing: 2) { Text("Nights so far").font(.system(size: 15, weight: .semibold)).foregroundStyle(Tone.recovery.text); Text("\(n)").font(.system(size: 64, weight: .bold)); Text("of \(k)").font(.system(size: 15, weight: .medium)).foregroundStyle(Ink.sub) }.accessibilityElement(children: .combine)
         case .onBreak: Image(systemName: "leaf.fill").font(.system(size: 52)).foregroundStyle(Tone.recovery.mark.gradient)
-        case .notSuited: Image(systemName: "figure.and.child.holdinghands").font(.system(size: 52)).foregroundStyle(Tone.pregnancy.mark.gradient)
+        case .notSuited: Image(systemName: "heart.fill").font(.system(size: 52)).foregroundStyle(Tone.pregnancy.mark.gradient)
         case .noNight: Image(systemName: "moon.zzz.fill").font(.system(size: 50)).foregroundStyle(Ink.axis)
         }
     }
     private var title: String {
         let w = m.a.words
-        switch state { case .ready(let r): return w.recoveryTitle(r); case .learning: return "Getting to know you"; case .onBreak: return "You're on a break"; case .notSuited: return "One day at a time"; case .noNight: return "No sleep from last night" }
+        switch state { case .ready(let r): return w.recoveryTitle(r); case .learning: return "Getting to know you"; case .onBreak: return "You’re on a break"; case .notSuited: return "One day at a time"; case .noNight: return "No sleep from last night" }
     }
     private var text: String {
         let w = m.a.words
         switch state {
         case .ready(let r): return w.recoveryWhy(r) + " " + w.recoveryAdvice(r)
         case .learning(let n, let k): return "PulseCore compares you with yourself, so it needs \(k) nights with your watch on. \(k - n == 1 ? "One more" : "\(k - n) more") to go. The rest already works."
-        case .onBreak(let b): return (b.to.map { "Until \(w.date($0)). " } ?? "") + "No scores, goals or reminders. These days won't count toward your usual."
+        case .onBreak(let b): return (b.to.map { "Until \(w.date($0)). " } ?? "") + "No scores, goals or reminders. These days won’t count toward your usual."
         case .notSuited: return "Your heart rate and temperature change on purpose now, so there is no recovery score. Sleep and heart are still here."
         case .noNight: return "Recovery comes from what your watch sees while you sleep. Wear it tonight and it will be here in the morning."
         }
@@ -102,7 +102,7 @@ struct EveningHero: View {
             Legend(items: [.init(Ink.asleep, "Asleep"), .init(Ink.move, "Moving"), .init(Ink.rest, "Resting")]).fixedSize()
             VStack(spacing: 6) {
                 Text(active >= 20 ? "You moved well today" : "A quieter day").font(.title.weight(.bold)).accessibilityAddTraits(.isHeader)
-                Text(u.map { steps < $0.low ? "Fewer steps than usual. That's fine now and then." : steps > $0.high ? "More steps than usual for you." : "About as many steps as usual for you." } ?? "The day is nearly done.").font(.callout).foregroundStyle(Ink.sub)
+                Text(u.map { steps < $0.low ? "Fewer steps than usual. That’s fine now and then." : steps > $0.high ? "More steps than usual for you." : "About as many steps as usual for you." } ?? "The day is nearly done.").font(.callout).foregroundStyle(Ink.sub)
             }.multilineTextAlignment(.center).padding(.top, 6)
         }.padding(.bottom, 8)
     }
@@ -118,7 +118,7 @@ struct FeelCard: View {
                 VStack(alignment: .leading, spacing: 10) { Text("How do you feel?").font(.headline); faces(c, wide: true) }
             }
             if c.feeling != nil || m.isEvening {
-                Button { m.sheet = .checkIn(m.today) } label: { Row(icon: "square.and.pencil", tint: Tone.pattern.text, title: c.habits.isEmpty ? "Add a little more about today" : "Change today's check-in") }.buttonStyle(.plain).accessibilityIdentifier("moreCheckIn")
+                Button { m.sheet = .checkIn(m.today) } label: { Row(icon: "square.and.pencil", tint: Tone.pattern.text, title: c.habits.isEmpty ? "Add a little more about today" : "Change today’s check-in") }.buttonStyle(.plain).accessibilityIdentifier("moreCheckIn")
             }
         }.padding(.vertical, 8).padding(.leading, 18).padding(.trailing, 10).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous))
     }
@@ -155,8 +155,8 @@ struct TrialTodayCard: View {
         let t = m.today
         Card(tone: .pattern, icon: "flask.fill", label: "Your test, day \(t - trial.start + 1) of \(trial.plan.count)", title: doIt ? "Today: \(trial.habitName.lowercasedFirst)" : "Today: not \(trial.habitName.lowercasedFirst)", to: .trial(trial.id), touchable: true) {
             HStack(spacing: 10) {
-                ForEach([(true, "I did"), (false, "I didn't")], id: \.0) { v, l in
-                    Button { m.change { r in if let i = r.trials.firstIndex(where: { $0.id == trial.id }) { r.trials[i].did[t] = r.trials[i].did[t] == v ? nil : v } } } label: { Pill(text: l, icon: trial.did[t] == v ? "checkmark" : nil, on: trial.did[t] == v).frame(maxWidth: .infinity) }.buttonStyle(.plain)
+                ForEach([(true, "I did"), (false, "I didn’t")], id: \.0) { v, l in
+                    Button { m.change { r in if let i = r.trials.firstIndex(where: { $0.id == trial.id }) { r.trials[i].did[t] = r.trials[i].did[t] == v ? nil : v } } } label: { let on = trial.did[t] == v; Label(l, systemImage: on ? "checkmark.circle.fill" : "circle").font(.subheadline.weight(.semibold)).foregroundStyle(on ? .white : Ink.main).frame(maxWidth: .infinity, minHeight: 46).background(on ? Tone.pattern.text : Ink.track, in: .rect(cornerRadius: 14)) }.buttonStyle(.plain).accessibilityAddTraits(trial.did[t] == v ? .isSelected : [])
                 }
             }
         }
@@ -168,7 +168,7 @@ struct BedtimeCard: View {
     @Environment(AppModel.self) private var m
     var body: some View {
         if m.records.follows(.sleep), let b = Reminder.bedtime(m) {
-            Card(tone: .sleep, icon: "bed.double.fill", label: "Tonight", title: "Lights out around \(m.a.words.clock((Double(b) / 5).rounded() * 5))", note: "For \(m.a.words.hm(m.a.need.minutes)) of sleep before you get up at \(m.a.words.clock(Double(m.wakeAt))).", to: .tonight) { EmptyView() }
+            Card(tone: .sleep, icon: "bed.double.fill", label: "Tonight", title: "Lights out around \(m.a.words.clock((Double(b) / 5).rounded() * 5))", note: "Leaves time to fall asleep and get \(m.a.words.hm(m.a.need.minutes)) of sleep by \(m.a.words.clock(Double(m.wakeAt))).", to: .tonight) { EmptyView() }
         }
     }
 }
@@ -193,7 +193,7 @@ struct NoHealthCard: View {
         VStack(alignment: .leading, spacing: 14) {
             Image(systemName: "heart.slash.fill").font(.largeTitle).foregroundStyle(Tone.heart.mark)
             Text("Nothing came in from Apple Health").font(.title2.weight(.bold))
-            Text("Either PulseCore isn't allowed to read it, or there is nothing there yet. Your iPhone doesn't tell apps which.").foregroundStyle(Ink.sub)
+            Text("Either PulseCore isn’t allowed to read it, or there is nothing there yet. Your iPhone doesn’t tell apps which.").foregroundStyle(Ink.sub)
             if canAsk { Button("Choose what to share") { Task { try? await m.health.ask(m.records.settings.follows); canAsk = false; await m.readAgain() } }.buttonStyle(MainButton()) }
             else {
                 VStack(alignment: .leading, spacing: 8) {
@@ -224,11 +224,11 @@ struct RecoveryView: View {
                 HeroText(m.showNumbers ? w.recoveryTitle(r) + ". " + w.recoveryWhy(r) : w.recoveryWhy(r))
                 Text("What pushed it up or down").font(.headline).padding(.top, 22).padding(.bottom, 12)
                 PushBars(parts: r.parts, words: w)
-                HeroNote("PulseCore's own estimate, next to your last 60 days. How you feel counts more.")
+                HeroNote("PulseCore’s own estimate, next to your last 60 days. How you feel counts more.")
             } else { HeroTitle("No recovery for this day"); HeroText("It needs a night with your watch on.") }
         } cards: {
             if let r = a.recovery(day).value {
-                Card(tone: .recovery, icon: "list.bullet", label: "Last night, part by part", title: r.parts.contains { $0.points <= -1.5 } ? "What held you back, and what helped" : "Everything was close to usual") {
+                Card(tone: .recovery, icon: "list.bullet", label: "Last night, part by part", title: r.parts.contains { $0.points <= -1.5 } ? "What held you back, and what helped" : r.parts.contains { $0.points >= 1.5 && ($0.value < $0.low || $0.value > $0.high) } ? "What helped you recover" : "Everything was close to usual") {
                     VStack(spacing: 16) { ForEach(r.parts) { p in VStack(spacing: 6) {
                         HStack { Text(w.partName(p.kind)).font(.subheadline.weight(.medium)); Spacer(); Text(w.partValue(p)).font(.subheadline.weight(.semibold)) }.foregroundStyle(Ink.main)
                         RangeBar(low: p.low, high: p.high, value: p.value, tone: .recovery)
@@ -293,7 +293,7 @@ struct SignsView: View {
                     LongLine(points: a.data.series(now.sign.metric, day - 29, day).map { .init(day: $0.day, value: $0.value - base) }, tone: .recovery, words: w, band: (now.usual.low - base, now.usual.high - base), show: { fmt(now.sign, $0) }, axis: { fmt(now.sign, $0) }, height: 190, pickText: { w.date($0) })
                 }
             }
-            Card(tone: .recovery, icon: "info.circle.fill", label: "Good to know", title: "One night outside is common", note: "About one night in five falls outside your usual range with nothing wrong. A few nights in a row say more. This isn't a medical check.") { EmptyView() }
+            Card(tone: .recovery, icon: "info.circle.fill", label: "Good to know", title: "One night outside is common", note: "About one night in five falls outside your usual range with nothing wrong. A few nights in a row say more. This isn’t a medical check.") { EmptyView() }
         }
     }
     private func short(_ s: Sign) -> String { switch s { case .restingHeart: "Heart"; case .variation: "Variation"; case .breathing: "Breathing"; case .wristTemp: "Temperature"; case .oxygen: "Oxygen" } }
@@ -327,18 +327,18 @@ struct UnusualView: View {
                 HeroTitle(w.unusualTitle(u))
                 HeroText(u.nights > 1 ? "This is night \(u.nights) in a row. Each bar shows how far it was from your usual." : "Each bar shows how far last night was from your usual.")
                 VStack(spacing: 18) { ForEach(u.signs) { s in FarBar(reading: s, words: w) } }.padding(.top, 22)
-                HeroNote("PulseCore can't tell you why. It isn't a medical check.")
+                HeroNote("PulseCore can’t tell you why. It isn’t a medical check.")
             } else { HeroTitle("Nothing unusual now"); HeroText("Your overnight signs are back in your usual range.") }
         } cards: {
             if a.unusual(day) != nil {
                 let note = m.records.signNotes[day] ?? SignNote(reasons: [], note: "")
-                Card(tone: .menopause, icon: "text.bubble.fill", label: "What was going on?", title: "Any of these last night or yesterday?", note: note.reasons.isEmpty ? "This helps you recognize it next time. You can leave it empty." : "Noted. You'll see it on this day in your journal.") {
+                Card(tone: .menopause, icon: "text.bubble.fill", label: "What was going on?", title: "Any of these last night or yesterday?", note: note.reasons.isEmpty ? "This helps you recognize it next time. You can leave it empty." : "Noted. You’ll see it on this day in your journal.") {
                     FlowLayout(spacing: 8, line: 8) { ForEach(reasons, id: \.self) { r in Button { m.change { var n = $0.signNotes[day] ?? SignNote(reasons: [], note: ""); if n.reasons.remove(r) == nil { n.reasons.insert(r) }; $0.signNotes[day] = n } } label: { Pill(text: r, on: note.reasons.contains(r), tone: .menopause) }.buttonStyle(.plain).accessibilityAddTraits(note.reasons.contains(r) ? .isSelected : []) } }
                 }
                 Card(tone: .menopause, icon: "leaf.fill", label: "If you like", title: "An easier day is a good answer", note: "Drink enough, move lightly, and go to bed on time. See if tomorrow looks different.") {
-                    if note.reasons.contains("Feeling ill"), m.records.onBreak(m.today) == nil { Button("Take a break while I'm ill") { m.change { $0.breaks.append(.init(reason: .ill, from: m.today, to: m.today + 3)) }; m.say("On a break for 3 days"); m.go(.today) }.buttonStyle(QuietButton()) }
+                    if note.reasons.contains("Feeling ill"), m.records.onBreak(m.today) == nil { Button("Take a break while I’m ill") { m.change { $0.breaks.append(.init(reason: .ill, from: m.today, to: m.today + 3)) }; m.say("On a break for 3 days"); m.go(.today) }.buttonStyle(QuietButton()) }
                 }
-                Card(tone: .heart, icon: "stethoscope", label: "When to call a doctor", title: "Go by how you feel, not by this", note: "Call a doctor if you feel ill and it isn't getting better, or if this goes on for more than a week. For chest pain, trouble breathing or fainting, call emergency services now.") { EmptyView() }
+                Card(tone: .heart, icon: "stethoscope", label: "When to call a doctor", title: "Go by how you feel, not by this", note: "Call a doctor if you feel ill and it isn’t getting better, or if this goes on for more than a week. For chest pain, trouble breathing or fainting, call emergency services now.") { EmptyView() }
             }
         }
     }

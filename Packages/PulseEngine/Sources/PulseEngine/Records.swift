@@ -115,7 +115,7 @@ public struct Exercise: Codable, Sendable, Equatable, Identifiable, Hashable {
         .init("bench", "Bench press", .chest), .init("incline", "Incline press", .chest), .init("dumbbellPress", "Dumbbell press", .chest), .init("pushup", "Push-up", .chest, bodyweight: true), .init("fly", "Chest fly", .chest), .init("dip", "Dip", .chest, bodyweight: true),
         .init("overhead", "Overhead press", .shoulders), .init("lateral", "Lateral raise", .shoulders), .init("facePull", "Face pull", .shoulders), .init("rearFly", "Rear fly", .shoulders),
         .init("curl", "Biceps curl", .arms), .init("hammer", "Hammer curl", .arms), .init("triceps", "Triceps pushdown", .arms), .init("skull", "Lying triceps extension", .arms),
-        .init("plank", "Plank", .core, bodyweight: true), .init("crunch", "Crunch", .core, bodyweight: true), .init("legRaise", "Leg raise", .core, bodyweight: true), .init("carry", "Farmer's carry", .core)
+        .init("plank", "Plank", .core, bodyweight: true), .init("crunch", "Crunch", .core, bodyweight: true), .init("legRaise", "Leg raise", .core, bodyweight: true), .init("carry", "Farmer’s carry", .core)
     ]
 }
 

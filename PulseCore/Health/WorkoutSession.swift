@@ -42,7 +42,7 @@ import PulseEngine
         guard !running else { return }
         problem = nil; finished = nil; heart = nil; km = 0; kcal = 0; trace = []; seconds = [0, 0, 0, 0]; pausedFor = 0; pausedAt = nil; pretend = example
         if !example {
-            guard HKHealthStore.isHealthDataAvailable() else { problem = "This phone can't record workouts."; return }
+            guard HKHealthStore.isHealthDataAvailable() else { problem = "This phone can’t record workouts."; return }
             do {
                 try await store.requestAuthorization(toShare: [.workoutType(), HKQuantityType(.activeEnergyBurned), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)], read: [.workoutType(), HKQuantityType(.heartRate), HKQuantityType(.activeEnergyBurned), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.distanceCycling)])
                 let c = HKWorkoutConfiguration(); c.activityType = Self.type(a); c.locationType = [.walk, .run, .hike, .cycle].contains(a) ? .outdoor : .indoor
@@ -51,7 +51,7 @@ import PulseEngine
                 let now = Date.now
                 s.startActivity(with: now); try await b.beginCollection(at: now)
                 session = s; builder = b
-            } catch { problem = "The workout couldn't start. PulseCore needs to be allowed to save workouts in Apple Health."; return }
+            } catch { problem = "The workout couldn’t start. PulseCore needs to be allowed to save workouts in Apple Health."; return }
         }
         activity = a; start = .now
         showCard(); loop()
@@ -80,7 +80,7 @@ import PulseEngine
         var w = Workout(activity: a, start: s, minutes: max(mins, 0.1), km: km > 0.02 ? km : nil, kcal: kcal > 1 ? kcal.rounded() : nil, step: 5, heart: trace, effort: seconds.contains { $0 > 0 } ? seconds.map { $0 / 60 } : nil, source: "PulseCore")
         if let x = session, let b = builder {
             x.stopActivity(with: end); x.end()
-            do { try await b.endCollection(at: end); if let h = try await b.finishWorkout() { w.id = h.uuid } } catch { app.say("The workout is kept here, but Apple Health didn't take it.") }
+            do { try await b.endCollection(at: end); if let h = try await b.finishWorkout() { w.id = h.uuid } } catch { app.say("The workout is kept here, but Apple Health didn’t take it.") }
         }
         // Shown right away. Once Health has it, the copy from Health is used instead.
         if w.minutes >= 0.5 || pretend { app.change { r in r.addedWorkouts.append(w) }; finished = w }

@@ -33,7 +33,7 @@ struct TrainingView: View {
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { m.sheet = .add } label: { Image(systemName: "plus") }.accessibilityLabel("Start or add a workout").accessibilityIdentifier("addWorkout") } }
     }
-    private func active(_ p: [Int]) -> String { let x = p.filter { $0 > 0 }.map(Double.init); guard x.count >= 4 else { return "Your active days" }; let l = Int(Stats.quantile(x, 0.15)), h = Int(Stats.quantile(x, 0.85)); return l == h ? "You're active \(l) days a week" : "You're active \(l) to \(h) days a week" }
+    private func active(_ p: [Int]) -> String { let x = p.filter { $0 > 0 }.map(Double.init); guard x.count >= 4 else { return "Your active days" }; let l = Int(Stats.quantile(x, 0.15)), h = Int(Stats.quantile(x, 0.85)); return l == h ? "You’re active \(l) days a week" : "You’re active \(l) to \(h) days a week" }
 }
 struct FieldButton: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.font(.headline).foregroundStyle(.black).padding(.horizontal, 24).frame(minHeight: 50).background(.white, in: .capsule).opacity(c.isPressed ? 0.8 : 1) } }
 
@@ -95,7 +95,7 @@ struct WorkoutView: View {
             if let x {
                 HowHard(workout: x)
                 if x.pace.count > 6, x.heart.contains(where: { $0 > 0 }), x.activity == .run || x.activity == .hike || x.activity == .walk {
-                    Card(tone: .training, icon: "speedometer", label: "Pace and heart rate", title: Self.runTitle(x), note: "Your heart often speeds up over time, even when your legs don't. That's common.") { PaceAndHeart(workout: x, words: w) }
+                    Card(tone: .training, icon: "speedometer", label: "Pace and heart rate", title: Self.runTitle(x), note: "Your heart often speeds up over time, even when your legs don’t. That’s common.") { PaceAndHeart(workout: x, words: w) }
                     let s = Training.splits(x, unitKm: w.unitKm)
                     if s.count >= 2 { Card(tone: .training, icon: "ruler.fill", label: "Each \(w.distanceUnit)", title: s.filter { $0.part >= 0.99 }.min { $0.minutes < $1.minutes }.map { "Fastest was \(w.distanceUnit) \($0.n)" }, note: "Time for each \(w.distanceUnit), then your heart rate.") { SplitBars(splits: s, words: w) } }
                 } else if x.heart.filter({ $0 > 0 }).count > 5 {
@@ -320,7 +320,7 @@ struct LiftView: View {
         NavigationStack {
             PageScroll {
                 VStack(spacing: 14) {
-                    if session.entries.isEmpty { NotYet(title: "Add your first exercise", text: "Last time's weights are filled in for you. Tap the check when a set is done.", icon: "dumbbell.fill") }
+                    if session.entries.isEmpty { NotYet(title: "Add your first exercise", text: "Last time’s weights are filled in for you. Tap the check when a set is done.", icon: "dumbbell.fill") }
                     ForEach($session.entries) { $e in ExerciseCard(entry: $e, last: last(e.exercise), done: { rest = .now }, remove: { session.entries.removeAll { $0.id == e.id } }) }
                     Button { choosing = true } label: { Label("Add an exercise", systemImage: "plus") }.buttonStyle(QuietButton()).accessibilityIdentifier("addExercise")
                 }.padding(16)
