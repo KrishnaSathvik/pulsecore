@@ -22,6 +22,8 @@ import XCTest
         for _ in 0..<14 { if e.exists, e.isHittable { return e }; app.swipeUp(velocity: .slow) }
         XCTAssertTrue(e.exists && e.isHittable, "can’t reach card \(s)", line: line); return e
     }
+    /// The one in front, when the page behind an open sheet has the same words.
+    func top(_ s: String) -> XCUIElement { let q = app.staticTexts.matching(NSPredicate(format: "label == %@", s)); _ = q.firstMatch.waitForExistence(timeout: 10); for _ in 0..<10 { if let e = q.allElementsBoundByIndex.last(where: \.isHittable) { return e }; sleep(1) }; return q.firstMatch }
     func back() { let b = app.navigationBars.buttons.element(boundBy: 0); XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap() }
     /// Opens a card, checks the screen, comes back.
     func visit(_ s: String, _ title: String, then f: () -> Void = {}, line: UInt = #line) { card(s, line: line).tap(); XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10), "\(s) should open \(title)", line: line); f(); back() }
@@ -106,7 +108,7 @@ final class WalkTests: FlowCase {
         example(); tab("Training"); see("in the last 7 days"); app.buttons["addWorkout"].tap(); app.buttons["startWorkout"].tap(); app.buttons["start-walk"].tap()
         XCTAssertTrue(app.buttons["finish"].waitForExistence(timeout: 15)); sleep(3); shot("live-workout"); app.buttons["pause"].tap(); see("Paused"); app.buttons["pause"].tap(); app.buttons["finish"].tap(); app.buttons["Finish and save"].tap()
         XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15)); shot("workout-finished"); app.buttons["Done"].tap()
-        card("Strength").tap(); find("startLifting").tap(); app.buttons["addExercise"].tap(); app.staticTexts["Squat"].firstMatch.tap(); find("setDone").tap(); app.buttons["Finish"].tap(); app.buttons["Hard"].tap(); see("Session saved"); back()
+        card("Strength").tap(); find("startLifting").tap(); app.buttons["addExercise"].tap(); top("Squat").tap(); find("setDone").tap(); app.buttons["Finish"].tap(); app.buttons["Hard"].tap(); see("Session saved"); back()
         app.swipeDown(velocity: .fast); app.buttons["addWorkout"].tap(); app.buttons["addPast"].tap(); app.buttons["Save"].tap(); see("Workout added")
         visit("Fitness", "Fitness")
     }
@@ -127,7 +129,7 @@ final class WalkTests: FlowCase {
     }
     /// Sets ticked off before the app was closed are still ticked off.
     func testLiftsComeBack() {
-        example(); tab("Training"); card("Strength").tap(); find("startLifting").tap(); app.buttons["addExercise"].tap(); app.staticTexts["Squat"].firstMatch.tap(); find("setDone").tap(); sleep(1); app.terminate()
+        example(); tab("Training"); card("Strength").tap(); find("startLifting").tap(); app.buttons["addExercise"].tap(); top("Squat").tap(); find("setDone").tap(); sleep(1); app.terminate()
         app.launchArguments.removeAll { $0 == "-clean" }; app.launch(); let s = app.buttons.matching(identifier: "setDone").firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 40)); XCTAssertTrue(s.isSelected, "the set is still done"); shot("lifts-back")
         app.buttons["Finish"].tap(); app.buttons["Hard"].tap(); see("Session saved")
     }
