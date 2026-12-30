@@ -158,7 +158,7 @@ struct HowHard: View {
     var body: some View {
         let v = m.records.workoutFelt[workout.id] ?? workout.felt
         Card(tone: .training, icon: "hand.thumbsup.fill", label: "How hard did it feel?", title: v.map { [2: "Easy", 5: "Medium", 7: "Hard", 9: "Very hard"][nearest($0)]! } ?? "Your answer counts as much as your heart rate") {
-            HStack(spacing: 6) { ForEach([(2, "Easy"), (5, "Medium"), (7, "Hard"), (9, "Very hard")], id: \.0) { n, l in let on = v.map { abs($0 - n) <= 1 && nearest($0) == n } ?? false; Button { m.change { $0.workoutFelt[workout.id] = n } } label: { Text(l).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 44).foregroundStyle(on ? .white : Ink.main).background(on ? AnyShapeStyle(Tone.training.field) : AnyShapeStyle(Ink.track), in: .rect(cornerRadius: 14, style: .continuous)) }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : []) } }
+            HStack(spacing: 6) { ForEach([(2, "Easy"), (5, "Medium"), (7, "Hard"), (9, "Very hard")], id: \.0) { n, l in let on = v.map { abs($0 - n) <= 1 && nearest($0) == n } ?? false; Button { m.change { $0.workoutFelt[workout.id] = n } } label: { Text(l).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 44).foregroundStyle(on ? .white : Ink.main).background(on ? AnyShapeStyle(Tone.training.field) : AnyShapeStyle(Ink.track), in: .rect(cornerRadius: 14, style: .continuous)) }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : []) } }.drawnText()
         }
     }
     private func nearest(_ v: Int) -> Int { [2, 5, 7, 9].min { abs($0 - v) < abs($1 - v) }! }

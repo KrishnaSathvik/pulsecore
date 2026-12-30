@@ -130,10 +130,10 @@ struct AboutFields: View {
     var body: some View {
         let year = Calendar.current.component(.year, from: .now), w = Words(metric: metric, calendar: .current)
         Group_ {
-            Row(title: "Birth year") { Picker("Birth year", selection: $profile.birthYear) { Text("Not set").tag(Int?.none); ForEach((year - 100...year - 13).reversed(), id: \.self) { Text(String($0)).tag(Int?.some($0)) } }.labelsHidden() }
-            Row(title: "Sex") { Picker("Sex", selection: $profile.sex) { Text("Not set").tag(Sex.unsaid); Text("Female").tag(Sex.female); Text("Male").tag(Sex.male) }.labelsHidden() }
-            Row(title: "Height") { Picker("Height", selection: $profile.height) { Text("Not set").tag(Double?.none); ForEach(heights, id: \.self) { Text(w.height($0)).tag(Double?.some($0)) } }.labelsHidden() }
-            Row(title: "Units") { Picker("Units", selection: $metric) { Text("Miles, pounds").tag(false); Text("Kilometers, kilos").tag(true) }.labelsHidden() }
+            Row(title: "Birth year") { Picker("Birth year", selection: $profile.birthYear) { Text("Not set").tag(Int?.none); ForEach((year - 100...year - 13).reversed(), id: \.self) { Text(String($0)).tag(Int?.some($0)) } }.labelsHidden().fixedSize() }
+            Row(title: "Sex") { Picker("Sex", selection: $profile.sex) { Text("Not set").tag(Sex.unsaid); Text("Female").tag(Sex.female); Text("Male").tag(Sex.male) }.labelsHidden().fixedSize() }
+            Row(title: "Height") { Picker("Height", selection: $profile.height) { Text("Not set").tag(Double?.none); ForEach(heights, id: \.self) { Text(w.height($0)).tag(Double?.some($0)) } }.labelsHidden().fixedSize() }
+            Row(title: "Units") { Picker("Units", selection: $metric) { Text("Miles, pounds").tag(false); Text("Kilometers, kilos").tag(true) }.labelsHidden().fixedSize() }
         }.tint(Ink.act)
     }
     private var heights: [Double] {

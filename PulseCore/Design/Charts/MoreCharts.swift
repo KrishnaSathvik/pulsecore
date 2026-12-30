@@ -128,8 +128,8 @@ struct SplitBars: View {
                     GeometryReader { g in
                         Capsule().fill(LinearGradient(colors: s.n == fast?.n ? [Tone.training.mark, Color(0x137A3A, 0x7DF09A)] : [Tone.training.soft.opacity(0.55), Tone.training.mark.opacity(0.65)], startPoint: .leading, endPoint: .trailing)).frame(width: g.size.width * CGFloat(0.45 + 0.55 * s.minutes / slow))
                     }.frame(height: 24)
-                    Text(words.pace(s.minutes / words.unitKm)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.main).frame(width: 46, alignment: .trailing)
-                    if let h = s.heart { Text("\(Int(h.rounded()))").font(.subheadline).monospacedDigit().foregroundStyle(Ink.sub).frame(width: 34, alignment: .trailing) }
+                    Text(words.pace(s.minutes / words.unitKm)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.main).lineLimit(1).minimumScaleFactor(0.7).frame(width: 46, alignment: .trailing)
+                    if let h = s.heart { Text("\(Int(h.rounded()))").font(.subheadline).monospacedDigit().foregroundStyle(Ink.sub).lineLimit(1).minimumScaleFactor(0.7).frame(width: 34, alignment: .trailing) }
                 }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel("\(words.distanceUnit) \(s.n), \(words.pace(s.minutes / words.unitKm))" + (s.heart.map { ", heart rate \(Int($0))" } ?? ""))
             }
         }
@@ -368,12 +368,12 @@ struct CycleRows: View {
             ForEach(Array(l.enumerated()), id: \.offset) { _, c in
                 let bleed = book.periods.first { $0.start == c.start }?.length ?? 4
                 HStack(spacing: 10) {
-                    Text(words.date(c.start)).font(.footnote.weight(.medium)).foregroundStyle(Ink.sub).frame(width: 52, alignment: .leading).drawnText()
+                    Text(words.date(c.start)).font(.footnote.weight(.medium)).foregroundStyle(Ink.sub).lineLimit(1).minimumScaleFactor(0.7).frame(width: 52, alignment: .leading).drawnText()
                     GeometryReader { g in ZStack(alignment: .leading) {
                         Capsule().fill(Tone.cycle.soft.opacity(0.45)).frame(width: g.size.width * CGFloat(c.days) / top)
                         Capsule().fill(Tone.cycle.mark.gradient).frame(width: g.size.width * CGFloat(bleed) / top)
                     } }.frame(height: 20)
-                    Text("\(c.days) days").font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).frame(width: 62, alignment: .trailing)
+                    Text("\(c.days) days").font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).lineLimit(1).minimumScaleFactor(0.7).frame(width: 62, alignment: .trailing)
                 }.drawnText().accessibilityElement(children: .combine)
             }
         }
