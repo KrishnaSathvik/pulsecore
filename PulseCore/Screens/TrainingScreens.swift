@@ -247,10 +247,10 @@ struct PastWorkoutView: View {
     var body: some View {
         SheetFrame(title: "Past workout", done: "Save", action: save) {
             Group_ {
-                Row(title: "What") { Picker("What", selection: $kind) { ForEach(Activity.allCases, id: \.self) { Text(m.words.activity($0)).tag($0) } }.labelsHidden().tint(Ink.act) }
+                Row(title: "What", stacks: true) { Picker("What", selection: $kind) { ForEach(Activity.allCases, id: \.self) { Text(m.words.activity($0)).tag($0) } }.labelsHidden().tint(Ink.act) }
                 DatePicker("When", selection: $at, in: ...Date.now).frame(minHeight: 48)
                 Stepper(value: $mins, in: 5...600, step: 5) { Row(title: "How long") { Text(m.words.hm(Double(mins))).font(.headline) } }
-                if [.walk, .run, .hike, .cycle, .swim, .row, .wheelchair].contains(kind) { Row(title: "Distance", detail: "If you know it") { HStack(spacing: 4) { TextField("0", text: $far).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 70).font(.headline); Text(m.words.metric ? "km" : "miles").foregroundStyle(Ink.sub) } } }
+                if [.walk, .run, .hike, .cycle, .swim, .row, .wheelchair].contains(kind) { Row(title: "Distance", detail: "If you know it", stacks: true) { HStack(spacing: 4) { TextField("0", text: $far).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 70).font(.headline); Text(m.words.metric ? "km" : "miles").foregroundStyle(Ink.sub) } } }
             }
             Text("How hard did it feel?").font(.headline)
             Segments(options: [(2, "Easy"), (5, "Medium"), (7, "Hard"), (9, "Very hard")], pick: $felt)
@@ -437,4 +437,4 @@ struct FitnessClimb: View {
     }
 }
 struct DropPicture: View { let drop: Double
-    var body: some View { Chart { ForEach(0..<31, id: \.self) { i in let x = Double(i) * 2, y = -drop * (1 - exp(-x / 26)) / (1 - exp(-60 / 26.0)); AreaMark(x: .value("", x), yStart: .value("", -drop * 1.25), yEnd: .value("", y)).foregroundStyle(LinearGradient(colors: [Tone.heart.mark.opacity(0.3), .clear], startPoint: .top, endPoint: .bottom)); LineMark(x: .value("", x), y: .value("", y)).lineStyle(.init(lineWidth: 3.5, lineCap: .round)).foregroundStyle(Tone.heart.mark) } }.chartYAxis(.hidden).chartXAxis { AxisMarks(values: [0, 30, 60]) { v in AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.index == 2 ? .topTrailing : .top) { Text(["You stop", "30 seconds", "1 minute"][v.index]).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } }.frame(height: 110).accessibilityHidden(true) } }
+    var body: some View { Chart { ForEach(0..<31, id: \.self) { i in let x = Double(i) * 2, y = -drop * (1 - exp(-x / 26)) / (1 - exp(-60 / 26.0)); AreaMark(x: .value("", x), yStart: .value("", -drop * 1.25), yEnd: .value("", y)).foregroundStyle(LinearGradient(colors: [Tone.heart.mark.opacity(0.3), .clear], startPoint: .top, endPoint: .bottom)); LineMark(x: .value("", x), y: .value("", y)).lineStyle(.init(lineWidth: 3.5, lineCap: .round)).foregroundStyle(Tone.heart.mark) } }.chartYAxis(.hidden).chartXAxis { AxisMarks(values: [0, 30, 60]) { v in AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.index == 2 ? .topTrailing : .top) { Text(["You stop", "30 seconds", "1 minute"][v.index]).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } }.frame(height: 110).drawnText().accessibilityHidden(true) } }

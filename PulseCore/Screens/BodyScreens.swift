@@ -223,7 +223,7 @@ struct NeedBars: View {
         }
         .chartXAxis { AxisMarks(values: nights.enumerated().filter { $0.offset % 3 == 1 }.map(\.element.0.n)) { v in AxisValueLabel { if let n = v.as(Int.self) { Text(words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let h = v.as(Double.self) { Text(words.number(h, h == h.rounded() ? 0 : 1) + "h").font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }
-        .chartYScale(domain: .automatic(includesZero: false)).chartXScale(domain: Double(nights.first?.0.n ?? 0) - 0.7...Double(nights.last?.0.n ?? 1) + 0.7).frame(height: 170)
+        .chartYScale(domain: .automatic(includesZero: false)).chartXScale(domain: Double(nights.first?.0.n ?? 0) - 0.7...Double(nights.last?.0.n ?? 1) + 0.7).frame(height: 170).drawnText()
         .accessibilityElement(children: .ignore).accessibilityLabel("\(nights.filter { ($0.1 ?? 0) >= need }.count) of \(nights.filter { $0.1 != nil }.count) nights reached what you need")
     }
 }
@@ -345,7 +345,7 @@ struct NightDots: View {
         .chartYScale(domain: .automatic(includesZero: false)).chartXScale(domain: ((values.first?.0.n ?? 0) - 1)...((values.last?.0.n ?? 1) + 1))
         .chartXAxis { AxisMarks(values: values.enumerated().filter { $0.offset % 7 == 0 }.map(\.element.0.n)) { v in AxisValueLabel { if let n = v.as(Int.self) { Text(words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in AxisGridLine().foregroundStyle(.white.opacity(0.15)); AxisValueLabel().font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }
-        .frame(height: 220).accessibilityElement(children: .ignore).accessibilityLabel("Heartbeat variation over \(values.count) nights")
+        .frame(height: 220).drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Heartbeat variation over \(values.count) nights")
     }
 }
 /// Beats with uneven gaps between them.
@@ -353,7 +353,7 @@ struct GapPicture: View {
     var body: some View {
         let gaps: [CGFloat] = [0.92, 1.08, 0.97, 1.12, 0.91]
         HStack(spacing: 0) { ForEach(0..<6, id: \.self) { i in Image(systemName: "heart.fill").font(.footnote).foregroundStyle(Tone.heart.mark); if i < 5 { VStack(spacing: 2) { Text(["0.92", "1.08", "0.97", "1.12", "0.91"][i]).font(.caption2.weight(.semibold)).foregroundStyle(Ink.sub); Rectangle().fill(Tone.heart.soft).frame(height: 2) }.frame(maxWidth: .infinity).scaleEffect(x: gaps[i]) } } }
-            .accessibilityElement(children: .ignore).accessibilityLabel("Gaps between heartbeats, from 0.91 to 1.12 seconds")
+            .drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Gaps between heartbeats, from 0.91 to 1.12 seconds")
     }
 }
 

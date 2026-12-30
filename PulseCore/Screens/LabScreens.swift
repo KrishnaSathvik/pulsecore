@@ -313,9 +313,9 @@ struct EditLab: View {
     var body: some View {
         SheetFrame(title: value == nil ? "Add a result" : "Fix this result", done: "Done", canDone: num(number) != nil && (marker != "other" || !name.isEmpty), action: go) {
             Group_(note: "Copy the range from the report. Leave a side empty if there is none.") {
-                Row(title: "What") { Picker("What", selection: $marker) { ForEach(LabGroup.allCases.filter { $0 != .other }, id: \.self) { g in Section(g.name) { ForEach(Marker.all.filter { $0.group == g }) { Text($0.name).tag($0.id) } } }; Text("Something else").tag("other") }.labelsHidden().tint(Ink.act) }
+                Row(title: "What", stacks: true) { Picker("What", selection: $marker) { ForEach(LabGroup.allCases.filter { $0 != .other }, id: \.self) { g in Section(g.name) { ForEach(Marker.all.filter { $0.group == g }) { Text($0.name).tag($0.id) } } }; Text("Something else").tag("other") }.labelsHidden().tint(Ink.act) }
                 if marker == "other" { TextField("Name on the report", text: $name).frame(minHeight: 48) }
-                line("Result", $number, "labNumber"); Row(title: "Unit") { TextField(Marker.byID[marker]?.unit ?? "Unit", text: $unit).multilineTextAlignment(.trailing).textInputAutocapitalization(.never).autocorrectionDisabled().font(.headline) }
+                line("Result", $number, "labNumber"); Row(title: "Unit", stacks: true) { TextField(Marker.byID[marker]?.unit ?? "Unit", text: $unit).multilineTextAlignment(.trailing).textInputAutocapitalization(.never).autocorrectionDisabled().font(.headline) }
                 line("Range from", $low, "labLow"); line("Range to", $high, "labHigh")
             }
         }.presentationDetents([.medium, .large]).onAppear { if let v = value { marker = Marker.byID[v.marker] == nil ? "other" : v.marker; name = v.printedName; number = s(v.value); unit = v.unit; low = v.low.map(s) ?? ""; high = v.high.map(s) ?? "" } }

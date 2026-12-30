@@ -310,17 +310,21 @@ struct Row<Trailing: View>: View {
     var tint: Color = Ink.main
     let title: String
     var detail: String?
+    /// At the largest text sizes a picker or a field goes under its name, so neither gets squeezed.
+    var stacks = false
     @ViewBuilder var trailing: Trailing
+    @Environment(\.dynamicTypeSize) private var size
     var body: some View {
-        HStack(spacing: 12) {
+        let under = stacks && size.isAccessibilitySize, line = under ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+        line {
             if let icon { Image(systemName: icon).font(.body.weight(.semibold)).foregroundStyle(tint).frame(width: 28) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.body.weight(.medium)).foregroundStyle(Ink.main)
                 if let detail { Text(detail).font(.subheadline).foregroundStyle(Ink.sub) }
             }.fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
+            if !under { Spacer(minLength: 8) }
             trailing
-        }.frame(minHeight: 48).contentShape(.rect)
+        }.frame(minHeight: 48).frame(maxWidth: under ? .infinity : nil, alignment: .leading).contentShape(.rect)
     }
 }
 extension Row where Trailing == Chevron { init(icon: String? = nil, tint: Color = Ink.main, title: String, detail: String? = nil) { self.init(icon: icon, tint: tint, title: title, detail: detail) { Chevron() } } }

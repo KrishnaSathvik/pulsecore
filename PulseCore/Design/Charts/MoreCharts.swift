@@ -89,7 +89,7 @@ struct PaceAndHeart: View {
                 RuleMark(y: .value("", -hi)).opacity(0).annotation(position: .overlay) { Text("Mostly near \(words.pace(mid / words.unitKm))").font(.caption.weight(.semibold)).foregroundStyle(Ink.main) }
             }
             .chartYScale(domain: -hi - 0.12 ... -lo).chartXScale(domain: 0...end).chartXAxis(.hidden)
-            .chartYAxis { AxisMarks(position: .trailing, values: [-(mid - 0.5), -mid, -(mid + 0.5)]) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let x = v.as(Double.self) { Text(words.pace(-x / words.unitKm)).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).frame(width: 38, alignment: .trailing) } } } }
+            .chartYAxis { AxisMarks(position: .trailing, values: [-(mid - 0.5), -mid, -(mid + 0.5)]) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let x = v.as(Double.self) { Text(words.pace(-x / words.unitKm)).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).lineLimit(1).minimumScaleFactor(0.7).frame(width: 38, alignment: .trailing) } } } }
             .frame(height: 96)
             Text("Beats a minute").font(.caption.weight(.semibold)).foregroundStyle(Ink.main).padding(.top, 6)
             HeartLine(x: dist, heart: Array(workout.heart.prefix(n)), end: end, top: top) { $0 == 0 ? "Start" : words.number($0) + " " + (words.metric ? "km" : $0 == 1 ? "mile" : "miles") }
@@ -112,7 +112,7 @@ struct HeartLine: View {
         .chartYScale(domain: lo...hi).chartXScale(domain: 0...max(end, 0.1))
         .chartXAxis { AxisMarks(values: Array(stride(from: 0, to: end * 0.97, by: step))) { v in AxisValueLabel(anchor: v.index == 0 ? .topLeading : .top) { if let d = v.as(Double.self) { Text(tick(d)).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let b = v.as(Int.self) { Text("\(b)").font(.caption.weight(.medium)).foregroundStyle(Ink.axis).frame(width: 38, alignment: .trailing) } } } }
-        .frame(height: height)
+        .frame(height: height).drawnText()
     }
 }
 

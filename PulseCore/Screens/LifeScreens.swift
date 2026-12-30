@@ -45,7 +45,7 @@ struct AddWeightView: View {
         SheetFrame(title: "Weight", done: "Save", canDone: v > 0, action: save) {
             VStack(spacing: 18) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) { Text(w.number(v, 1)).font(.system(size: 64, weight: .bold)).monospacedDigit().contentTransition(.numericText()); Text(w.weightUnit).font(.title2.weight(.semibold)).foregroundStyle(Ink.sub) }
-                HStack(spacing: 10) { ForEach([-1, -0.1, 0.1, 1], id: \.self) { d in Button(d > 0 ? "+\(w.number(d, abs(d) < 1 ? 1 : 0))" : w.number(d, abs(d) < 1 ? 1 : 0)) { withAnimation(.snappy) { v = max(20, ((v + d) * 10).rounded() / 10) } }.buttonStyle(QuietButton()).buttonRepeatBehavior(.enabled) } }
+                HStack(spacing: 10) { ForEach([-1, -0.1, 0.1, 1], id: \.self) { d in Button(d > 0 ? "+\(w.number(d, abs(d) < 1 ? 1 : 0))" : w.number(d, abs(d) < 1 ? 1 : 0)) { withAnimation(.snappy) { v = max(20, ((v + d) * 10).rounded() / 10) } }.buttonStyle(QuietButton()).buttonRepeatBehavior(.enabled).lineLimit(1).drawnText() } }
             }.padding(20).frame(maxWidth: .infinity).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous))
             Group_ { DatePicker("When", selection: $at, in: ...Date.now).frame(minHeight: 48) }
         }.onAppear { if v == 0 { v = (w.weightValue(m.a.data.latest(.weight, upTo: m.today)?.value ?? 70) * 10).rounded() / 10 } }.presentationDetents([.medium, .large])
@@ -114,7 +114,7 @@ struct AddFoodView: View {
             Text("Tap to add").font(.headline)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 10)], spacing: 10) { ForEach(quick, id: \.0) { n, v in Button(n) { save(v) }.buttonStyle(QuietButton()).accessibilityIdentifier("quick-\(n)") } }
             Group_ {
-                Row(title: "Or type it") { HStack(spacing: 6) { TextField("0", text: $text).keyboardType(.decimalPad).multilineTextAlignment(.trailing).font(.headline).frame(width: 90); Text(unit).foregroundStyle(Ink.sub) } }
+                Row(title: "Or type it", stacks: true) { HStack(spacing: 6) { TextField("0", text: $text).keyboardType(.decimalPad).multilineTextAlignment(.trailing).font(.headline).frame(width: 90); Text(unit).foregroundStyle(Ink.sub) } }
                 DatePicker("When", selection: $at, in: ...Date.now).frame(minHeight: 48)
             }
         }
@@ -245,7 +245,7 @@ struct PregnancyView: View {
                 Text("Sleep in 24 hours, naps counted").font(.headline)
                 ForEach(n) { x in HStack(spacing: 10) { Text(w.shortWeekday(x.day)).font(.subheadline.weight(.medium)).frame(width: 40, alignment: .leading).drawnText()
                     GeometryReader { g in HStack(spacing: 3) { ForEach(Array(([x.main] + x.naps).enumerated()), id: \.offset) { i, s in RoundedRectangle(cornerRadius: 7, style: .continuous).fill(i == 0 ? .white : Color(hex: 0xFFD9A0)).frame(width: max(6, g.size.width * CGFloat(s.asleep / 660))) } } }.frame(height: 22)
-                    Text(w.hm(x.asleepWithNaps)).font(.subheadline.weight(.semibold)).frame(width: 62, alignment: .trailing) }.accessibilityElement(children: .combine) }
+                    Text(w.hm(x.asleepWithNaps)).font(.subheadline.weight(.semibold)).lineLimit(1).frame(width: 66, alignment: .trailing).drawnText() }.accessibilityElement(children: .combine) }
             }
         }
     }
@@ -271,7 +271,7 @@ struct MenopauseView: View {
             if hot.count >= 5, cool.count >= 5 { let d = Stats.mean(hot) - Stats.mean(cool); Card(tone: .sleep, icon: "moon.zzz.fill", label: "Nights with a hot flash", title: d >= 4 ? "You were awake \(w.number(d)) minutes longer" : "You slept about as well as on other nights", note: "Compared over your last \(hot.count + cool.count) nights.", to: .sleepTime) { EmptyView() } }
             Card(tone: .menopause, icon: "stethoscope", label: "Good to know", title: "Bleeding after a year without a period needs a check", note: "It is often harmless, but tell your doctor about it soon.") { EmptyView() }
             Group_(title: "About you", note: "PulseCore doesn’t work out where you are. Only you and your doctor can say.") {
-                Row(title: "Where you are") { Picker("Where you are", selection: Binding { x.stage } set: { v in m.change { $0.menopause.stage = v } }) { Text("Not sure").tag(MenopauseStage.notSure); Text("Periods still regular").tag(MenopauseStage.before); Text("Periods changing").tag(MenopauseStage.during); Text("A year without").tag(MenopauseStage.after) }.labelsHidden().tint(Ink.act) }
+                Row(title: "Where you are", stacks: true) { Picker("Where you are", selection: Binding { x.stage } set: { v in m.change { $0.menopause.stage = v } }) { Text("Not sure").tag(MenopauseStage.notSure); Text("Periods still regular").tag(MenopauseStage.before); Text("Periods changing").tag(MenopauseStage.during); Text("A year without").tag(MenopauseStage.after) }.labelsHidden().tint(Ink.act) }
                 Toggle("Hormone therapy", isOn: Binding { x.therapySince != nil } set: { v in m.change { $0.menopause.therapySince = v ? m.today : nil } }).tint(Tone.menopause.mark).frame(minHeight: 48)
                 if let s = x.therapySince { DatePicker("Since", selection: Binding { s.date(m.calendar) } set: { v in m.change { $0.menopause.therapySince = Day(v, m.calendar) } }, in: ...m.now, displayedComponents: .date).frame(minHeight: 48) }
             }
