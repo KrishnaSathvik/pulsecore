@@ -29,7 +29,9 @@ if [[ $ROUND == *tall* ]]; then
 fi
 if [[ $ROUND == *ui* ]]; then
   O=''; for w in $ROUND; do case $w in ui:*) O="$O -only-testing:PulseCoreUITests/${w#ui:}";; esac; done
-  rm -rf ../r.xcresult; lim 3300 xcodebuild test-without-building -project PulseCore.xcodeproj -scheme PulseCore -destination "$D" -derivedDataPath ../dd -resultBundlePath ../r.xcresult $O > ../ui.txt 2>&1
+  : > ../ui.txt; ( n=0; while sleep 45; do k=$(grep -cE "Test Case.*(passed|failed)" ../ui.txt); [ $k -gt $n ] && { n=$k; rm -rf ../now; mkdir ../now; grep -E "Test Case.*(passed|failed)|error: |AUDIT" ../ui.txt | sed "s#$PWD/##" > ../now/ui-so-far.txt; bash .github/post.sh part-ui ../now; }; done ) & SO=$!
+  rm -rf ../r.xcresult; lim 2700 xcodebuild test-without-building -project PulseCore.xcodeproj -scheme PulseCore -destination "$D" -derivedDataPath ../dd -resultBundlePath ../r.xcresult $O > ../ui.txt 2>&1
+  kill $SO 2>/dev/null
   grep -E "Test Case.*(passed|failed)|error: |AUDIT|Executed" ../ui.txt | sed "s#$PWD/##" | sort -u | head -200
   mkdir -p ../att ../out/ui; xcrun xcresulttool export attachments --path ../r.xcresult --output-path ../att >/dev/null 2>&1
   jq -r '.[].attachments[]|[.exportedFileName,.suggestedHumanReadableName]|@tsv' ../att/manifest.json 2>/dev/null | while IFS=$'\t' read -r a b; do case $a in *.png|*.jpg|*.jpeg|*.heic) sips -s format jpeg -s formatOptions 85 "../att/$a" --out "../out/ui/${b%.*}.jpg" >/dev/null 2>&1;; esac; done; ls ../out/ui | wc -l
