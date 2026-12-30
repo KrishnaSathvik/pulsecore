@@ -241,9 +241,9 @@ struct MirrorBars: View {
     private func side(_ n: Int, _ top: CGFloat, _ c: [Color], left: Bool) -> some View {
         GeometryReader { g in
             HStack(spacing: 6) {
-                if left { Spacer(minLength: 0); Text("\(n)").font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main) }
-                if n > 0 { RoundedRectangle(cornerRadius: 8, style: .continuous).fill(LinearGradient(colors: c, startPoint: .leading, endPoint: .trailing)).frame(width: max(6, (g.size.width - 30) * CGFloat(n) / top)) }
-                if !left { Text("\(n)").font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main); Spacer(minLength: 0) }
+                if left { Spacer(minLength: 0); Text("\(n)").font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).fixedSize() }
+                if n > 0 { RoundedRectangle(cornerRadius: 8, style: .continuous).fill(LinearGradient(colors: c, startPoint: .leading, endPoint: .trailing)).frame(width: max(6, (g.size.width - 42) * CGFloat(n) / top)) }
+                if !left { Text("\(n)").font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).fixedSize(); Spacer(minLength: 0) }
             }.frame(maxHeight: .infinity)
         }.frame(height: 26)
     }

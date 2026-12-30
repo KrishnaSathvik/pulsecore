@@ -40,7 +40,7 @@ struct ShiftChart: View {
             HStack { Text("Less").frame(maxWidth: .infinity, alignment: .leading); Text("More").frame(maxWidth: .infinity, alignment: .trailing) }.font(.caption.weight(.semibold)).opacity(0.8).padding(.leading, 128)
             ForEach(Array(changes.enumerated()), id: \.element.id) { i, c in
                 HStack(spacing: 8) {
-                    Text(words.topicName(c.topic)).font(.footnote.weight(c.clear ? .bold : .medium)).opacity(c.clear ? 1 : 0.8).frame(width: 120, alignment: .leading).drawnText().lineLimit(2).minimumScaleFactor(0.8)
+                    Text(c.topic == .bedtime ? (c.difference < 0 ? "Fell asleep earlier" : "Fell asleep later") : words.topicName(c.topic)).font(.footnote.weight(c.clear ? .bold : .medium)).opacity(c.clear ? 1 : 0.8).frame(width: 120, alignment: .leading).drawnText().lineLimit(2).minimumScaleFactor(0.8)
                     GeometryReader { g in let half = g.size.width / 2, x = half * CGFloat(max(-1, min(1, v[i] / top))) * 0.94
                         ZStack { Rectangle().fill(.white.opacity(0.35)).frame(width: 1.5)
                             Capsule().fill(c.clear ? AnyShapeStyle(LinearGradient(colors: [Color(hex: 0x7DF0B0), .white], startPoint: v[i] > 0 ? .leading : .trailing, endPoint: v[i] > 0 ? .trailing : .leading)) : AnyShapeStyle(.white.opacity(0.35))).frame(width: max(5, abs(x)), height: 16).offset(x: x / 2) }.frame(maxWidth: .infinity, maxHeight: .infinity)
