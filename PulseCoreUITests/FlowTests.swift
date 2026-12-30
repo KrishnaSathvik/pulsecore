@@ -81,7 +81,7 @@ final class FirstOpenTests: FlowCase {
         app.launchArguments = ["-test", "-clean", "-seed"]; app.launch(); healthSheet()
         XCTAssertTrue(app.buttons["Get started"].waitForExistence(timeout: 90)); app.buttons["Get started"].tap(); app.buttons["Continue"].tap(); healthSheet(only: "Steps")
         see("A little about you", 20); app.buttons["Continue"].tap(); app.buttons["Open PulseCore"].tap()
-        tab("Body"); see("Movement", 30); shot("body-only-steps")
+        tab("Body"); XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Movement, ' AND label CONTAINS 'steps'")).firstMatch.waitForExistence(timeout: 60), "steps came in"); shot("body-only-steps")
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sleep, None yet'")).firstMatch.waitForExistence(timeout: 30))
     }
 }
