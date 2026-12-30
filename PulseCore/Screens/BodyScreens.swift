@@ -211,9 +211,15 @@ struct MiniPressure: View {
 struct NeedBars: View {
     let nights: [(Day, Double?)], need: Double, words: Words
     var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 7) { Capsule().fill(Ink.main).frame(width: 18, height: 2.5); Text("What you need, \(words.hm(need))").font(.footnote.weight(.semibold)) }.accessibilityHidden(true)
+            chart
+        }
+    }
+    private var chart: some View {
         Chart {
             ForEach(nights, id: \.0) { d, v in if let v { BarMark(x: .value("", d.n), yStart: .value("", need / 60), yEnd: .value("", v / 60), width: .fixed(13)).cornerRadius(5).foregroundStyle(v >= need ? AnyShapeStyle(LinearGradient(colors: [Tone.sleep.mark, Tone.sleep.soft], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Ink.moveSoft)) } }
-            RuleMark(y: .value("", need / 60)).lineStyle(.init(lineWidth: 2)).foregroundStyle(Ink.main).annotation(position: .top, alignment: .leading, spacing: 3) { Text("Need \(words.hm(need))").font(.caption.weight(.bold)).foregroundStyle(Ink.main) }
+            RuleMark(y: .value("", need / 60)).lineStyle(.init(lineWidth: 2)).foregroundStyle(Ink.main)
         }
         .chartXAxis { AxisMarks(values: nights.enumerated().filter { $0.offset % 3 == 1 }.map(\.element.0.n)) { v in AxisValueLabel { if let n = v.as(Int.self) { Text(words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let h = v.as(Double.self) { Text(words.number(h, h == h.rounded() ? 0 : 1) + "h").font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }

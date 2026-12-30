@@ -267,6 +267,8 @@ struct LongLine: View {
 
     var body: some View {
         let v: [Double] = points.map(\.value) + (band.map { [$0.0, $0.1] } ?? []), lo0: Double = v.min() ?? 0, hi0: Double = v.max() ?? 1, pad: Double = max((hi0 - lo0) * 0.18, 0.5), lo: Double = lo0 - pad, hi: Double = hi0 + pad
+        // Each label goes on the side the line leaves free.
+        let dips: Bool = points.count > 3 && points[1...2].map(\.value).min()! < points[0].value, falls: Bool = points.count > 3 && points[points.count - 2].value > points[points.count - 1].value
         let first: Int = points.first?.day.n ?? 0, last: Int = max(points.last?.day.n ?? 1, first + 1)
         let near: P? = picked.flatMap { (p: Double) -> P? in points.min { (a: P, b: P) -> Bool in abs(Double(a.day.n) - p) < abs(Double(b.day.n) - p) } }
         Chart {
@@ -275,8 +277,8 @@ struct LongLine: View {
                 AreaMark(x: .value("Day", Double(p.day.n)), yStart: .value("", lo), yEnd: .value("Value", p.value)).interpolationMethod(.monotone).foregroundStyle(LinearGradient(colors: [tone.mark.opacity(0.28), tone.mark.opacity(0)], startPoint: .top, endPoint: .bottom))
                 LineMark(x: .value("Day", Double(p.day.n)), y: .value("Value", p.value)).interpolationMethod(.monotone).lineStyle(.init(lineWidth: 3, lineCap: .round)).foregroundStyle(LinearGradient(colors: [tone.soft, tone.mark], startPoint: .leading, endPoint: .trailing))
             }
-            if let l = points.last, near == nil { PointMark(x: .value("", Double(l.day.n)), y: .value("", l.value)).symbolSize(90).foregroundStyle(tone.mark).annotation(position: .top, alignment: .trailing, spacing: 4) { Text(show(l.value)).font(.caption.weight(.bold)).foregroundStyle(Ink.main) } }
-            if let f = points.first, near == nil, points.count > 3 { PointMark(x: .value("", Double(f.day.n)), y: .value("", f.value)).opacity(0).annotation(position: .bottom, alignment: .leading, spacing: 5) { Text(show(f.value)).font(.caption.weight(.bold)).foregroundStyle(Ink.main) } }
+            if let l = points.last, near == nil { PointMark(x: .value("", Double(l.day.n)), y: .value("", l.value)).symbolSize(90).foregroundStyle(tone.mark).annotation(position: falls ? .bottom : .top, alignment: .trailing, spacing: 4) { Text(show(l.value)).font(.caption.weight(.bold)).foregroundStyle(Ink.main) } }
+            if let f = points.first, near == nil, points.count > 3 { PointMark(x: .value("", Double(f.day.n)), y: .value("", f.value)).opacity(0).annotation(position: dips ? .top : .bottom, alignment: .leading, spacing: 5) { Text(show(f.value)).font(.caption.weight(.bold)).foregroundStyle(Ink.main) } }
             if let n = near {
                 RuleMark(x: .value("", Double(n.day.n))).lineStyle(.init(lineWidth: 1.2)).foregroundStyle(Ink.main.opacity(0.5))
                     .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))) { HStack(spacing: 6) { Text(pickText(n.day)).opacity(0.75); Text(show(n.value)).fontWeight(.bold) }.font(.footnote.weight(.medium)).foregroundStyle(Ink.page).padding(.horizontal, 11).frame(height: 32).background(Ink.main, in: .rect(cornerRadius: 11)) }

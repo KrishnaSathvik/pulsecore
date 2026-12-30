@@ -41,7 +41,7 @@ struct LabBoard: View {
                 RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color(hex: 0x5FE0A6).opacity(0.16)).frame(height: 56).offset(y: 42)
                 ForEach(Array(values.enumerated()), id: \.offset) { i, v in
                     let y = spot(v), c: Color = v.place == .noRange ? .white.opacity(0.35) : v.place == .inside ? Color(hex: 0x5FE0A6) : Color(hex: 0xFFC233)
-                    Capsule().fill(c.opacity(0.25)).frame(width: 2, height: 140).offset(x: w * (CGFloat(i) + 0.5) - 1)
+                    Capsule().fill(c.opacity(0.25)).frame(width: 2, height: max(98, y) - min(42, y)).offset(x: w * (CGFloat(i) + 0.5) - 1, y: min(42, y))
                     Circle().fill(c).frame(width: v.place == .inside || v.place == .noRange ? 13 : 18).offset(x: w * (CGFloat(i) + 0.5) - (v.place == .inside || v.place == .noRange ? 6.5 : 9), y: y - 8)
                     if v.place == .above || v.place == .below { Text(Marker.byID[v.marker]?.name ?? v.printedName).font(.footnote.weight(.bold)).fixedSize().frame(width: 1, alignment: i < values.count / 3 ? .leading : i > values.count * 2 / 3 ? .trailing : .center).offset(x: w * (CGFloat(i) + 0.5), y: v.place == .above ? max(0, y - 30) : min(122, y + 12)) }
                 }

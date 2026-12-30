@@ -278,7 +278,7 @@ struct WeightChart: View {
             if let l = smooth.last { PointMark(x: .value("", l.day.n), y: .value("", words.weightValue(l.value))).symbolSize(130).foregroundStyle(.white) }
             if let g = goal { RuleMark(y: .value("", words.weightValue(g))).lineStyle(.init(lineWidth: 1.5, dash: [4, 4])).foregroundStyle(.white.opacity(0.7)).annotation(position: .bottom, alignment: .leading) { Text("Your goal").font(.caption.weight(.semibold)).foregroundStyle(.white) } }
         }
-        .chartYScale(domain: lo...hi).chartXScale(domain: a.n...max(b.n + 1, a.n + 2))
+        .chartYScale(domain: lo...hi).chartXScale(domain: a.n...max(b.n + 1, a.n + 2), range: .plotDimension(startPadding: 2, endPadding: 12))
         .chartXAxis { AxisMarks(values: ticks(a, b)) { v in AxisValueLabel { if let n = v.as(Int.self) { Text(b - a > 60 ? String(Words.months[Day(n).month - 1].prefix(3)) : words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in AxisGridLine().foregroundStyle(.white.opacity(0.17)); AxisValueLabel().font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }
         .frame(height: 232).drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Weekly average weight, now \(smooth.last.map { words.weight($0.value) } ?? "unknown")")
