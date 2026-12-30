@@ -393,12 +393,12 @@ struct WeekPath: View {
                         ZStack {
                             RoundedRectangle(cornerRadius: 9, style: .continuous).fill(.white.opacity(w <= weeks ? 0.92 : 0.18))
                             if w == weeks + 1 { RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(.white, lineWidth: 2) }
-                            if w == weeks + 1 || w % 10 == 0 { Text("\(w)").font(.system(size: 11, weight: .bold)).foregroundStyle(w <= weeks ? Color(hex: 0x8A2E22) : .white) }
+                            if w % 10 == 0 { Text("\(w)").font(.system(size: 11, weight: .bold)).foregroundStyle(w <= weeks ? Color(hex: 0x8A2E22) : .white) }
                         }.frame(height: 30)
                     }
                 }
             }
-        }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Week \(weeks) and \(day) days of 40")
+        }.drawnText().accessibilityElement(children: .ignore).accessibilityLabel("\(weeks) weeks and \(day) days of 40 weeks")
     }
 }
 

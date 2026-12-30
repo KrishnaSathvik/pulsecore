@@ -33,7 +33,7 @@ public enum Export {
             checks.append(row)
         }
         out["check-ins.csv"] = table(checks)
-        var sets: [[String]] = [["start", "exercise", "set", "kg", "reps", "could_have_done_more"]]
+        var sets: [[String]] = [["start", "exercise", "set", "kg", "reps_or_seconds", "could_have_done_more"]]
         for l in r.lifts { for e in l.entries { for (i, s) in e.sets.enumerated() where s.done {
             sets.append([iso.string(from: l.start), r.exercise(e.exercise)?.name ?? e.exercise, String(i + 1), num(s.kg), String(s.reps), s.left.map(String.init) ?? ""])
         } } }

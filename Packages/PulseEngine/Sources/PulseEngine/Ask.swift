@@ -124,7 +124,7 @@ public extension Analysis {
         let x = data.series(.fitness, today - 365, today)
         guard let l = x.last, x.count >= 4 else { return none("Your watch estimates fitness from walks, runs and hikes outside. There are too few yet.", .fitness) }
         let old = Stats.mean(x.prefix(max(1, x.count / 6)).map(\.value)), new = Stats.mean(x.suffix(max(1, x.count / 6)).map(\.value))
-        return .init(title: abs(new - old) < 0.7 ? "Your fitness is steady" : new > old ? "Your fitness is going up" : "Your fitness has dipped a little", lines: ["It is \(words.number(l.value, 1)) now and was around \(words.number(old, 1)) \(x[0].day < today - 300 ? "a year ago" : "in " + Words.months[x[0].day.month - 1])."], go: .fitness, goName: "See your fitness", basis: "Apple’s estimate from outdoor workouts.", next: ["What does fitness mean?", "Am I training more than usual?"])
+        return .init(title: abs(new - old) < 0.7 ? "Your fitness is steady" : new > old ? "Your fitness is going up" : "Your fitness has dipped a little", lines: ["Your latest is \(words.number(l.value, 1)). It was around \(words.number(old, 1)) \(x[0].day < today - 300 ? "a year ago" : "in " + Words.months[x[0].day.month - 1])."], go: .fitness, goName: "See your fitness", basis: "Apple’s estimate from outdoor workouts.", next: ["What does fitness mean?", "Am I training more than usual?"])
     }
     private func askStress() -> AskAnswer {
         guard stress.ready, let a = stressHistory[today - 1] else { return none("This needs about a week of wearing your watch through the day.", .energy) }

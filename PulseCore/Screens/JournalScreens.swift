@@ -339,7 +339,8 @@ struct TrialView: View {
     let id: UUID
     @State private var stopping = false
     static func title(_ x: Trial, _ r: TrialResult, _ w: Words) -> String {
-        switch r.verdict { case .changed: w.change(x.outcome, r.difference) + " with it"; case .noDifference: "It made no real difference"; case .cantTell: "Too close to tell" }
+        let found = switch r.verdict { case .changed: w.change(x.outcome, r.difference).lowercasedFirst; case .noDifference: "no real difference"; case .cantTell: "too close to tell" }
+        return x.habitName + ": " + found
     }
     var body: some View {
         let a = m.a, w = a.words, t = a.today
@@ -348,7 +349,7 @@ struct TrialView: View {
             SubjectPage(tone: .pattern, title: "Test") {
                 if over {
                     HeroTitle(Self.title(x, r, w))
-                    HeroText(r.verdict == .changed ? "About \(size(x.outcome, gap(r, x.outcome), w)) \(r.difference > 0 ? "more" : "less") on days with “\(x.habitName.lowercasedFirst)”." : r.verdict == .noDifference ? "Days with and without “\(x.habitName.lowercasedFirst)” came out about the same." : "There were too few days, or they jumped around too much. A longer test could settle it.")
+                    HeroText(r.verdict == .changed ? "About \(size(x.outcome, gap(r, x.outcome), w)) \(r.difference > 0 ? "more" : "less") on those days." : r.verdict == .noDifference ? "Days with it and days without it came out about the same." : "There were too few days, or they jumped around too much. A longer test could settle it.")
                     if r.with.count + r.without.count > 3 { TrialDots(r: r, outcome: x.outcome, words: w).padding(.top, 20) }
                     HeroNote("\(r.kept) of \(r.planned) days went to plan. Only those are compared.")
                 } else if day < 0 { HeroTitle("Starts tomorrow"); HeroText("\(x.habitName) and \(w.outcomeName(x.outcome).lowercasedFirst).") }

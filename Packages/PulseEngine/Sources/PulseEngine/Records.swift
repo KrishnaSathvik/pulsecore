@@ -108,6 +108,8 @@ public enum Muscle: String, Codable, Sendable, CaseIterable { case legs, back, c
 public struct Exercise: Codable, Sendable, Equatable, Identifiable, Hashable {
     public var id: String, name: String, muscle: Muscle, bodyweight: Bool, custom: Bool
     public init(_ id: String, _ name: String, _ muscle: Muscle, bodyweight: Bool = false, custom: Bool = false) { self.id = id; self.name = name; self.muscle = muscle; self.bodyweight = bodyweight; self.custom = custom }
+    /// A plank is held, so its sets count seconds instead of reps.
+    public var timed: Bool { id == "plank" }
     public static let library: [Exercise] = [
         .init("squat", "Squat", .legs), .init("frontSquat", "Front squat", .legs), .init("legPress", "Leg press", .legs), .init("lunge", "Lunge", .legs),
         .init("romanian", "Romanian deadlift", .legs), .init("legCurl", "Leg curl", .legs), .init("legExtension", "Leg extension", .legs), .init("calf", "Calf raise", .legs), .init("hipThrust", "Hip thrust", .legs),

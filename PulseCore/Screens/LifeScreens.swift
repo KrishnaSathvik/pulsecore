@@ -207,7 +207,7 @@ struct PregnancyView: View {
                 HeroText(s < 84 ? "These weeks are for healing and getting to know each other. Nothing here compares you with before." : "Your body is still settling. Go at your own speed.")
                 sleepPieces(a, w, t).padding(.top, 18)
             } else if let p, let l = p.along(t) {
-                HeroNumber(value: "Week \(l.weeks)", unit: l.days == 0 ? nil : "and \(w.count(l.days, "day"))")
+                HeroNumber(value: w.count(l.weeks, "week"), unit: l.days == 0 ? nil : "and \(w.count(l.days, "day"))")
                 HeroText(p.due > t ? "\(w.count(p.due - t, "day")) until your due date, \(w.date(p.due)). Most babies come a week or two before or after." : "Your due date was \(w.date(p.due)). Your care team will tell you what comes next.")
                 WeekPath(weeks: l.weeks, day: l.days).padding(.top, 20)
                 HeroNote("Each square is one week. Weeks 1 to 13 are the first part, 14 to 27 the second, 28 on the third.")

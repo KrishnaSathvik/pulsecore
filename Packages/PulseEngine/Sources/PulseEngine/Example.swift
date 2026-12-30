@@ -193,12 +193,12 @@ public enum Example {
         if kind == .newcomer { d.readAt = now; d.sources = source(first, today, watch); return (d, rec) }
 
         // Strength log
-        let plan: [[(String, Double, Int)]] = [[("squat", 52, 5), ("bench", 34, 6), ("dumbbellRow", 18, 8)], [("deadlift", 66, 5), ("overhead", 22, 6), ("pulldown", 36, 8), ("plank", 0, 1)]]
+        let plan: [[(String, Double, Int)]] = [[("squat", 52, 5), ("bench", 34, 6), ("dumbbellRow", 18, 8)], [("deadlift", 66, 5), ("overhead", 22, 6), ("pulldown", 36, 8), ("plank", 0, 45)]]
         for (n, w) in d.workouts.filter({ $0.activity == .strength && today - Day($0.start, cal) <= 150 }).enumerated() {
             let ago = Double(today - Day(w.start, cal)), up = (150 - ago) / 150
             rec.lifts.append(.init(id: w.id, start: w.start, minutes: w.minutes, entries: plan[n % 2].map { e, kg, reps in
                 let k = kg == 0 ? 0 : ((kg * (1 + 0.24 * up) + 0.7 * r.normal()) / 1.25).rounded() * 1.25
-                return .init(exercise: e, sets: (0..<3).map { i in .init(kg: k, reps: max(3, reps + (i == 2 ? -1 : 0)), left: 3 - i) })
+                return .init(exercise: e, sets: (0..<3).map { i in .init(kg: k, reps: max(3, reps + (i == 2 ? (e == "plank" ? -5 : -1) : 0)), left: 3 - i) })
             }, felt: 6, name: n % 2 == 0 ? "Squat day" : "Deadlift day"))
         }
         rec.routines = [.init(name: "Squat day", exercises: ["squat", "bench", "dumbbellRow"]), .init(name: "Deadlift day", exercises: ["deadlift", "overhead", "pulldown", "plank"])]

@@ -1,1 +1,1 @@
-tall-light:energy tall-dark:energy tall-big:energy ui:WidgetTests/testWorkoutOnTheLockScreen ui:FirstOpenTests/testRealHealthData ui:FirstOpenTests/testHealthPartly
+tall-light:energy,strength,workout-strength,fitness,test-result,tests,pregnancy tall-dark:energy,strength,workout-strength,fitness,test-result,tests,pregnancy tall-big:energy,strength,workout-strength,fitness,test-result,tests,pregnancy ui:WidgetTests/testWorkoutOnTheLockScreen ui:FirstOpenTests/testRealHealthData ui:FirstOpenTests/testHealthPartly

@@ -111,7 +111,7 @@ struct WorkoutView: View {
             }
         }
     }
-    private func lift(_ e: LiftEntry, _ w: Words) -> String { let s = e.sets.filter(\.done); guard let t = s.max(by: { $0.kg < $1.kg }) else { return "" }; return t.kg == 0 ? "\(s.count) × \(t.reps)" : "\(s.count) × \(t.reps) at \(w.weight(t.kg, places: 0))" }
+    private func lift(_ e: LiftEntry, _ w: Words) -> String { let s = e.sets.filter(\.done); guard let t = s.max(by: { $0.kg < $1.kg }) else { return "" }; return t.kg == 0 ? "\(s.count) × \(t.reps)" + (e.exercise == "plank" ? " sec" : "") : "\(s.count) × \(t.reps) at \(w.weight(t.kg, places: 0))" }
     private func more(_ x: Workout, _ w: Words) -> [(String, String)] {
         var r: [(String, String)] = []
         if let v = x.cadence { r.append(("Steps a minute", w.number(v))) }
@@ -267,14 +267,14 @@ struct PastWorkoutView: View {
 struct StrengthView: View {
     @Environment(AppModel.self) private var m
     var body: some View {
-        let a = m.a, w = a.words, t = a.today, l = m.records.lifts, wk = l.filter { t - Day($0.start, a.calendar) < 7 }, ids = Dictionary(grouping: l.flatMap(\.entries), by: \.exercise).sorted { $0.value.count > $1.value.count }.map(\.key)
+        let a = m.a, w = a.words, t = a.today, l = m.records.lifts, wk = l.filter { t - Day($0.start, a.calendar) < 7 }, ids = Dictionary(grouping: l.flatMap(\.entries), by: \.exercise).sorted { ($0.value.count, $1.key) > ($1.value.count, $0.key) }.map(\.key), shown = Array(ids.filter { now($0, l) != nil }.prefix(6))
         SubjectPage(tone: .training, title: "Strength") {
             if l.isEmpty { HeroTitle("A simple log for your lifts"); HeroText("Write down weight and reps. PulseCore shows what is getting stronger.") }
             else {
                 let up = ids.filter { gain($0, l) > 0.02 }.count
                 HeroTitle(up == 0 ? "Holding steady" : "\(w.count(up, "exercise is", "exercises are")) getting stronger")
                 HeroText("Next to eight weeks ago.")
-                VStack(spacing: 12) { ForEach(ids.prefix(6), id: \.self) { i in if let g = now(i, l) { NavigationLink(value: Route.exercise(i)) { GainRow(name: m.records.exercise(i)?.name ?? "", from: g.0, to: g.1, top: ids.prefix(6).compactMap { now($0, l)?.1 }.max() ?? 1, words: w) }.buttonStyle(.plain) } } }.padding(.top, 18)
+                VStack(spacing: 12) { ForEach(shown, id: \.self) { i in if let g = now(i, l) { NavigationLink(value: Route.exercise(i)) { GainRow(name: m.records.exercise(i)?.name ?? "", from: g.0, to: g.1, top: shown.compactMap { now($0, l)?.1 }.max() ?? 1, words: w) }.buttonStyle(.plain) } } }.padding(.top, 18)
                 HeroNote("An estimate of the heaviest single lift, worked out from your sets.")
             }
             Button("Start lifting") { m.sheet = .lift(nil) }.buttonStyle(FieldButton()).padding(.top, 18).accessibilityIdentifier("startLifting")
@@ -308,11 +308,11 @@ struct ExerciseView: View {
                 HeroNumber(value: w.weight(b, places: 0), unit: "for one rep, estimated")
                 HeroText("From \(w.weight(l.top.kg, places: 0)) for \(w.count(l.top.reps, "rep")) on \(w.date(Day(l.at, a.calendar))).")
                 if h.count >= 3 { LiftSteps(points: h, words: w, cal: a.calendar).padding(.top, 14); HeroNote("Gold is your best so far. Going down now and then is normal.") }
-            } else if let l = last { HeroNumber(value: "\(l.top.reps)", unit: "reps last time"); HeroText("One-rep estimates need added weight and 10 reps or fewer.") }
+            } else if let l = last { HeroNumber(value: "\(l.top.reps)", unit: e?.timed == true ? "seconds last time" : "reps last time"); if e?.timed != true { HeroText("One-rep estimates need added weight and 10 reps or fewer.") } }
             else { HeroTitle("Not done yet"); HeroText("Add it the next time you lift.") }
         } cards: {
             if let b = last?.best, m.records.follows(.weight), let kg = BodyMath.smooth(a.data.series(.weight, a.today - 60, a.today)).last?.value { Card(tone: .training, icon: "scalemass.fill", label: "Next to your body weight", title: "\(w.number(b / kg, 1)) times what you weigh") { EmptyView() } }
-            if !h.isEmpty { Group_(title: "Every time") { ForEach(h.reversed().prefix(12)) { p in Row(title: p.top.kg == 0 ? w.count(p.top.reps, "rep") : "\(w.weight(p.top.kg, places: 0)) for \(p.top.reps)", detail: w.when(Day(p.at, a.calendar), today: a.today)) { if p.volume > 0 { Text("\(w.number(w.weightValue(p.volume))) \(w.weightUnit) in all").font(.footnote).foregroundStyle(Ink.sub) } } } } }
+            if !h.isEmpty { Group_(title: "Every time") { ForEach(h.reversed().prefix(12)) { p in Row(title: p.top.kg == 0 ? w.count(p.top.reps, e?.timed == true ? "second" : "rep") : "\(w.weight(p.top.kg, places: 0)) for \(p.top.reps)", detail: w.when(Day(p.at, a.calendar), today: a.today)) { if p.volume > 0 { Text("\(w.number(w.weightValue(p.volume))) \(w.weightUnit) in all").font(.footnote).foregroundStyle(Ink.sub) } } } } }
         }
     }
 }
@@ -350,7 +350,7 @@ struct LiftView: View {
         .onAppear { if !ready { ready = true; session.start = m.now; if let p = m.records.routines.first(where: { $0.name == plan }) { session.name = p.name; session.entries = p.exercises.map { .init(exercise: $0, sets: fill($0)) } } } }
     }
     private func last(_ x: String) -> LiftEntry? { m.records.lifts.sorted { $0.start > $1.start }.lazy.compactMap { $0.entries.first { $0.exercise == x } }.first }
-    private func fill(_ x: String) -> [LiftSet] { (last(x)?.sets.filter(\.done) ?? [LiftSet(kg: m.records.exercise(x)?.bodyweight == true ? 0 : 20, reps: 8)]).map { .init(kg: $0.kg, reps: $0.reps, done: false) } }
+    private func fill(_ x: String) -> [LiftSet] { (last(x)?.sets.filter(\.done) ?? [LiftSet(kg: m.records.exercise(x)?.bodyweight == true ? 0 : 20, reps: m.records.exercise(x)?.timed == true ? 30 : 8)]).map { .init(kg: $0.kg, reps: $0.reps, done: false) } }
     private func save(_ felt: Int) {
         var s = session; s.minutes = max(5, min(240, m.now.timeIntervalSince(s.start) / 60)); s.felt = felt
         s.entries = s.entries.compactMap { e in let d = e.sets.filter(\.done); return d.isEmpty ? nil : .init(id: e.id, exercise: e.exercise, sets: d) }
@@ -366,12 +366,12 @@ struct ExerciseCard: View {
         let w = m.words, x = m.records.exercise(entry.exercise), step = w.metric ? 2.5 : w.kg(5)
         VStack(alignment: .leading, spacing: 12) {
             HStack { Text(x?.name ?? "").font(.title3.weight(.semibold)); Spacer(); Menu { Button("Remove", systemImage: "trash", role: .destructive, action: remove) } label: { Image(systemName: "ellipsis").font(.headline).frame(width: 44, height: 32) }.accessibilityLabel("More") }
-            if let l = last?.sets.filter(\.done), let t = l.max(by: { $0.kg < $1.kg }) { Text("Last time: \(l.count) × \(t.reps)" + (t.kg > 0 ? " at \(w.weight(t.kg, places: 0))" : "")).font(.subheadline).foregroundStyle(Ink.sub) }
+            if let l = last?.sets.filter(\.done), let t = l.max(by: { $0.kg < $1.kg }) { Text("Last time: \(l.count) × \(t.reps)" + (x?.timed == true ? " sec" : "") + (t.kg > 0 ? " at \(w.weight(t.kg, places: 0))" : "")).font(.subheadline).foregroundStyle(Ink.sub) }
             ForEach(Array(entry.sets.enumerated()), id: \.element.id) { i, s in
                 HStack(spacing: 8) {
                     Text("\(i + 1)").font(.subheadline.weight(.bold)).foregroundStyle(Ink.sub).frame(width: 18)
                     if x?.bodyweight != true || s.kg > 0 { nudge(w.number(w.weightValue(s.kg), w.metric && s.kg != s.kg.rounded() ? 1 : 0), w.weightUnit, "weight") { entry.sets[i].kg = max(0, s.kg + $0 * step) } }
-                    nudge("\(s.reps)", "reps", "reps") { entry.sets[i].reps = max(1, s.reps + Int($0)) }
+                    nudge("\(s.reps)", x?.timed == true ? "sec" : "reps", x?.timed == true ? "seconds" : "reps") { entry.sets[i].reps = max(1, s.reps + Int($0) * (x?.timed == true ? 5 : 1)) }
                     Button { entry.sets[i].done.toggle(); if entry.sets[i].done { done() } } label: { Image(systemName: s.done ? "checkmark.circle.fill" : "circle").font(.title).foregroundStyle(s.done ? Tone.training.mark : Ink.axis).frame(width: 44, height: 44) }.accessibilityLabel("Set \(i + 1) done").accessibilityAddTraits(s.done ? .isSelected : []).accessibilityIdentifier("setDone")
                 }
             }
