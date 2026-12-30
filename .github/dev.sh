@@ -11,12 +11,13 @@ echo "build ended with $r"; tail -5 ../log.txt
 [ $r = 0 ] || exit 0
 B=app.pulsecore.ios
 P=../dd/Build/Products/Debug-iphonesimulator
+part() { rm -rf ../now; mkdir ../now; for f in "$c"/Documents/tall/*.jpg; do [ -f ../sent-$1/$(basename "$f") ] || { cp "$f" ../now/; touch ../sent-$1/$(basename "$f"); }; done; bash .github/post.sh part-$1 ../now; }
 tall() { # name, then launch arguments
-  local n=$1; shift; xcrun simctl terminate "$U" $B 2>/dev/null
+  local n=$1; shift; rm -rf ../sent-$n; mkdir ../sent-$n; xcrun simctl terminate "$U" $B 2>/dev/null
   local c=$(xcrun simctl get_app_container "$U" $B data); rm -rf "$c/Documents/tall"
   xcrun simctl launch "$U" $B -test -tall "$@" >/dev/null
-  local e=$(( $(date +%s) + 900 )); while [ ! -f "$c/Documents/tall/done" ] && [ $(date +%s) -lt $e ]; do sleep 3; xcrun simctl spawn "$U" launchctl list 2>/dev/null | grep -q $B || { echo "app stopped during $n"; break; }; done
-  mkdir -p ../out/tall; cp "$c"/Documents/tall/*.jpg ../out/tall/ 2>/dev/null; echo "$n: $(ls "$c"/Documents/tall/*.jpg 2>/dev/null | wc -l) pictures"
+  local e=$(( $(date +%s) + 900 )); while [ ! -f "$c/Documents/tall/done" ] && [ $(date +%s) -lt $e ]; do sleep 3; [ $(ls "$c"/Documents/tall/*.jpg 2>/dev/null | wc -l) -gt $(( $(ls ../sent-$n 2>/dev/null | wc -l) + 14 )) ] && part $n; xcrun simctl spawn "$U" launchctl list 2>/dev/null | grep -q $B || { echo "app stopped during $n"; break; }; done
+  part $n; echo "$n: $(ls "$c"/Documents/tall/*.jpg 2>/dev/null | wc -l) pictures"
 }
 if [[ $ROUND == *tall* ]]; then
   U=$(xcrun simctl list devices available -j | jq -r --arg n "$N" '[.devices[][]|select(.name==$n)]|last.udid'); xcrun simctl boot "$U" 2>/dev/null; xcrun simctl bootstatus "$U" -b >/dev/null

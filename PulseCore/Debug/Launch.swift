@@ -101,7 +101,7 @@ enum Tall {
         w.frame.size.height = min(9000, max(874, WholePage.height + x.2)); try? await Task.sleep(for: .milliseconds(850))
         let f = UIGraphicsImageRendererFormat(); f.scale = 2
         let img = UIGraphicsImageRenderer(bounds: w.bounds, format: f).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: true) }
-        try? img.jpegData(compressionQuality: 0.86)?.write(to: out.appending(path: "\(x.0)\(big ? "-large-text" : "")-\(dark ? "dark" : "light").jpg"))
+        try? img.jpegData(compressionQuality: 0.86)?.write(to: out.appending(path: "\(x.0)\(big ? "-large-text" : "")-\(dark ? "dark" : "light").jpg"), options: .atomic)
         w.isHidden = true; w.rootViewController = nil
     }
 }
