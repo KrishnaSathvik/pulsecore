@@ -105,13 +105,22 @@ struct WorkoutView: View {
                 let same = a.data.workouts.filter { $0.activity == x.activity && $0.id != x.id && $0.start < x.start }.suffix(10)
                 if same.count >= 4 { Card(tone: .training, icon: "arrow.left.arrow.right", label: "Next to your last \(same.count)", title: compare(x, Array(same), a, w)) { VStack(spacing: 14) { ForEach(rows(x, Array(same), a, w), id: \.0) { r in VStack(spacing: 5) { HStack { Text(r.0).foregroundStyle(Ink.sub); Spacer(); Text(r.4).fontWeight(.semibold).foregroundStyle(Ink.main) }.font(.subheadline); RangeBar(low: r.1, high: r.2, value: r.3, tone: .training) }.accessibilityElement(children: .combine) } } } }
                 if let l = m.records.lifts.first(where: { abs($0.start.timeIntervalSince(x.start)) < 3600 }) { Card(tone: .training, icon: "dumbbell.fill", label: "What you lifted", title: "\(w.count(l.entries.flatMap(\.sets).filter(\.done).count, "set")) of \(w.count(l.entries.count, "exercise"))") { VStack(spacing: 10) { ForEach(l.entries) { e in NavigationLink(value: Route.exercise(e.exercise)) { HStack { Text(m.records.exercise(e.exercise)?.name ?? "").foregroundStyle(Ink.main); Spacer(); Text(lift(e, w)).foregroundStyle(Ink.sub) }.font(.subheadline).contentShape(.rect) }.buttonStyle(.plain) } } } }
-                let run = [("Steps a minute", x.cadence.map { w.number($0) }), ("Step length", x.stride.map { w.length($0 * 100) }), ("Climbed", x.climb.map { w.metric ? w.number($0) + " m" : w.number($0 * 3.281) + " ft" }), ("Power", x.power.map { w.number($0) + " watts" }), ("Energy used", x.kcal.map { w.number($0) + " kcal" })].filter { $0.1 != nil }
-                if !run.isEmpty { Group_(title: "More from this workout", note: x.source.isEmpty ? nil : "Recorded by \(x.source).") { ForEach(run, id: \.0) { r in Row(title: r.0) { Text(r.1!).font(.headline) } } } }
+                let run = more(x, w)
+                if !run.isEmpty { Group_(title: "More from this workout", note: x.source.isEmpty ? nil : "Recorded by \(x.source).") { ForEach(run, id: \.0) { r in Row(title: r.0) { Text(r.1).font(.headline) } } } }
                 if m.records.addedWorkouts.contains(where: { $0.id == x.id }) { Button("Delete this workout", role: .destructive) { m.change { $0.addedWorkouts.removeAll { $0.id == x.id } }; if !m.paths[m.tab, default: []].isEmpty { m.paths[m.tab]!.removeLast() } }.buttonStyle(QuietButton()) }
             }
         }
     }
     private func lift(_ e: LiftEntry, _ w: Words) -> String { let s = e.sets.filter(\.done); guard let t = s.max(by: { $0.kg < $1.kg }) else { return "" }; return t.kg == 0 ? "\(s.count) × \(t.reps)" : "\(s.count) × \(t.reps) at \(w.weight(t.kg, places: 0))" }
+    private func more(_ x: Workout, _ w: Words) -> [(String, String)] {
+        var r: [(String, String)] = []
+        if let v = x.cadence { r.append(("Steps a minute", w.number(v))) }
+        if let v = x.stride { r.append(("Step length", w.length(v * 100))) }
+        if let v = x.climb { r.append(("Climbed", w.metric ? "\(w.number(v)) m" : "\(w.number(v * 3.281)) ft")) }
+        if let v = x.power { r.append(("Power", "\(w.number(v)) watts")) }
+        if let v = x.kcal { r.append(("Energy used", "\(w.number(v)) kcal")) }
+        return r
+    }
     private func story(_ x: Workout, _ a: Analysis, _ w: Words) -> String {
         var s: [String] = []
         if let e = a.effort(x) { let t = max(1, e.reduce(0, +)); s.append(e[0] / t > 0.6 ? "Mostly easy." : (e[2] + e[3]) / t > 0.35 ? "A hard one." : "A solid, steady effort.") }

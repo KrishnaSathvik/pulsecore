@@ -66,7 +66,8 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
         guard !isExample, fixedNow == nil else { return }
         watch.start()
         Reminder.plan(self)
-        Task { await health.observe { [weak self] in await self?.readHealth(quiet: true) } }
+        let reader = health
+        Task { [weak self] in await reader.observe { [weak self] in await self?.readHealth(quiet: true) } }
     }
 
     // MARK: Start
