@@ -72,7 +72,7 @@ struct WristNight: View {
                 HStack { Text(g.asleepAt ?? ""); Spacer(); Text(g.upAt ?? "") }.font(.system(size: 11, weight: .medium)).opacity(0.86)
                 if let b = g.bedtime { Text("Lights out \(b)").font(.caption.weight(.semibold)).padding(.top, 2) }
             } else { Text("No night yet").font(.title3.weight(.bold)); Text("Wear your watch to bed.").font(.caption) }
-        }.foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).containerBackground(Tone.sleep.field, for: .tabView)
+        }.foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).padding(.horizontal, 8).containerBackground(Tone.sleep.field, for: .tabView)
     }
 }
 struct WristStages: View {
@@ -99,8 +99,8 @@ struct WristCheckIn: View {
         ScrollView { VStack(spacing: 8) {
             Text(sent ? "Saved to your iPhone" : "How do you feel?").font(.headline)
             HStack(spacing: 5) { ForEach([(1, "cloud.rain.fill", "Rough"), (2, "cloud.sun.fill", "Okay"), (3, "sun.max.fill", "Good")], id: \.0) { n, s, l in Button { feel = n; send() } label: { VStack(spacing: 3) { Image(systemName: s).font(.title3); Text(l).font(.system(size: 11, weight: .semibold)) }.frame(maxWidth: .infinity, minHeight: 58).background(.white.opacity(feel == n ? 0.38 : 0.15), in: .rect(cornerRadius: 14)) }.buttonStyle(.plain) } }
-            if let h = link.glance?.habits, !h.isEmpty { Text("Today").font(.caption.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4); ForEach(h.sorted { $0.value < $1.value }, id: \.key) { k, v in Button { done[k] = !(done[k] ?? false); send() } label: { HStack { Text(v).font(.footnote.weight(.medium)).multilineTextAlignment(.leading); Spacer(); Image(systemName: done[k] == true ? "checkmark.circle.fill" : "circle") }.padding(9).background(.white.opacity(0.13), in: .rect(cornerRadius: 12)) }.buttonStyle(.plain) } }
-        } }.foregroundStyle(.white).containerBackground(Tone.pattern.field, for: .tabView)
+            if let h = link.glance?.habits, !h.isEmpty { Text("What did you do today?").font(.caption.weight(.semibold)).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 4); ForEach(h.sorted { $0.value < $1.value }, id: \.key) { k, v in Button { done[k] = !(done[k] ?? false); send() } label: { HStack { Text(v).font(.footnote.weight(.medium)).multilineTextAlignment(.leading); Spacer(); Image(systemName: done[k] == true ? "checkmark.circle.fill" : "circle") }.padding(9).background(.white.opacity(0.13), in: .rect(cornerRadius: 12)) }.buttonStyle(.plain) } }
+        }.padding(.horizontal, 6) }.foregroundStyle(.white).containerBackground(Tone.pattern.field, for: .tabView)
     }
     private func send() { link.send(.init(day: Day(.now, .current).n, feeling: feel, energy: nil, habits: done)); sent = true }
 }

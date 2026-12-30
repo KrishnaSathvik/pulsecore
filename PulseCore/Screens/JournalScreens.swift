@@ -10,8 +10,8 @@ struct JournalView: View {
         PlainPage(title: "Journal", wash: .pattern, large: true) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(ask == t ? "How is today?" : "How was yesterday?").font(.title2.weight(.bold))
-                Text(c.habits.isEmpty ? "Takes less than a minute. Skip anything you like." : "Saved. You can still change it.").font(.callout).opacity(0.88)
-                Button(c.habits.isEmpty ? "Check in" : "Change it") { m.sheet = .checkIn(ask) }.buttonStyle(FieldButton()).padding(.top, 12).accessibilityIdentifier("checkIn")
+                Text(c.isEmpty ? "Takes less than a minute. Skip anything you like." : c.habits.isEmpty ? "Saved. You can add what you did." : "Saved. You can still change it.").font(.callout).opacity(0.88)
+                Button(c.isEmpty ? "Check in" : c.habits.isEmpty ? "Add more" : "Change it") { m.sheet = .checkIn(ask) }.buttonStyle(FieldButton()).padding(.top, 12).accessibilityIdentifier("checkIn")
             }.foregroundStyle(.white).padding(20).frame(maxWidth: .infinity, alignment: .leading).background(Tone.pattern.field, in: .rect(cornerRadius: 26, style: .continuous))
             FeelMonth(month: Binding { month ?? t.monthStart } set: { month = $0 })
             if let p = clear.first {
@@ -353,7 +353,7 @@ struct TrialView: View {
                     HeroNote("\(r.kept) of \(r.planned) days went to plan. Only those are compared.")
                 } else if day < 0 { HeroTitle("Starts tomorrow"); HeroText("\(x.habitName) and \(w.outcomeName(x.outcome).lowercasedFirst).") }
                 else {
-                    HeroTitle(today == nil ? "The last night is being counted" : today! ? "Today: \(x.habitName.lowercasedFirst)" : "Today: not \(x.habitName.lowercasedFirst)")
+                    HeroTitle(today == nil ? "The last night is being counted" : today! ? "Today: \(x.habitName.lowercasedFirst)" : "Not today: \(x.habitName.lowercasedFirst)")
                     HeroText("Day \(min(day + 1, x.plan.count)) of \(x.plan.count). We’re watching \(w.outcomeName(x.outcome).lowercasedFirst).")
                     if today != nil { HStack(spacing: 10) { ForEach([(true, "I did"), (false, "I didn’t")], id: \.0) { v, l in let on = x.did[t] == v; Button { m.change { r in if let i = r.trials.firstIndex(where: { $0.id == id }) { r.trials[i].did[t] = on ? nil : v } } } label: { Label(l, systemImage: on ? "checkmark.circle.fill" : "circle").font(.headline).foregroundStyle(on ? .black : .white).frame(maxWidth: .infinity, minHeight: 52).background(on ? AnyShapeStyle(.white) : AnyShapeStyle(.white.opacity(0.18)), in: .capsule) }.buttonStyle(.plain).accessibilityIdentifier(v ? "did" : "didnt") } }.padding(.top, 18) }
                     HeroNote("The result stays hidden until the end, so it can’t sway you.")

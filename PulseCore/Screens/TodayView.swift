@@ -154,7 +154,7 @@ struct TrialTodayCard: View {
     let trial: Trial, doIt: Bool
     var body: some View {
         let t = m.today
-        Card(tone: .pattern, icon: "flask.fill", label: "Your test, day \(t - trial.start + 1) of \(trial.plan.count)", title: doIt ? "Today: \(trial.habitName.lowercasedFirst)" : "Today: not \(trial.habitName.lowercasedFirst)", to: .trial(trial.id), touchable: true) {
+        Card(tone: .pattern, icon: "flask.fill", label: "Your test, day \(t - trial.start + 1) of \(trial.plan.count)", title: doIt ? "Today: \(trial.habitName.lowercasedFirst)" : "Not today: \(trial.habitName.lowercasedFirst)", to: .trial(trial.id), touchable: true) {
             HStack(spacing: 10) {
                 ForEach([(true, "I did"), (false, "I didn’t")], id: \.0) { v, l in
                     Button { m.change { r in if let i = r.trials.firstIndex(where: { $0.id == trial.id }) { r.trials[i].did[t] = r.trials[i].did[t] == v ? nil : v } } } label: { let on = trial.did[t] == v; Label(l, systemImage: on ? "checkmark.circle.fill" : "circle").font(.subheadline.weight(.semibold)).foregroundStyle(on ? .white : Ink.main).frame(maxWidth: .infinity, minHeight: 46).background(on ? Tone.pattern.text : Ink.track, in: .rect(cornerRadius: 14)) }.buttonStyle(.plain).accessibilityAddTraits(trial.did[t] == v ? .isSelected : [])

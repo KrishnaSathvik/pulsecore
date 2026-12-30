@@ -87,9 +87,9 @@ struct WorkoutView: View {
             if let x {
                 let d = Day(x.start, a.calendar)
                 Text(w.when(d, today: a.today) + ", " + w.time(x.start)).font(.subheadline.weight(.semibold)).opacity(0.88)
-                if let k = x.km { HeroNumber(value: w.number(w.distanceValue(k), 1), unit: "\(w.metric ? "km" : "miles") in \(w.number(x.minutes)) min") } else { HeroNumber(value: w.hm(x.minutes)) }
+                if x.minutes < 1 { HeroTitle("Under a minute") } else if let k = x.km, w.distanceValue(k) >= 0.05 { HeroNumber(value: w.number(w.distanceValue(k), 1), unit: "\(w.metric ? "km" : "miles") in \(w.number(x.minutes)) min") } else { HeroNumber(value: w.hm(x.minutes)) }
                 HeroText(story(x, a, w))
-                if let e = a.effort(x) { EffortStrip(workout: x, effort: e, limits: a.limits).padding(.top, 18); EffortKey(effort: e, onField: true).padding(.top, 14) }
+                if x.minutes >= 3, let e = a.effort(x) { EffortStrip(workout: x, effort: e, limits: a.limits).padding(.top, 18); EffortKey(effort: e, onField: true).padding(.top, 14) }
             } else { HeroTitle("This workout is gone"); HeroText("It may have been deleted in Apple Health.") }
         } cards: {
             if let x {
@@ -122,6 +122,7 @@ struct WorkoutView: View {
         return r
     }
     private func story(_ x: Workout, _ a: Analysis, _ w: Words) -> String {
+        if x.minutes < 3 { return "Too short to say how hard it was." }
         var s: [String] = []
         if let e = a.effort(x) { let t = max(1, e.reduce(0, +)); s.append(e[0] / t > 0.6 ? "Mostly easy." : (e[2] + e[3]) / t > 0.35 ? "A hard one." : "A solid, steady effort.") }
         if let h = x.averageHeart { s.append("Your heart averaged \(w.number(h)) beats a minute.") }

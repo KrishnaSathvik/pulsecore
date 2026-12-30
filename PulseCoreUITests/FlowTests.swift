@@ -27,7 +27,9 @@ import XCTest
     /// Apple's own Health sheet.
     func healthSheet(allow: Bool = true, only: String? = nil) {
         let all = app.tables.cells.containing(NSPredicate(format: "label CONTAINS[c] 'Turn On All'")).firstMatch, all2 = app.staticTexts["Turn On All"]
-        guard all2.waitForExistence(timeout: 15) || all.exists else { return }
+        guard all2.waitForExistence(timeout: 15) || all.exists else {
+            shot("health-sheet-not-found"); print("AUDIT sheet: \(String(app.debugDescription.prefix(6000)).replacingOccurrences(of: "\n", with: " / "))"); return
+        }
         if let o = only { let s = app.switches[o].firstMatch; for _ in 0..<8 where !(s.exists && s.isHittable) { app.swipeUp() }; if s.exists { s.tap() } } else if allow { (all2.exists ? all2 : all).tap() }
         for n in ["Allow", "Done", "Don’t Allow", "Don’t Allow"] { let b = app.navigationBars.buttons[n].exists ? app.navigationBars.buttons[n] : app.buttons[n]; if b.exists, b.isEnabled { b.tap(); break } }
     }
@@ -44,7 +46,7 @@ final class FirstOpenTests: FlowCase {
         tab("Journal"); find("checkIn").tap(); app.buttons["feel-Good"].tap(); find("saveCheckIn").tap(); see("Saved")
         tab("Body"); see("Nothing came in"); tab("Training"); see("No workouts yet"); shot("training-empty")
         // It is all still there after closing the app.
-        app.terminate(); open(clean: false); tab("Journal"); see("Change it")
+        app.terminate(); open(clean: false); tab("Journal"); XCTAssertTrue(app.buttons["Add more"].waitForExistence(timeout: 10), "the check-in is still there")
     }
     func testExampleAndLeave() {
         open(); let b = app.buttons["See an example first"]; XCTAssertTrue(b.waitForExistence(timeout: 20)); b.tap()
@@ -76,7 +78,7 @@ final class WalkTests: FlowCase {
     }
     func testBody() {
         example(); tab("Body"); shot("walk-body")
-        card("Sleep, ").tap(); see("asleep"); card("Your week").tap(); back(); back()
+        card("Sleep, ").tap(); XCTAssertTrue(app.navigationBars["Sleep"].waitForExistence(timeout: 10)); card("Your week").tap(); XCTAssertTrue(app.navigationBars["Your sleep over time"].waitForExistence(timeout: 10)); back(); back()
         for (c, t) in [("Heart, ", "Heart"), ("Energy, ", "Energy and stress"), ("Night signs", "Overnight signs"), ("Movement, ", "Movement"), ("Weight, ", "Weight"), ("Lab results, ", "Lab results")] { visit(c, t); app.swipeDown(velocity: .fast) }
         visit("Week, month, year", "Look back") { self.app.buttons["Week"].tap(); self.app.buttons["Year"].tap(); self.see("Hours you were active"); self.shot("walk-year") }
         visit("Over the years", "Over the years")
@@ -158,7 +160,7 @@ final class WidgetTests: FlowCase {
             for _ in 0..<(size * 2 + 1) { home.swipeLeft(velocity: .slow); sleep(1) }
             snap("widget-gallery-\(i)")
             let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch; if put.exists { put.tap() }; sleep(2)
-            let done = home.buttons["Done"]; if done.exists { done.tap() }; sleep(1)
+            let done = home.buttons["Done"]; if done.exists { done.tap() }; sleep(3); snap("widget-on-home-\(i)")
         }
         XCUIDevice.shared.press(.home); sleep(4); snap("widgets-home")
     }
