@@ -45,7 +45,9 @@ public struct Analysis: Sendable {
             let k = Day(e.at, cal)
             d.set(e.metric, k, summed.contains(e.metric) ? (d[e.metric, k] ?? 0) + e.value : e.value)
         }
-        var w = d.workouts + r.addedWorkouts
+        // A workout made here is also in Health once it was saved there. It must count once.
+        let known = Set(d.workouts.map(\.id))
+        var w = d.workouts + r.addedWorkouts.filter { !known.contains($0.id) }
         for l in r.lifts where !w.contains(where: { $0.start < l.start.addingTimeInterval(l.minutes * 60) && l.start < $0.end && ($0.activity == .strength || $0.activity == .functional) }) {
             w.append(Workout(id: l.id, activity: .strength, start: l.start, minutes: l.minutes, felt: l.felt, source: "PulseCore", name: l.name))
         }

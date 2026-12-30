@@ -166,7 +166,7 @@ public extension Analysis {
         let out = l.filter { [.above, .below].contains($0.value.value.place) }
         return .init(title: out.isEmpty ? "All your latest results are in the lab's range" : "\(words.count(out.count, "result is", "results are")) outside the lab's range", lines: out.sorted { $0.key < $1.key }.prefix(4).map { "\($0.value.value.printedName): \(words.number($0.value.value.value, $0.value.value.value < 10 ? 1 : 0)) \($0.value.value.unit). \(rangeLine($0.value.value))" } + ["A doctor can tell you what a result means for you."], go: .labs, goName: "See all results", basis: "From your lab reports.", next: [])
     }
-    public func rangeLine(_ v: LabValue) -> String {
+    func rangeLine(_ v: LabValue) -> String {
         let f = { (x: Double) in words.number(x, x == x.rounded() ? 0 : x < 10 ? 2 : 1) }
         let r = v.low != nil && v.high != nil ? "\(f(v.low!)) to \(f(v.high!))" : v.high != nil ? "under \(f(v.high!))" : v.low != nil ? "over \(f(v.low!))" : ""
         return switch v.place { case .inside: "Inside the lab's range, \(r)."; case .above: "Above the lab's range, \(r)."; case .below: "Below the lab's range, \(r)."; case .noRange: "The lab gave no range." }

@@ -229,6 +229,11 @@ final class HonestyTests: XCTestCase {
         XCTAssertEqual(try Export.decoder().decode(Records.self, from: Export.encoder().encode(r)).labs, r.labs)
         let x = try JSONDecoder().decode(Dataset.self, from: JSONEncoder().encode(d)); XCTAssertEqual(x.sleep, d.sleep); XCTAssertEqual(x.days.count, d.days.count)
     }
+    func testAWorkoutSavedToHealthCountsOnce() {
+        let cal = ExampleTests.a.calendar, now = ExampleTests.a.now, w = Workout(activity: .walk, start: now.addingTimeInterval(-7200), minutes: 30)
+        var d = Dataset(), r = Records(); d.workouts = [w]; r.addedWorkouts = [w, .init(activity: .yoga, start: now.addingTimeInterval(-90_000), minutes: 20)]
+        XCTAssertEqual(Analysis(data: d, records: r, calendar: cal, now: now).data.workouts.count, 2)
+    }
     func testSpreadsheetFormulaIsNotRun() { XCTAssertEqual(Export.cell("=SUM(A1)"), "'=SUM(A1)"); XCTAssertEqual(Export.cell("a,b"), "\"a,b\"") }
     func testNoJargon() {
         let a = ExampleTests.a; var said = Analysis.starterQuestions.flatMap { q in let r = a.ask(q); return [r.title, r.basis] + r.lines }
