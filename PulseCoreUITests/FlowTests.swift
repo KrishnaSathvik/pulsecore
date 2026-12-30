@@ -29,14 +29,19 @@ import XCTest
     func healthSheet(only: String? = nil) {
         for page in 1...3 {
             let all = app.cells["UIA.Health.AuthSheet.AllCategoryButton"].firstMatch
-            guard all.waitForExistence(timeout: page == 1 ? 15 : 4) else { if page == 1 { shot("health-sheet-not-found") }; return }
+            guard all.waitForExistence(timeout: page == 1 ? 60 : 6) else { if page == 1 { shot("health-sheet-not-found") }; return }
             let reads = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH 'UIA.Health.Read'")).firstMatch.exists
             if let o = only {
-                if reads { let s = app.switches["UIA.Health.Read.\(o).SwitchCell.Switch"].firstMatch; for _ in 0..<10 where !(s.exists && s.isHittable) { app.swipeUp() }; if s.exists { s.tap() } }
+                if reads {
+                    // The list is in the order of the alphabet, and a fast swipe runs past the row.
+                    let s = app.switches.matching(NSPredicate(format: "identifier BEGINSWITH %@ OR label == %@", "UIA.Health.Read.\(o).", o)).firstMatch
+                    for _ in 0..<25 where !(s.exists && s.isHittable) { app.swipeUp(velocity: 350) }
+                    if s.exists { s.tap() } else { print("AUDIT sheet switches: \(app.switches.allElementsBoundByIndex.map(\.identifier))") }
+                }
             } else { all.tap() }
             sleep(1); shot("health-sheet-\(only == nil ? "all" : "some")-\(page)")
             // The buttons wait at the end of the list.
-            func next() -> XCUIElement? { for n in ["Allow", "Continue", "Next", "Done"] { let b = app.buttons[n].firstMatch; if b.exists, b.isHittable { return b } }; return nil }
+            func next() -> XCUIElement? { for n in ["Allow", "Continue", "Next", "Done"] { let b = app.buttons[n].firstMatch; if b.exists, b.isEnabled, b.isHittable { return b } }; return nil }
             var go = next()
             for _ in 0..<9 where go == nil { app.swipeUp(velocity: .fast); go = next() }
             guard let go else { shot("health-sheet-end"); print("AUDIT sheet page \(page), reads \(reads), end: " + app.debugDescription.split(separator: "\n").suffix(45).map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " / ")); return }
@@ -167,7 +172,7 @@ final class WidgetTests: FlowCase {
         XCUIDevice.shared.press(.home); sleep(2); snap("workout-island")
         let lock = NSSelectorFromString("pressLockButton"); guard XCUIDevice.shared.responds(to: lock) else { return }
         XCUIDevice.shared.perform(lock); sleep(2); XCUIDevice.shared.press(.home); sleep(2)
-        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard"); let ok = home.buttons["Always Allow"]; if ok.waitForExistence(timeout: 3) { ok.tap(); sleep(1) }
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard"); let ok = home.buttons.matching(NSPredicate(format: "label IN {'Always Allow', 'Allow'}")).firstMatch; if ok.waitForExistence(timeout: 5) { ok.tap(); sleep(3) }
         snap("workout-lock-screen")
     }
     func testWidgetsOnTheHomeScreen() {
