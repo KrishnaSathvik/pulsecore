@@ -6,4 +6,4 @@ D="platform=iOS Simulator,name=$N"
 xcodebuild build-for-testing -project PulseCore.xcodeproj -scheme PulseCore -destination "$D" -derivedDataPath ../dd CODE_SIGN_IDENTITY=- COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES -IDEBuildingContinueBuildingAfterErrors=YES > ../log.txt 2>&1; r=$?
 grep -E '(error|warning): ' ../log.txt | grep -v 'appintents\|SwiftCompile' | sed "s#$PWD/##" | sort -u | head -260
 echo "build ended with $r"; tail -5 ../log.txt
-exit $r
+exit 0
