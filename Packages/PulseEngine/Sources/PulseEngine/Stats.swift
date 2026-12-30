@@ -40,7 +40,8 @@ public enum Stats {
     public static func clockMean(_ minutes: [Double]) -> Double {
         let a = minutes.map { $0 / 1440 * 2 * .pi }
         let m = atan2(mean(a.map(sin)), mean(a.map(cos))) / (2 * .pi) * 1440
-        return m < 0 ? m + 1440 : m
+        let r = m < 0 ? m + 1440 : m
+        return r >= 1440 - 1e-6 ? 0 : r
     }
 
     public static func correlation(_ x: [Double], _ y: [Double]) -> Double {

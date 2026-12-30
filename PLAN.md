@@ -140,7 +140,7 @@ All of it is in `Packages/PulseEngine`, which has no UI and no HealthKit and is 
 | Resting energy use | 10 x kg + 6.25 x cm - 5 x age + 5 (men) or - 161 (women) | Mifflin et al. 1990, Am J Clin Nutr 51:241 |
 | Next period | Middle of your last 6 cycles, with a range from how much they vary | Bull et al. 2019, npj Digit Med 2:83 (12.4 days after ovulation on average) |
 | Pregnancy week | From the due date, 280 days | ACOG Committee Opinion 700 |
-| Patterns | Difference between days with and without the habit, shuffled 2,000 times to see how often chance gives the same. Corrected for looking at many pairs | Benjamini and Hochberg 1995 |
+| Patterns | Difference between days with and without the habit, shuffled 2,000 to 10,000 times to see how often chance gives the same. What the day of the week explains is taken out first. Corrected for looking at many pairs | Benjamini and Hochberg 1995 |
 | Tests | Days chosen at random, the same shuffle test | Randomized single person trials: Nikles and Mitchell 2015 |
 
 How sure: *too early* under 10 days on either side or a result chance often gives; *fairly sure*; *very sure* needs 20 days on each side and a result

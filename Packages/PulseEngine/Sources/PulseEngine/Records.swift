@@ -21,7 +21,7 @@ public struct Profile: Codable, Sendable, Equatable {
 }
 
 /// Subjects a person can switch on. The first group is on from the start.
-public enum Subject: String, Codable, Sendable, CaseIterable, Identifiable, CodingKeyRepresentable {
+public enum Topic: String, Codable, Sendable, CaseIterable, Identifiable, CodingKeyRepresentable {
     case sleep, heart, energy, movement, training, journal
     case weight, food, cycle, pregnancy, menopause, labs, medicines, pressure
     public var id: String { rawValue }
@@ -32,7 +32,7 @@ public enum Subject: String, Codable, Sendable, CaseIterable, Identifiable, Codi
 
 public struct Settings: Codable, Sendable, Equatable {
     public var showNumbers = true
-    public var follows: Set<Subject> = [.sleep, .heart, .energy, .movement, .training, .journal]
+    public var follows: Set<Topic> = [.sleep, .heart, .energy, .movement, .training, .journal]
     public var metric: Bool = false
     public var lock = false
     public var saveToHealth = false
@@ -269,7 +269,7 @@ public struct Records: Codable, Sendable, Equatable {
     public var freshStart: Day?
     public init() {}
 
-    public func follows(_ s: Subject) -> Bool { settings.follows.contains(s) }
+    public func follows(_ s: Topic) -> Bool { settings.follows.contains(s) }
     public func onBreak(_ d: Day) -> Break? { breaks.last { $0.covers(d) } }
     public func exercise(_ id: String) -> Exercise? { exercises.first { $0.id == id } ?? Exercise.library.first { $0.id == id } }
     public var allExercises: [Exercise] { (Exercise.library + exercises).sorted { $0.name < $1.name } }

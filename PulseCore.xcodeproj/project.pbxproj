@@ -1,0 +1,447 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		43A45F8318AFDDA55C33FF64 = {isa = PBXBuildFile; productRef = 8DF16FBC5C9E4B25D9A360E8; };
+		1EE0956A39E88AC13BECADC4 = {isa = PBXBuildFile; productRef = 0A14193989FEA86789E3A143; };
+		25F18DFEBE6DE669E4E1A1B1 = {isa = PBXBuildFile; productRef = 12CFDA32D8C7133889581C39; };
+		D249CD74467082128620BAF9 = {isa = PBXBuildFile; productRef = E2348973323476E132045EBE; };
+		6648395CF2CC4285A3C07C31 = {isa = PBXBuildFile; fileRef = D14AF867A436137C720B46E0; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8F85E1F5BC27942F75888A1F = {isa = PBXBuildFile; fileRef = 7FEA0369DF223CCAB66AD09D; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		37BCF7DCA23B40537AB8EAD5 = {isa = PBXBuildFile; fileRef = 53DB35F7D487137B7123A21B; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9BA440B0244FA78A48E33262 = {isa = PBXContainerItemProxy; containerPortal = 4DC844ABCCFC0D132D087C1C; proxyType = 1; remoteGlobalIDString = 5B158977AA5BE7C973514E1D; remoteInfo = PulseCoreWidgets; };
+		5F18A8668DC66E84440CF390 = {isa = PBXContainerItemProxy; containerPortal = 4DC844ABCCFC0D132D087C1C; proxyType = 1; remoteGlobalIDString = 05E3630F554C36C3204DEE18; remoteInfo = PulseCoreWatch; };
+		94B5FF0A475DEC465E1D7E06 = {isa = PBXContainerItemProxy; containerPortal = 4DC844ABCCFC0D132D087C1C; proxyType = 1; remoteGlobalIDString = 31A68E2B562798B30F365F6F; remoteInfo = PulseCoreWatchWidgets; };
+		8B05FD701C396353F6A04BF2 = {isa = PBXContainerItemProxy; containerPortal = 4DC844ABCCFC0D132D087C1C; proxyType = 1; remoteGlobalIDString = 097C05C943307E2FA5F33CC4; remoteInfo = PulseCore; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5CDFAE345D6755C6B5C01728 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (6648395CF2CC4285A3C07C31, ); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+		2BBBE5C36AF1127B7C3F003E = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = "$(CONTENTS_FOLDER_PATH)/Watch"; dstSubfolderSpec = 16; files = (8F85E1F5BC27942F75888A1F, ); name = "Embed Watch Content"; runOnlyForDeploymentPostprocessing = 0; };
+		373B73EB012FF6BE197675E3 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (37BCF7DCA23B40537AB8EAD5, ); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0B5E7879F465DC472C65B05A = {isa = PBXFileReference; explicitFileType = "wrapper.application"; includeInIndex = 0; path = PulseCore.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D14AF867A436137C720B46E0 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PulseCoreWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		7FEA0369DF223CCAB66AD09D = {isa = PBXFileReference; explicitFileType = "wrapper.application"; includeInIndex = 0; path = PulseCoreWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		53DB35F7D487137B7123A21B = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PulseCoreWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D9E8F3F698AAAEB0450870C4 = {isa = PBXFileReference; explicitFileType = "wrapper.cfbundle"; includeInIndex = 0; path = PulseCoreUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		784E9C04939C2DFB196F4981 = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = PLAN.md; sourceTree = "<group>"; };
+		8B2FD5C67173D5B6A6C5399F = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		FE5DA8A8B1E3ADC28CF9AE5F = {isa = PBXFileReference; lastKnownFileType = folder; path = Config; sourceTree = "<group>"; };
+		1E9BC28B70D90144E332645B = {isa = PBXFileReference; lastKnownFileType = wrapper; path = Packages/PulseEngine; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		EEB1893D611F160DCE80D878 = {isa = PBXFileSystemSynchronizedRootGroup; path = PulseCore; sourceTree = "<group>"; };
+		9ADCD509FDDA2CD2612FAF3D = {isa = PBXFileSystemSynchronizedRootGroup; path = PulseCoreWidgets; sourceTree = "<group>"; };
+		A733B5663A55989A509D6713 = {isa = PBXFileSystemSynchronizedRootGroup; path = PulseCoreWatch; sourceTree = "<group>"; };
+		F7601C479641CF06EEB81235 = {isa = PBXFileSystemSynchronizedRootGroup; path = PulseCoreWatchWidgets; sourceTree = "<group>"; };
+		ED37D03044BB29F54DAE10D1 = {isa = PBXFileSystemSynchronizedRootGroup; path = Shared; sourceTree = "<group>"; };
+		F178681517FBE20CAA08A331 = {isa = PBXFileSystemSynchronizedRootGroup; path = PulseCoreUITests; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5955E178C0C68FAE88AB05CF = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (43A45F8318AFDDA55C33FF64, ); runOnlyForDeploymentPostprocessing = 0; };
+		EB9A2C1C6F01B6EB9310EE79 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (1EE0956A39E88AC13BECADC4, ); runOnlyForDeploymentPostprocessing = 0; };
+		D3E878A58C104CE273FC485A = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (25F18DFEBE6DE669E4E1A1B1, ); runOnlyForDeploymentPostprocessing = 0; };
+		E15FD1120D5731529167C713 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (D249CD74467082128620BAF9, ); runOnlyForDeploymentPostprocessing = 0; };
+		6D56FF6BB6F6539B543AA063 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		63A9F0EA7BB98050796B649E = {isa = PBXGroup; children = (8B2FD5C67173D5B6A6C5399F, 784E9C04939C2DFB196F4981, 1E9BC28B70D90144E332645B, FE5DA8A8B1E3ADC28CF9AE5F, EEB1893D611F160DCE80D878, 9ADCD509FDDA2CD2612FAF3D, A733B5663A55989A509D6713, F7601C479641CF06EEB81235, ED37D03044BB29F54DAE10D1, F178681517FBE20CAA08A331, F82C06BF29B68F0EB5A72E1D, ); sourceTree = "<group>"; };
+		F82C06BF29B68F0EB5A72E1D = {isa = PBXGroup; children = (0B5E7879F465DC472C65B05A, D14AF867A436137C720B46E0, 7FEA0369DF223CCAB66AD09D, 53DB35F7D487137B7123A21B, D9E8F3F698AAAEB0450870C4, ); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		097C05C943307E2FA5F33CC4 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FFD70B5430A90408D84C6DCD;
+			buildPhases = (7B0D567BD802753E519CFF17, 5955E178C0C68FAE88AB05CF, 11575D7E32A909A51F3C4FCC, 5CDFAE345D6755C6B5C01728, 2BBBE5C36AF1127B7C3F003E, );
+			buildRules = ();
+			dependencies = (F7F650039DBE48B3B74A19A1, 4D33FDB51AB0DD783C5C41E1, );
+			fileSystemSynchronizedGroups = (EEB1893D611F160DCE80D878, ED37D03044BB29F54DAE10D1, );
+			name = PulseCore;
+			packageProductDependencies = (8DF16FBC5C9E4B25D9A360E8, );
+			productName = PulseCore;
+			productReference = 0B5E7879F465DC472C65B05A;
+			productType = "com.apple.product-type.application";
+		};
+		5B158977AA5BE7C973514E1D = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C9C2544471D66E43E0F75C52;
+			buildPhases = (A65D8044D72EC08162C9A908, EB9A2C1C6F01B6EB9310EE79, 5AAA0017B03962058A4646A8, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (9ADCD509FDDA2CD2612FAF3D, ED37D03044BB29F54DAE10D1, );
+			name = PulseCoreWidgets;
+			packageProductDependencies = (0A14193989FEA86789E3A143, );
+			productName = PulseCoreWidgets;
+			productReference = D14AF867A436137C720B46E0;
+			productType = "com.apple.product-type.app-extension";
+		};
+		05E3630F554C36C3204DEE18 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7FD6F4292A317468DAB99D95;
+			buildPhases = (DCEC93789B5660A73304BB95, D3E878A58C104CE273FC485A, 19A55AFA4A21E460EA8764A8, 373B73EB012FF6BE197675E3, );
+			buildRules = ();
+			dependencies = (805BF1770A8261E3DF466FB5, );
+			fileSystemSynchronizedGroups = (A733B5663A55989A509D6713, ED37D03044BB29F54DAE10D1, );
+			name = PulseCoreWatch;
+			packageProductDependencies = (12CFDA32D8C7133889581C39, );
+			productName = PulseCoreWatch;
+			productReference = 7FEA0369DF223CCAB66AD09D;
+			productType = "com.apple.product-type.application";
+		};
+		31A68E2B562798B30F365F6F = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FE0594CB69AA22BA0A40F553;
+			buildPhases = (94FC8D05AC62621F7C2DD0C9, E15FD1120D5731529167C713, 5FC808F9B21A78C58BFD13C4, );
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (F7601C479641CF06EEB81235, ED37D03044BB29F54DAE10D1, );
+			name = PulseCoreWatchWidgets;
+			packageProductDependencies = (E2348973323476E132045EBE, );
+			productName = PulseCoreWatchWidgets;
+			productReference = 53DB35F7D487137B7123A21B;
+			productType = "com.apple.product-type.app-extension";
+		};
+		D65391ABEAC439349BC6D005 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9EC1933436478920FEB49EAF;
+			buildPhases = (F3C7531910492353D7B36719, 6D56FF6BB6F6539B543AA063, 784684F13C9A0581D1214FC2, );
+			buildRules = ();
+			dependencies = (E819AD860C7197BD35EA9CBF, );
+			fileSystemSynchronizedGroups = (F178681517FBE20CAA08A331, );
+			name = PulseCoreUITests;
+			packageProductDependencies = ();
+			productName = PulseCoreUITests;
+			productReference = D9E8F3F698AAAEB0450870C4;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4DC844ABCCFC0D132D087C1C = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 2700; LastUpgradeCheck = 2700; TargetAttributes = {D65391ABEAC439349BC6D005 = {TestTargetID = 097C05C943307E2FA5F33CC4; }; }; };
+			buildConfigurationList = 2D6CADEF21B99EA5E890ABE8;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base, );
+			mainGroup = 63A9F0EA7BB98050796B649E;
+			packageReferences = (351325A660B25474456AF5C9, );
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F82C06BF29B68F0EB5A72E1D;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (097C05C943307E2FA5F33CC4, 5B158977AA5BE7C973514E1D, 05E3630F554C36C3204DEE18, 31A68E2B562798B30F365F6F, D65391ABEAC439349BC6D005, );
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		11575D7E32A909A51F3C4FCC = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5AAA0017B03962058A4646A8 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		19A55AFA4A21E460EA8764A8 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		5FC808F9B21A78C58BFD13C4 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		784684F13C9A0581D1214FC2 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7B0D567BD802753E519CFF17 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A65D8044D72EC08162C9A908 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		DCEC93789B5660A73304BB95 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		94FC8D05AC62621F7C2DD0C9 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		F3C7531910492353D7B36719 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F7F650039DBE48B3B74A19A1 = {isa = PBXTargetDependency; target = 5B158977AA5BE7C973514E1D; targetProxy = 9BA440B0244FA78A48E33262; };
+		4D33FDB51AB0DD783C5C41E1 = {isa = PBXTargetDependency; target = 05E3630F554C36C3204DEE18; targetProxy = 5F18A8668DC66E84440CF390; };
+		805BF1770A8261E3DF466FB5 = {isa = PBXTargetDependency; target = 31A68E2B562798B30F365F6F; targetProxy = 94B5FF0A475DEC465E1D7E06; };
+		E819AD860C7197BD35EA9CBF = {isa = PBXTargetDependency; target = 097C05C943307E2FA5F33CC4; targetProxy = 8B05FD701C396353F6A04BF2; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		46FFD1329A6774E05E06B7DA = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				DEBUG_INFORMATION_FORMAT = "dwarf";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_TESTABILITY = "YES";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				GCC_OPTIMIZATION_LEVEL = "0";
+				GENERATE_INFOPLIST_FILE = "YES";
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = "YES";
+				MARKETING_VERSION = "1.0";
+				ONLY_ACTIVE_ARCH = "YES";
+				SDKROOT = "iphoneos";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_APPROACHABLE_CONCURRENCY = "YES";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = "MainActor";
+				SWIFT_EMIT_LOC_STRINGS = "YES";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = "5.0";
+				WATCHOS_DEPLOYMENT_TARGET = "26.0";
+			};
+			name = Debug;
+		};
+		A0890CD1E8DC0B1AAA1FC52B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+				CODE_SIGN_ENTITLEMENTS = "Config/PulseCore.entitlements";
+				INFOPLIST_FILE = "Config/PulseCore-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "PulseCore";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSCameraUsageDescription = "To take a picture of a lab report. The picture is read on this phone.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "To keep PulseCore locked until you open it.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PulseCore reads what you allow from Apple Health to explain your sleep, heart, energy and training in plain words. It stays on this device.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PulseCore saves workouts, slow breathing and, if you switch it on, what you type in.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = "YES";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.pulsecore.ios";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = "NO";
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Debug;
+		};
+		F6E0648016EB1A32B8F4EA45 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Config/PulseCoreWidgets.entitlements";
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "PulseCore";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.pulsecore.ios.widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = "NO";
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Debug;
+		};
+		72EB06036E1321F8D3B7D0C4 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_ENTITLEMENTS = "Config/PulseCoreWatch.entitlements";
+				INFOPLIST_FILE = "Config/PulseCoreWatch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "PulseCore";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PulseCore reads what you allow from Apple Health to explain your sleep, heart, energy and training in plain words. It stays on this device.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PulseCore saves workouts, slow breathing and, if you switch it on, what you type in.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "app.pulsecore.ios";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.pulsecore.ios.watch";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = "watchos";
+				SKIP_INSTALL = "YES";
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = "4";
+			};
+			name = Debug;
+		};
+		C900FA23ADFC4CA1F46EB6BC = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Config/PulseCoreWatchWidgets.entitlements";
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "PulseCore";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.pulsecore.ios.watch.widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = "watchos";
+				SKIP_INSTALL = "YES";
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = "4";
+			};
+			name = Debug;
+		};
+		3510A2BF7E3461D5D25EDE66 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "app.pulsecore.ios.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = "NO";
+				TARGETED_DEVICE_FAMILY = "1";
+				TEST_TARGET_NAME = "PulseCore";
+			};
+			name = Debug;
+		};
+		1A2800742D0429798A4B48D8 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = "NO";
+				CLANG_ENABLE_MODULES = "YES";
+				CLANG_ENABLE_OBJC_ARC = "YES";
+				CODE_SIGN_STYLE = "Automatic";
+				CURRENT_PROJECT_VERSION = "1";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_USER_SCRIPT_SANDBOXING = "YES";
+				GENERATE_INFOPLIST_FILE = "YES";
+				IPHONEOS_DEPLOYMENT_TARGET = "26.0";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = "YES";
+				MARKETING_VERSION = "1.0";
+				SDKROOT = "iphoneos";
+				SWIFT_APPROACHABLE_CONCURRENCY = "YES";
+				SWIFT_COMPILATION_MODE = "wholemodule";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = "MainActor";
+				SWIFT_EMIT_LOC_STRINGS = "YES";
+				SWIFT_VERSION = "5.0";
+				VALIDATE_PRODUCT = "YES";
+				WATCHOS_DEPLOYMENT_TARGET = "26.0";
+			};
+			name = Release;
+		};
+		D26CB5D078F5CA709465DEF2 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+				CODE_SIGN_ENTITLEMENTS = "Config/PulseCore.entitlements";
+				INFOPLIST_FILE = "Config/PulseCore-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "PulseCore";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSCameraUsageDescription = "To take a picture of a lab report. The picture is read on this phone.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "To keep PulseCore locked until you open it.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PulseCore reads what you allow from Apple Health to explain your sleep, heart, energy and training in plain words. It stays on this device.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PulseCore saves workouts, slow breathing and, if you switch it on, what you type in.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = "YES";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.pulsecore.ios";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = "NO";
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Release;
+		};
+		0ABBBEAE9199FF2A457682FB = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Config/PulseCoreWidgets.entitlements";
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "PulseCore";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.pulsecore.ios.widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = "YES";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = "NO";
+				TARGETED_DEVICE_FAMILY = "1";
+			};
+			name = Release;
+		};
+		8C6A6C5BC45D007DB835FD6E = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				CODE_SIGN_ENTITLEMENTS = "Config/PulseCoreWatch.entitlements";
+				INFOPLIST_FILE = "Config/PulseCoreWatch-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "PulseCore";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "PulseCore reads what you allow from Apple Health to explain your sleep, heart, energy and training in plain words. It stays on this device.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PulseCore saves workouts, slow breathing and, if you switch it on, what you type in.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "app.pulsecore.ios";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.pulsecore.ios.watch";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = "watchos";
+				SKIP_INSTALL = "YES";
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = "4";
+			};
+			name = Release;
+		};
+		17A288B204941E2ACB4DE367 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = "YES";
+				CODE_SIGN_ENTITLEMENTS = "Config/PulseCoreWatchWidgets.entitlements";
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "PulseCore";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks @executable_path/../../../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.pulsecore.ios.watch.widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = "watchos";
+				SKIP_INSTALL = "YES";
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = "4";
+			};
+			name = Release;
+		};
+		630DC954E234E38DF1BA6D8B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = "app.pulsecore.ios.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = "NO";
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = "NO";
+				TARGETED_DEVICE_FAMILY = "1";
+				TEST_TARGET_NAME = "PulseCore";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2D6CADEF21B99EA5E890ABE8 = {isa = XCConfigurationList; buildConfigurations = (46FFD1329A6774E05E06B7DA, 1A2800742D0429798A4B48D8, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		FFD70B5430A90408D84C6DCD = {isa = XCConfigurationList; buildConfigurations = (A0890CD1E8DC0B1AAA1FC52B, D26CB5D078F5CA709465DEF2, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		C9C2544471D66E43E0F75C52 = {isa = XCConfigurationList; buildConfigurations = (F6E0648016EB1A32B8F4EA45, 0ABBBEAE9199FF2A457682FB, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		7FD6F4292A317468DAB99D95 = {isa = XCConfigurationList; buildConfigurations = (72EB06036E1321F8D3B7D0C4, 8C6A6C5BC45D007DB835FD6E, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		FE0594CB69AA22BA0A40F553 = {isa = XCConfigurationList; buildConfigurations = (C900FA23ADFC4CA1F46EB6BC, 17A288B204941E2ACB4DE367, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		9EC1933436478920FEB49EAF = {isa = XCConfigurationList; buildConfigurations = (3510A2BF7E3461D5D25EDE66, 630DC954E234E38DF1BA6D8B, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		351325A660B25474456AF5C9 = {isa = XCLocalSwiftPackageReference; relativePath = Packages/PulseEngine; };
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8DF16FBC5C9E4B25D9A360E8 = {isa = XCSwiftPackageProductDependency; productName = PulseEngine; };
+		0A14193989FEA86789E3A143 = {isa = XCSwiftPackageProductDependency; productName = PulseEngine; };
+		12CFDA32D8C7133889581C39 = {isa = XCSwiftPackageProductDependency; productName = PulseEngine; };
+		E2348973323476E132045EBE = {isa = XCSwiftPackageProductDependency; productName = PulseEngine; };
+/* End XCSwiftPackageProductDependency section */
+
+	};
+	rootObject = 4DC844ABCCFC0D132D087C1C;
+}
