@@ -27,6 +27,12 @@ if [[ $ROUND == *tall* ]]; then
     tall-big*) tall big -big $(echo "$w" | grep -q : && echo -only "${w#*:}");; esac; done
   find ~/Library/Logs/DiagnosticReports -name 'PulseCore*' -newer ../log.txt 2>/dev/null | head -1 | xargs -I{} sh -c 'cut -c1-3500 "{}"'
 fi
+if [[ $ROUND == *store* ]]; then
+  U=$(xcrun simctl list devices available -j | jq -r --arg n "$N" '[.devices[][]|select(.name==$n)]|last.udid'); xcrun simctl boot "$U" 2>/dev/null; xcrun simctl bootstatus "$U" -b >/dev/null; xcrun simctl install "$U" $P/PulseCore.app; mkdir -p ../out/store
+  xcrun simctl status_bar "$U" override --time 9:41 --batteryState discharging --batteryLevel 100 --wifiBars 3 --cellularBars 4 2>/dev/null
+  snap() { local n=$1; shift; xcrun simctl terminate "$U" $B 2>/dev/null; xcrun simctl launch "$U" $B -test -clean -now 2026-12-30T07:24 "$@" >/dev/null; sleep 12; xcrun simctl io "$U" screenshot --type=png ../out/store/$n.png >/dev/null 2>&1; }
+  snap welcome; for n in today sleep pattern energy training labs privacy; do snap $n -example everyday -nobar -shot $n; done; snap no-watch -case phone -stand; ls ../out/store
+fi
 newer() { [ "$(git ls-remote origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)" != "$(git rev-parse HEAD)" ]; }
 if [[ $ROUND == *ui* ]]; then
   O=''; for w in $ROUND; do case $w in ui:*) O="$O -only-testing:PulseCoreUITests/${w#ui:}";; esac; done

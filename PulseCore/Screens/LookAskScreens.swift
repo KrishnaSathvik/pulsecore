@@ -54,7 +54,7 @@ struct ChangeChart: View {
             if let b = change.before, !weekly { Line().stroke(Ink.main, style: .init(lineWidth: 1.6, dash: [4, 4])).frame(height: 1.6).offset(y: -84 * CGFloat(b / top)) }
         }.frame(maxWidth: .infinity).frame(height: 88, alignment: .bottom).overlay(alignment: .topTrailing) { if change.before != nil, !weekly { HStack(spacing: 5) { Line().stroke(Ink.main, style: .init(lineWidth: 1.6, dash: [4, 4])).frame(width: 18, height: 1.6); Text("Before").font(.caption.weight(.semibold)).foregroundStyle(Ink.sub) }.offset(y: -14) } }.padding(.top, 14).accessibilityHidden(true)
     }
-    private struct Line: Shape { func path(in r: CGRect) -> Path { var p = Path(); p.move(to: .init(x: r.minX, y: r.midY)); p.addLine(to: .init(x: r.maxX, y: r.midY)); return p } }
+    nonisolated private struct Line: Shape { func path(in r: CGRect) -> Path { var p = Path(); p.move(to: .init(x: r.minX, y: r.midY)); p.addLine(to: .init(x: r.maxX, y: r.midY)); return p } }
     /// Days a week, as days of a week.
     private var dots: some View {
         VStack(alignment: .leading, spacing: 8) { ForEach([("Before", change.before ?? 0, false), ("Now", change.now, true)], id: \.0) { n, v, now in

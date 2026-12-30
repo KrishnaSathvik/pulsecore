@@ -47,7 +47,7 @@ actor HealthReader {
         for (m, id, _, _, _) in units where follows.contains(subject(m)) { s.insert(HKQuantityType(id)) }
         if follows.contains(.sleep) { s.formUnion([HKCategoryType(.sleepAnalysis), HKQuantityType(.respiratoryRate), HKQuantityType(.oxygenSaturation), HKQuantityType(.appleSleepingWristTemperature)]) }
         if follows.contains(.heart) || follows.contains(.energy) || follows.contains(.training) { s.formUnion([HKQuantityType(.heartRate)]) }
-        if follows.contains(.heart) { s.formUnion([HKQuantityType(.heartRateVariabilitySDNN), HKSeriesType.heartbeat(), HKObjectType.electrocardiogramType()]) }
+        if follows.contains(.heart) { s.formUnion([HKQuantityType(.heartRateVariabilitySDNN), HKObjectType.electrocardiogramType()]) }
         #if compiler(>=6.4)
         if follows.contains(.heart), #available(iOS 27, *) { s.insert(HKQuantityType(.heartRateVariabilityRMSSD)) }
         #endif
@@ -104,7 +104,7 @@ actor HealthReader {
         if follows.contains(.training) { d.workouts += try await workouts(from, now); d.workouts.sort { $0.start < $1.start } }
         await progress(0.85, "Reading your heart rate")
         if follows.contains(.heart) || follows.contains(.energy) { try await detailHeart(&d, detail, now) }
-        if follows.contains(.heart) { d.recordings = try await recordings(); d.beats = try await beats(today - 14, now) }
+        if follows.contains(.heart) { d.recordings = try await recordings() }
         if follows.contains(.pressure) { d.pressure += try await pressure(from, now); d.pressure.sort { $0.at < $1.at } }
         if follows.contains(.cycle) {
             for s in try await categories(.menstrualFlow, from, now) {
@@ -255,16 +255,6 @@ actor HealthReader {
                 if wave.count >= 1280 { break }
             }
             out.append(.init(id: e.uuid, at: e.startDate, average: e.averageHeartRate?.doubleValue(for: HKUnit.count().unitDivided(by: .minute())), result: result, wave: wave, rate: rate / Double(skip)))
-        }
-        return out
-    }
-    private func beats(_ from: Day, _ now: Date) async throws -> [BeatSeries] {
-        let list = try await quiet { try await HKSampleQueryDescriptor(predicates: [.heartbeatSeries(HKQuery.predicateForSamples(withStart: from.date(self.cal), end: now))], sortDescriptors: [SortDescriptor(\.startDate, order: .reverse)], limit: 60).result(for: self.store) } ?? []
-        var out: [BeatSeries] = []
-        for s in list {
-            var gaps: [Double] = [], last: TimeInterval?
-            for try await b in HKHeartbeatSeriesQueryDescriptor(s).results(for: store) { if let l = last, !b.precededByGap { gaps.append((b.timeIntervalSinceStart - l) * 1000) }; last = b.timeIntervalSinceStart }
-            if gaps.count >= 20 { out.append(.init(at: s.startDate, gaps: gaps, source: s.sourceRevision.source.name)) }
         }
         return out
     }

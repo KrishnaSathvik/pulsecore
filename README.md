@@ -9,7 +9,7 @@ PulseCore is not a medical device. Recovery, energy and stress are its own estim
 
 1. Open `PulseCore.xcodeproj` in Xcode 27.
 2. Choose the **PulseCore** scheme and an iPhone simulator, then Run.
-3. Tap **See an example first** to look around with a made-up person.
+3. Tap **See an example** to look around with a made-up person.
 
 To run it on your own iPhone, pick your team under *Signing & Capabilities* for each target and change the bundle ids and the app group
 (`group.app.pulsecore`, also in `Shared/Glance.swift`) to your own. The app needs iOS 26 and watchOS 26 or newer.

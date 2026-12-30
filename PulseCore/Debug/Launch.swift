@@ -40,9 +40,10 @@ enum Launch {
         guard has("-test") else { return false }
         if has("-seed") { await Seed.run() }
         if has("-tall") { await Tall.run(); return true }
+        if has("-stand"), let k = pretend { await m.stand(in: k); m.closeTip("today"); await m.refresh(); return true }
         guard let k = value("-example") else { return false }
         let shot = value("-shot").flatMap { n in Gallery.all.first { $0.name == n } }
-        await m.showExample(Example.Kind(rawValue: k) ?? .everyday) { shot?.adjust(&$0) }
+        await m.showExample(Example.Kind(rawValue: k) ?? .everyday) { if shot != nil { $0.settings.tipsSeen = ["today", "body", "training", "journal"] }; shot?.adjust(&$0) }
         shot?.go(m)
         return true
     }

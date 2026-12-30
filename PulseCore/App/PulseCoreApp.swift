@@ -82,7 +82,7 @@ struct MainTabs: View {
     var body: some View {
         @Bindable var m = m
         VStack(spacing: 0) {
-            if m.isExample { ExampleBar() }
+            if m.isExample, !Self.bare { ExampleBar() }
             TabView(selection: $m.tab) {
                 Tab("Today", systemImage: "sun.horizon.fill", value: Tab_.today) { stack(.today) { TodayView() } }
                 if hasBody { Tab("Body", systemImage: "heart.fill", value: Tab_.body) { stack(.body) { BodyView() } } }
@@ -95,6 +95,14 @@ struct MainTabs: View {
         .sheet(item: $m.sheet) { s in SheetView(sheet: s).overlay { if m.locked { LockView(asks: false) } }.environment(m) }
         .overlay(alignment: .bottom) { if let t = m.toast { Toast(text: t).padding(.bottom, 74).transition(.move(edge: .bottom).combined(with: .opacity)).task(id: t) { try? await Task.sleep(for: .seconds(2.6)); m.toast = nil } } }
         .animation(.snappy, value: m.toast)
+    }
+    /// Pictures for the App Store leave the black bar out.
+    private static var bare: Bool {
+        #if DEBUG
+        Launch.has("-nobar")
+        #else
+        false
+        #endif
     }
     private var hasBody: Bool { true }
     private func stack<V: View>(_ t: Tab_, @ViewBuilder _ v: () -> V) -> some View {

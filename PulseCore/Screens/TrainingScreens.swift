@@ -319,11 +319,11 @@ struct ExerciseView: View {
                 HeroNumber(value: w.weight(b, places: 0), unit: "for one rep, estimated")
                 HeroText("From \(w.weight(l.top.kg, places: 0)) for \(w.count(l.top.reps, "rep")) on \(w.date(Day(l.at, a.calendar))).")
                 if h.count >= 3 { LiftSteps(points: h, words: w, cal: a.calendar).padding(.top, 14); HeroNote("Gold is your best so far. Going down now and then is normal.") }
-            } else if let l = last { HeroNumber(value: "\(l.top.reps)", unit: e?.timed == true ? "seconds last time" : "reps last time"); if e?.timed != true { HeroText("One-rep estimates need added weight and 10 reps or fewer.") } }
+            } else if let l = last { HeroNumber(value: "\(l.top.reps)", unit: e?.timed == true ? "seconds last time" : "reps last time"); if e?.timed != true { HeroText("The estimate for one rep needs added weight and 10 reps or fewer.") } }
             else { HeroTitle("Not done yet"); HeroText("Add it the next time you lift.") }
         } cards: {
             if let b = last?.best, m.records.follows(.weight), let kg = BodyMath.smooth(a.data.series(.weight, a.today - 60, a.today)).last?.value { Card(tone: .training, icon: "scalemass.fill", label: "Next to your body weight", title: "\(w.number(b / kg, 1)) times what you weigh") { EmptyView() } }
-            if !h.isEmpty { Group_(title: "Every time") { ForEach(h.reversed().prefix(12)) { p in Row(title: p.top.kg == 0 ? w.count(p.top.reps, e?.timed == true ? "second" : "rep") : "\(w.weight(p.top.kg, places: 0)) for \(p.top.reps)", detail: w.when(Day(p.at, a.calendar), today: a.today)) { if p.volume > 0 { Text("\(w.number(w.weightValue(p.volume))) \(w.weightUnit) in all").font(.footnote).foregroundStyle(Ink.sub) } } } } }
+            if !h.isEmpty { Group_(title: "Every time") { ForEach(h.reversed().prefix(12)) { p in Row(title: p.top.kg == 0 ? w.count(p.top.reps, e?.timed == true ? "second" : "rep") : "\(w.weight(p.top.kg, places: 0)) for \(p.top.reps)", detail: w.when(Day(p.at, a.calendar), today: a.today)) { if p.volume > 0 { Text("\(w.number(w.weightValue(p.volume))) \(w.weightUnit) lifted in total").font(.footnote).foregroundStyle(Ink.sub) } } } } }
         }
     }
 }

@@ -66,7 +66,6 @@ Averaged only over the time asleep: `heartRate`, `heartRateVariabilitySDNN`, `he
 | Heart rate through the day | `heartRate` | 5 minute averages, for the ring on Today, Heart, and stress |
 | Workouts | `HKWorkout` and its samples | Heart rate and pace in up to 100 points |
 | Heart recordings | `HKElectrocardiogram` | The first 10 seconds and Apple's own words |
-| Beat to beat | `HKHeartbeatSeriesSample` | Only in Advanced data |
 | Blood pressure | `bloodPressure` | As measured by a cuff |
 | Period | `menstrualFlow`, `intermenstrualBleeding` | Joined with what was typed in |
 | Slow breathing | `mindfulSession` | Minutes |
