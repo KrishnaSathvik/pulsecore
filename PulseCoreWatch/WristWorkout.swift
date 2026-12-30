@@ -7,7 +7,13 @@ import PulseEngine
     private let store = HKHealthStore()
     @ObservationIgnored private var session: HKWorkoutSession?
     @ObservationIgnored private var builder: HKLiveWorkoutBuilder?
-    private(set) var running = false, paused = false, heart: Double?, kcal = 0.0, km = 0.0, name = "", symbol = "figure.run"
+    private(set) var running = false
+    private(set) var paused = false
+    private(set) var heart: Double?
+    private(set) var kcal = 0.0
+    private(set) var km = 0.0
+    private(set) var name = ""
+    private(set) var symbol = "figure.run"
     var problem: String?
     private var limits = HeartLimits(profile: Profile(), rest: nil, seen: nil, today: Day(.now, .current))
     var effort: Effort? { heart.map { limits.effort($0) } }

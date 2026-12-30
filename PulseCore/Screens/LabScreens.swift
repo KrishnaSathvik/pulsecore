@@ -235,7 +235,8 @@ struct Scanner: UIViewControllerRepresentable {
 
 struct LabDraft {
     struct R: Identifiable { var id = UUID(), value: LabValue, line: String?, keep = true }
-    var day: Day, foundDay = true, lab: String, rows: [R], file: (Data, String)?
+    var day: Day, foundDay = true, lab: String, rows: [R]
+    var file: (Data, String)?
     static let sample = """
     Example Lab Services
     Collected: 12/14/2026
@@ -254,7 +255,7 @@ struct CheckLabs: View {
     @Environment(AppModel.self) private var m
     @State var draft: LabDraft
     let back: () -> Void, done: () -> Void
-    @State private var editing: UUID?
+    @State private var editing: X?
     @State private var adding = false
     var body: some View {
         let w = m.words, n = draft.rows.filter(\.keep).count
@@ -263,13 +264,13 @@ struct CheckLabs: View {
                 Text(draft.rows.isEmpty ? "Add your results" : "Is this right?").font(.title.weight(.bold))
                 Text(draft.rows.isEmpty ? "Copy each number, its unit and the lab's range from your report." : "PulseCore can misread a number. Look at each one next to the original line. Tap to fix it.").font(.callout).foregroundStyle(Ink.sub)
                 Group_(note: draft.foundDay ? nil : "No date was found, so please check it.") {
-                    DatePicker("Date of the test", selection: Binding { draft.day.date(m.calendar) } set: { draft.day = Day($0, m.calendar) }, in: ...m.now, displayedComponents: .date).frame(minHeight: 48)
+                    DatePicker("Date of the test", selection: date, in: ...m.now, displayedComponents: .date).frame(minHeight: 48)
                     TextField("Lab name, if you like", text: $draft.lab).frame(minHeight: 48)
                 }
                 if !draft.rows.isEmpty { Group_ { ForEach($draft.rows) { $r in
                     HStack(alignment: .top, spacing: 12) {
                         Button { r.keep.toggle() } label: { Image(systemName: r.keep ? "checkmark.circle.fill" : "circle").font(.title2).foregroundStyle(r.keep ? Tone.recovery.text : Ink.axis).frame(width: 34, height: 44) }.buttonStyle(.plain).accessibilityLabel(r.keep ? "Included" : "Left out")
-                        Button { editing = r.id } label: {
+                        Button { editing = X(id: r.id) } label: {
                             VStack(alignment: .leading, spacing: 3) {
                                 HStack(alignment: .firstTextBaseline) { Text(Marker.byID[r.value.marker]?.name ?? r.value.printedName).font(.body.weight(.semibold)); Spacer(); Text("\(r.value.sign ?? "")\(LabRow.number(r.value.value, w))").font(.headline); Text(r.value.unit).font(.footnote).foregroundStyle(Ink.sub); Image(systemName: "pencil").font(.footnote.weight(.bold)).foregroundStyle(Ink.act) }
                                 Text(m.a.rangeLine(r.value)).font(.footnote).foregroundStyle(Ink.sub)
@@ -284,10 +285,12 @@ struct CheckLabs: View {
         }
         .background(Ink.page).navigationTitle("Check the results").navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Back", action: back) } }
-        .sheet(item: Binding { editing.map { X(id: $0) } } set: { editing = $0?.id }) { x in if let i = draft.rows.firstIndex(where: { $0.id == x.id }) { EditLab(value: draft.rows[i].value) { draft.rows[i].value = $0; draft.rows[i].keep = true } } }
+        .sheet(item: $editing) { x in EditLab(value: draft.rows.first { $0.id == x.id }?.value) { fix(x.id, $0) } }
         .sheet(isPresented: $adding) { EditLab(value: nil) { draft.rows.append(.init(value: $0, line: nil)) } }
     }
     private struct X: Identifiable { let id: UUID }
+    private var date: Binding<Date> { Binding(get: { draft.day.date(m.calendar) }, set: { draft.day = Day($0, m.calendar) }) }
+    private func fix(_ id: UUID, _ v: LabValue) { if let i = draft.rows.firstIndex(where: { $0.id == id }) { draft.rows[i].value = v; draft.rows[i].keep = true } }
     private func save() {
         // The original is kept only in real use, next to the person's own notes.
         let f = m.isExample ? nil : draft.file.flatMap { try? m.store.saveReport($0.0, ext: $0.1) }

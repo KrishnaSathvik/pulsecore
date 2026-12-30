@@ -485,7 +485,7 @@ struct BreatheView: View {
             HStack { Button("Close") { stop(finished: false) }.font(.headline); Spacer() }
             Spacer()
             ZStack {
-                ForEach(0..<4, id: \.self) { i in Circle().fill(Tone.energy.ink.opacity(0.08)).scaleEffect(inhale ? 1 - CGFloat(i) * 0.12 : 0.5 - CGFloat(i) * 0.06) }
+                ForEach(0..<4, id: \.self) { i in Circle().fill(Tone.energy.ink.opacity(0.08)).scaleEffect((inhale ? 1 : 0.5) * (1 - 0.12 * CGFloat(i))) }
                 Text(done ? "Well done" : from == nil ? "In for 4, out for 6" : inhale ? "Breathe in" : "Breathe out").font(.title2.weight(.bold)).contentTransition(.opacity)
             }.frame(width: 310, height: 310)
             Spacer()

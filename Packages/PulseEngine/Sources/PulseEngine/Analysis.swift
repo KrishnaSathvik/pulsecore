@@ -82,7 +82,8 @@ public struct Analysis: Sendable {
     }
 
     public struct RingMark: Sendable, Equatable, Identifiable { public enum Kind: Sendable { case asleep, moving, resting, off }
-        public var minute: Int, kind: Kind, heart: Double; public var id: Int { minute } }
+        public var minute: Int, kind: Kind, heart: Double; public var id: Int { minute }
+        public init(minute: Int, kind: Kind, heart: Double) { self.minute = minute; self.kind = kind; self.heart = heart } }
     /// The last 24 hours in 10-minute marks, for the ring on Today.
     public var ring: [RingMark] {
         let first = now.addingTimeInterval(-86_400 + 60)

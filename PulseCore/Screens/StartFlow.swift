@@ -42,8 +42,11 @@ struct WelcomeView: View {
     @Environment(\.accessibilityReduceMotion) private var still
     private static let marks: [Analysis.RingMark] = (0..<144).map { i in
         let m = i * 10
-        let k: Analysis.RingMark.Kind = m < 405 || m > 1390 ? .asleep : (735..<765).contains(m) || (1085..<1120).contains(m) ? .moving : .resting
-        return .init(minute: m, kind: k, heart: k == .asleep ? 54 + 3 * sin(Double(i) / 3) : k == .moving ? 128 : 66 + 7 * sin(Double(i) / 2.3) + 4 * cos(Double(i)))
+        let night = m < 405 || m > 1390, active = (735..<765).contains(m) || (1085..<1120).contains(m)
+        let k: Analysis.RingMark.Kind = night ? .asleep : active ? .moving : .resting
+        let x = Double(i), heart: Double
+        switch k { case .asleep: heart = 54 + 3 * sin(x / 3); case .moving: heart = 128; default: heart = 66 + 7 * sin(x / 2.3) + 4 * cos(x) }
+        return .init(minute: m, kind: k, heart: heart)
     }
     var body: some View {
         VStack(spacing: 0) {

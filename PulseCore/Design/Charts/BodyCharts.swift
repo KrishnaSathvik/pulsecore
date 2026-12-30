@@ -259,8 +259,9 @@ struct LongLine: View {
     @State private var picked: Double?
 
     var body: some View {
-        let v = points.map(\.value), lo0 = min(v.min() ?? 0, band?.0 ?? .infinity), hi0 = max(v.max() ?? 1, band?.1 ?? -.infinity), pad = max((hi0 - lo0) * 0.18, 0.5), lo = lo0 - pad, hi = hi0 + pad
-        let near = picked.flatMap { p in points.min { abs(Double($0.day.n) - p) < abs(Double($1.day.n) - p) } }
+        let v: [Double] = points.map(\.value) + (band.map { [$0.0, $0.1] } ?? []), lo0: Double = v.min() ?? 0, hi0: Double = v.max() ?? 1, pad: Double = max((hi0 - lo0) * 0.18, 0.5), lo: Double = lo0 - pad, hi: Double = hi0 + pad
+        let first: Int = points.first?.day.n ?? 0, last: Int = max(points.last?.day.n ?? 1, first + 1)
+        let near: P? = picked.flatMap { (p: Double) -> P? in points.min { (a: P, b: P) -> Bool in abs(Double(a.day.n) - p) < abs(Double(b.day.n) - p) } }
         Chart {
             if let b = band { RectangleMark(yStart: .value("", b.0), yEnd: .value("", b.1)).foregroundStyle(tone.mark.opacity(0.13)) }
             ForEach(points) { p in
@@ -276,7 +277,7 @@ struct LongLine: View {
             }
         }
         .chartYScale(domain: lo...hi)
-        .chartXScale(domain: Double(points.first?.day.n ?? 0)...Double(max((points.last?.day.n ?? 1), (points.first?.day.n ?? 0) + 1)))
+        .chartXScale(domain: Double(first)...Double(last))
         .chartXSelection(value: $picked)
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let x = v.as(Double.self) { Text(axis(x)).font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }
         .chartXAxis { AxisMarks(values: ticks.map { Double($0.n) }) { v in AxisValueLabel(anchor: .topLeading) { if let n = v.as(Double.self) { Text(tick(Day(Int(n)))).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } } }
@@ -299,7 +300,7 @@ struct LongLine: View {
 struct PressureBars: View {
     let readings: [Pressure], words: Words, cal: Calendar
     var body: some View {
-        let r = Array(readings.suffix(16))
+        let r = Array(readings.suffix(16)), lo: Double = min(60, r.map(\.lower).min() ?? 60) - 6, hi: Double = max(140, r.map(\.upper).max() ?? 140) + 8
         Chart {
             ForEach(Array(r.enumerated()), id: \.offset) { i, p in
                 BarMark(x: .value("", i), yStart: .value("Lower", p.lower), yEnd: .value("Upper", p.upper), width: .fixed(11)).cornerRadius(5.5).foregroundStyle(LinearGradient(colors: [.white, Color(hex: 0xFF9FB2)], startPoint: .top, endPoint: .bottom))
@@ -309,7 +310,7 @@ struct PressureBars: View {
                 }
             }
         }
-        .chartYScale(domain: (min(60, (r.map(\.lower).min() ?? 60)) - 6)...(max(140, (r.map(\.upper).max() ?? 140)) + 8))
+        .chartYScale(domain: lo...hi)
         .chartXScale(domain: -0.7...(Double(max(r.count, 2)) - 0.3))
         .chartXAxis { AxisMarks(values: [0, r.count / 2, r.count - 1]) { v in AxisValueLabel { if let i = v.as(Int.self), r.indices.contains(i) { Text(words.date(Day(r[i].at, cal))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: [60, 80, 100, 120, 140]) { v in AxisGridLine().foregroundStyle(.white.opacity(0.17)); AxisValueLabel().font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }

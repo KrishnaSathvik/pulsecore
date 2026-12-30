@@ -146,7 +146,7 @@ enum Rephrase {
 }
 struct AskView: View {
     @Environment(AppModel.self) private var m
-    struct Item: Identifiable { let id = UUID(); var q: String, a: AskAnswer, warm: String? }
+    struct Item: Identifiable { let id = UUID(); var q: String; var a: AskAnswer; var warm: String? }
     @State private var text = ""
     @State private var items: [Item] = []
     @State private var thinking = false
