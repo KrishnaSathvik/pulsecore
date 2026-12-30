@@ -35,9 +35,13 @@ import XCTest
                 if reads { let s = app.switches["UIA.Health.Read.\(o).SwitchCell.Switch"].firstMatch; for _ in 0..<10 where !(s.exists && s.isHittable) { app.swipeUp() }; if s.exists { s.tap() } }
             } else { all.tap() }
             sleep(1); shot("health-sheet-\(only == nil ? "all" : "some")-\(page)")
-            let b = app.buttons.allElementsBoundByIndex.filter { $0.isEnabled && $0.isHittable && !$0.label.isEmpty }
-            print("AUDIT sheet page \(page), reads \(reads): \(b.map { $0.label + " [" + $0.identifier + "]" })")
-            guard let go = ["Allow", "Continue", "Next", "Done", "Share", "Skip", "Don’t Allow", "Don't Allow"].compactMap({ n in b.first { $0.label == n } }).first else { return }
+            // The buttons wait at the end of the list.
+            let names = ["Allow", "Continue", "Next", "Done", "Share", "Save", "Skip"]
+            let q = app.descendants(matching: .any).matching(NSPredicate(format: "label IN %@ AND (elementType == %d OR elementType == %d OR elementType == %d)", names, XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.cell.rawValue, XCUIElement.ElementType.staticText.rawValue))
+            var go = q.allElementsBoundByIndex.first { $0.isHittable }
+            for _ in 0..<9 where go == nil { app.swipeUp(velocity: .fast); go = q.allElementsBoundByIndex.first { $0.isHittable } }
+            guard let go else { shot("health-sheet-end"); print("AUDIT sheet page \(page), reads \(reads), end: " + app.debugDescription.split(separator: "\n").suffix(60).map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " / ")); return }
+            print("AUDIT sheet page \(page), reads \(reads): \(go.label)")
             go.tap(); sleep(2)
         }
     }
