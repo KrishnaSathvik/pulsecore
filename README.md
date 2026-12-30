@@ -36,3 +36,8 @@ xcodebuild test -project PulseCore.xcodeproj -scheme PulseCore -destination 'pla
 ```
 
 No outside packages are used. All data in the example and in the tests is made up.
+
+## Not tried yet
+
+Everything above ran in the iPhone and Apple Watch simulators, with Health data written in for the test. It has not run on a real
+iPhone or Apple Watch, so live heart rate, Face ID, notifications, the camera and Apple's on-device model still need a real device.

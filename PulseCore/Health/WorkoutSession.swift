@@ -99,7 +99,10 @@ import PulseEngine
         let all = max(1, seconds.reduce(0, +)), w = app?.words
         return .init(start: (start ?? .now).addingTimeInterval(pausedFor), paused: paused, pausedAt: elapsed(.now), heart: heart.map { Int($0) }, effort: effort?.rawValue, distance: km > 0.02 ? w?.distance(km, places: 2) : nil, mix: seconds.map { $0 / all })
     }
+    /// A card can outlive the app if the phone closes it in the middle of a workout.
+    static func removeOldCards() { let old = ActivityKit.Activity<WorkoutActivity>.activities; guard !old.isEmpty else { return }; Task { for x in old { await x.end(nil, dismissalPolicy: .immediate) } } }
     private func showCard() {
+        Self.removeOldCards()
         guard let a = activity, let w = app?.words, ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         card = try? ActivityKit.Activity.request(attributes: .init(name: w.activity(a), symbol: a.symbol), content: .init(state: state, staleDate: nil))
     }
