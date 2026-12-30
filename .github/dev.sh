@@ -28,7 +28,6 @@ if [[ $ROUND == *tall* ]]; then
   find ~/Library/Logs/DiagnosticReports -name 'PulseCore*' -newer ../log.txt 2>/dev/null | head -1 | xargs -I{} sh -c 'cut -c1-3500 "{}"'
 fi
 newer() { [ "$(git ls-remote origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)" != "$(git rev-parse HEAD)" ]; }
-newer && { echo "newer code, stopping here"; exit 0; }
 if [[ $ROUND == *ui* ]]; then
   O=''; for w in $ROUND; do case $w in ui:*) O="$O -only-testing:PulseCoreUITests/${w#ui:}";; esac; done
   : > ../ui.txt; ( n=0; while sleep 45; do k=$(grep -cE "Test Case.*(passed|failed)" ../ui.txt); [ $k -gt $n ] && { n=$k; rm -rf ../now; mkdir ../now; grep -E "Test Case.*(passed|failed)|error: |AUDIT" ../ui.txt | sed "s#$PWD/##" > ../now/ui-so-far.txt; bash .github/post.sh part-ui ../now; }; done ) & SO=$!

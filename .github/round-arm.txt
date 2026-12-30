@@ -1,1 +1,1 @@
-ui:FirstOpenTests/testRealHealthData ui:FirstOpenTests/testHealthPartly
+tall-light tall-dark tall-big ui:FirstOpenTests ui:WalkTests ui:WidgetTests watch
