@@ -1,0 +1,23 @@
+name: build
+on:
+  push: { paths: ['PulseCore/**', 'PulseCore*/**', 'Shared/**', 'Packages/**', 'Config/**', '.github/workflows/build.yml'] }
+  workflow_dispatch:
+concurrency: { group: build, cancel-in-progress: true }
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: swift:6.1
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path Packages/PulseEngine -c release -Xswiftc -enable-testing --parallel 2>&1 | tail -40
+        shell: bash
+  apps:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          xcodebuild build-for-testing -project PulseCore.xcodeproj -scheme PulseCore -destination 'generic/platform=iOS Simulator' -derivedDataPath dd CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO -IDEBuildingContinueBuildingAfterErrors=YES > log.txt 2>&1 || bad=1
+          grep -E '(error|warning): ' log.txt | grep -v 'appintents' | sed "s#$PWD/##" | sort -u | head -150
+          tail -15 log.txt; exit ${bad:-0}

@@ -1,7 +1,0 @@
-name: dev
-on: { push: { paths: ['.github/workflows/dev.yml', '.github/workflows/dev2.yml', '.github/workflows/dev3.yml'] } }
-concurrency: { group: dev, cancel-in-progress: true }
-jobs:
-  stop:
-    runs-on: ubuntu-latest
-    steps: [{ run: 'echo done' }]
