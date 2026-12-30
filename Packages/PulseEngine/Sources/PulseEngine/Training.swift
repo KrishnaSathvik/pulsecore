@@ -15,6 +15,12 @@ public struct HeartLimits: Sendable, Equatable {
         let top = profile.topHeart ?? max(guess, seen ?? 0)
         self.init(rest: rest ?? 62, top: top, measured: profile.topHeart != nil || (seen ?? 0) > guess)
     }
+    public init(_ d: Dataset, _ p: Profile, _ today: Day) {
+        let rest = d.series(.restingHeart, today - 60, today).map(\.value)
+        // One odd spike should not set the top: take the third highest workout.
+        let tops = d.workouts.compactMap(\.topHeart).sorted(by: >)
+        self.init(profile: p, rest: rest.isEmpty ? nil : Stats.median(rest), seen: tops.count >= 3 ? tops[2] : nil, today: today)
+    }
     public func share(_ bpm: Double) -> Double { min(1.05, max(0, (bpm - rest) / (top - rest))) }
     public func effort(_ bpm: Double) -> Effort { let s = share(bpm); return s < 0.6 ? .easy : s < 0.75 ? .steady : s < 0.9 ? .hard : .veryHard }
     /// Heart rate where each level starts.
@@ -22,11 +28,11 @@ public struct HeartLimits: Sendable, Equatable {
 }
 
 public enum Training {
-    /// Minutes at each effort level.
+    /// Minutes at each effort level. Heart rate decides wherever there is any, so the minutes and the colored bars always tell the same story.
     public static func effort(_ w: Workout, _ h: HeartLimits) -> [Double]? {
-        if let e = w.effort, e.count == 4 { return e }
         let g = w.heart.filter { $0 > 0 }
         guard g.count >= 3 else {
+            if let e = w.effort, e.count == 4 { return e }
             guard let f = w.felt else { return nil }
             let k = f <= 3 ? 0 : f <= 6 ? 1 : f <= 8 ? 2 : 3
             return (0..<4).map { $0 == k ? w.minutes : 0 }
@@ -34,6 +40,24 @@ public enum Training {
         var out = [0.0, 0, 0, 0]
         for b in g { out[h.effort(b).rawValue] += w.minutes / Double(g.count) }
         return out
+    }
+    public struct Bar: Sendable, Equatable { public var bpm: Double, effort: Effort }
+    /// The same heart rate as at most about 110 bars. Height is the average. Color is a level that was really there, picked so the colors add up to the minutes.
+    /// Nil where there was no heart rate.
+    public static func bars(_ heart: [Double], _ h: HeartLimits, about: Int = 56) -> [Bar?] {
+        let k = max(1, heart.count / about)
+        var owed = [0.0, 0, 0, 0], part = 0.0
+        return stride(from: 0, to: heart.count, by: k).map { i in
+            let s = heart[i..<min(heart.count, i + k)].filter { $0 > 0 }
+            guard !s.isEmpty else { return nil }
+            var here = [0.0, 0, 0, 0]
+            for b in s { here[h.effort(b).rawValue] += 1 }
+            for e in 0..<4 { owed[e] += here[e] }
+            part = Double(s.count)
+            let e = (0..<4).filter { here[$0] > 0 }.max { owed[$0] < owed[$1] }!
+            owed[e] -= part
+            return Bar(bpm: Stats.mean(s), effort: Effort(rawValue: e)!)
+        }
     }
     /// Training impulse: time, weighted by how high the heart rate was. Nil without heart rate.
     public static func impulse(_ w: Workout, _ h: HeartLimits, _ sex: Sex) -> Double? {

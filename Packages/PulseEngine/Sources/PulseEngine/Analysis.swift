@@ -15,10 +15,7 @@ public struct Analysis: Sendable {
         words = Words(metric: records.settings.metric, calendar: calendar, use24: use24)
         sleep = SleepBook(data.sleep, calendar)
         cycle = CycleBook(health: data.flow, own: records.cycle)
-        let rest = data.series(.restingHeart, today - 60, today).map(\.value)
-        // One odd spike should not set the top: take the third highest workout.
-        let tops = data.workouts.compactMap(\.topHeart).sorted(by: >)
-        limits = HeartLimits(profile: records.profile, rest: rest.isEmpty ? nil : Stats.median(rest), seen: tops.count >= 3 ? tops[2] : nil, today: today)
+        limits = HeartLimits(data, records.profile, today)
         load = Training.load(data.workouts, limits, records.profile.sex)
         var daily: [Day: Double] = [:]
         for w in data.workouts { daily[Day(w.start, calendar), default: 0] += load[w.id] ?? 0 }

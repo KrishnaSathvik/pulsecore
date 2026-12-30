@@ -101,6 +101,52 @@ final class TrainingTests: XCTestCase {
         XCTAssertEqual(h.effort(131), .easy); XCTAssertEqual(h.effort(132), .steady); XCTAssertEqual(h.effort(150), .hard); XCTAssertEqual(h.effort(168), .veryHard)
         XCTAssertEqual(HeartLimits(profile: p, rest: 60, seen: 191, today: Day(year: 2026, month: 6, day: 1)).top, 191)
     }
+    /// The colored bars of a workout and the minutes under them must agree, whatever was recorded.
+    private func agree(_ w: Workout, _ l: HeartLimits, _ name: String) {
+        guard let e = Training.effort(w, l), w.heart.contains(where: { $0 > 0 }) else { return }
+        let b = Training.bars(w.heart, l).compactMap { $0 }, all = e.reduce(0, +)
+        XCTAssertEqual(all, w.minutes, accuracy: 1e-6, name)
+        for k in Effort.allCases { XCTAssertEqual(Double(b.filter { $0.effort == k }.count), e[k.rawValue] / all * Double(b.count), accuracy: 2, "\(name), \(k.name): \(b.count) bars, \(e)") }
+    }
+    func testBarsAgreeWithMinutes() {
+        let a = ExampleTests.a
+        for w in a.data.workouts { agree(w, a.limits, "\(w.activity)") }
+        for k in Example.Kind.allCases { let (d, r) = Example.make(now: a.now, calendar: a.calendar, kind: k), x = Analysis(data: d, records: r, calendar: a.calendar, now: a.now); for w in x.workouts(from: x.today - 6, to: x.today) { agree(w, x.limits, "\(k) \(w.activity)") } }
+        // Recorded in the app, a point every 5 seconds: short bursts, a slow climb, holes, and an old stored split that says something else.
+        let l = HeartLimits(rest: 60, top: 180)
+        let made: [(String, @Sendable (Int) -> Double)] = [
+            ("bursts", { i in i / 6 % 2 == 0 ? 110 : 172 }), ("fast bursts", { i in i % 3 == 0 ? 175 : 120 }), ("climb", { i in 90 + Double(i) * 0.12 }),
+            ("holes", { i in if i / 40 % 3 == 1 { return 0 }; let x = Double(i) / 9; return 130 + 30 * sin(x) }), ("on the edge", { i in i % 2 == 0 ? 149 : 151 })]
+        for (n, f) in made {
+            for c in [40, 371, 740, 2160] { agree(Workout(activity: .run, start: a.now, minutes: Double(c) / 12, step: 5, heart: (0..<c).map(f), effort: [Double(c) / 12, 0, 0, 0]), l, "\(n) \(c)") }
+        }
+    }
+    func testExampleWeekHasItsMinutes() {
+        let a = ExampleTests.a, e = a.workouts(from: a.today - 6, to: a.today).filter { $0.name != nil }.map { a.effort($0)!.map { $0.rounded() } }
+        XCTAssertTrue(e.contains([9, 19, 3, 0]), "\(e)"); XCTAssertTrue(e.contains([22, 34, 6, 0]), "\(e)"); XCTAssertTrue(e.contains([14, 8, 10, 6]), "\(e)"); XCTAssertTrue(e.contains([20, 19, 6, 0]), "\(e)")
+    }
+    func testKeptWorkoutGoesOn() throws {
+        let s = Date(timeIntervalSince1970: 1_800_000_000)
+        var k = KeptWorkout(activity: .run, start: s); k.heart = Array(repeating: 140, count: 120); k.km = 1.9; k.kcal = 101; k.last = s.addingTimeInterval(600)
+        k = try JSONDecoder().decode(KeptWorkout.self, from: JSONEncoder().encode(k))
+        // Closed after 10 minutes, back 5 minutes later: the clock never stopped, and the hole is 5 minutes long.
+        var a = k; a.goOn(at: s.addingTimeInterval(900))
+        XCTAssertEqual(a.elapsed(s.addingTimeInterval(900)), 900); XCTAssertEqual(a.heart.count, 180); XCTAssertEqual(a.heart.suffix(60), ArraySlice(Array(repeating: 0, count: 60)))
+        // Health counted 13 minutes, because of a pause nobody here saw.
+        var b = k; b.goOn(at: s.addingTimeInterval(900), counted: 780, paused: false)
+        XCTAssertEqual(b.elapsed(s.addingTimeInterval(960)), 840, accuracy: 1e-6); XCTAssertEqual(b.heart.count, 156)
+        // Paused when it closed: still paused, and the time stands still.
+        var c = k; c.pausedAt = s.addingTimeInterval(590); c.goOn(at: s.addingTimeInterval(4000))
+        XCTAssertEqual(c.elapsed(s.addingTimeInterval(9000)), 590); XCTAssertEqual(c.heart.count, 120)
+        c.goOn(at: s.addingTimeInterval(4000), counted: 590, paused: true); XCTAssertEqual(c.elapsed(s.addingTimeInterval(9000)), 590, accuracy: 1e-6)
+        // It can't go on: what was recorded is kept, up to the last note.
+        let w = k.workout(source: "PulseCore")
+        XCTAssertEqual(w.minutes, 10); XCTAssertEqual(w.end, k.last); XCTAssertEqual(w.km, 1.9); XCTAssertEqual(w.kcal, 101); XCTAssertEqual(w.heart.count, 120)
+    }
+    func testKeptLifts() {
+        let s = Date(timeIntervalSince1970: 1_800_000_000), k = KeptLifts(session: .init(start: s, minutes: 0, entries: []), last: s.addingTimeInterval(1800), example: false)
+        XCTAssertEqual(k.minutes(finished: s.addingTimeInterval(2400)), 40); XCTAssertEqual(k.minutes(finished: s.addingTimeInterval(90_000)), 30)
+    }
     func testImpulse() throws {
         let h = HeartLimits(rest: 60, top: 180), w = Workout(activity: .run, start: .now, minutes: 30, heart: Array(repeating: 120, count: 30))
         XCTAssertEqual(try XCTUnwrap(Training.impulse(w, h, .male)), 30 * 0.5 * 0.64 * exp(0.96), accuracy: 1e-9)

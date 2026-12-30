@@ -10,6 +10,19 @@ nonisolated struct Store: Sendable {
     private var healthFile: URL { folder.appending(path: "health.json") }
     var labFolder: URL { folder.appending(path: "reports", directoryHint: .isDirectory) }
 
+    // What is going on right now. It has to be writable while the phone is locked in a pocket, so it opens with the first unlock after a restart.
+    private var workoutFile: URL { folder.appending(path: "workout-running.json") }
+    private var liftsFile: URL { folder.appending(path: "lifts-running.json") }
+    private func keep<T: Encodable>(_ v: T?, _ f: URL) {
+        guard let v else { try? FileManager.default.removeItem(at: f); return }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? JSONEncoder().encode(v).write(to: f, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+    func keep(_ w: KeptWorkout?) { keep(w, workoutFile) }
+    func keep(_ l: KeptLifts?) { keep(l, liftsFile) }
+    var keptWorkout: KeptWorkout? { (try? Data(contentsOf: workoutFile)).flatMap { try? JSONDecoder().decode(KeptWorkout.self, from: $0) } }
+    var keptLifts: KeptLifts? { (try? Data(contentsOf: liftsFile)).flatMap { try? JSONDecoder().decode(KeptLifts.self, from: $0) } }
+
     private func prepare() throws {
         try FileManager.default.createDirectory(at: labFolder, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete])
         // What Health has is not copied into iCloud or computer backups.

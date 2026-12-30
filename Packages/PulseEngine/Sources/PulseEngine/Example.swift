@@ -19,6 +19,21 @@ public enum Example {
         return out
     }
 
+    /// Moves a heart rate just enough for `effort` minutes at each level, one point a minute. The highest points stay the highest.
+    static func fit(_ h: [Double], _ effort: [Double], _ l: HeartLimits) -> [Double] {
+        var out = h, at = 0; let order = h.indices.sorted { (h[$0], $0) < (h[$1], $1) }
+        for e in Effort.allCases {
+            let n = e == .veryHard ? h.count - at : min(h.count - at, Int(effort[e.rawValue])), group = order[at..<at + n]; at += n
+            guard let f = group.first, let g = group.last else { continue }
+            // Two beats away from the next level, so rounding can't tip a minute over.
+            let low = (e == .easy ? 0 : l.starts(e)) + 2, high = (e == .veryHard ? 220 : l.starts(Effort(rawValue: e.rawValue + 1)!)) - 2
+            var a = min(high, max(low, h[f])), b = min(high, max(low, h[g]))
+            if b - a < 5, h[g] > h[f] { if h[f] < low { b = min(high, a + 5) } else if h[g] > high { a = max(low, b - 5) } }
+            for i in group { out[i] = (h[g] > h[f] ? a + (b - a) * (h[i] - h[f]) / (h[g] - h[f]) : a).rounded() }
+        }
+        return out
+    }
+
     public static func make(now: Date, calendar cal: Calendar, kind: Kind = .everyday) -> (Dataset, Records) {
         var d = Dataset(), rec = Records(), r = Seeded(2026)
         let today = Day(now, cal), first = today - (kind == .newcomer ? 5 : 410)
@@ -80,27 +95,31 @@ public enum Example {
             d.set(.restingHeart, x, rest.rounded()); d.set(.sleepingHeart, x, ((rest - 1 + 0.4 * r.normal()) * 10).rounded() / 10); d.set(.variation, x, vari.rounded()); d.set(.breathing, x, (breath * 10).rounded() / 10); d.set(.wristTemp, x, (temp * 100).rounded() / 100); d.set(.oxygen, x, min(100, oxy).rounded())
         }
 
-        // Workouts
+        // Workouts. This week's have set minutes at each level, and their heart rate is shaped to match.
+        let limits = HeartLimits(d, rec.profile, today)
         func trace(_ n: Int, _ lo: Double, _ hi: Double, _ f: (Double) -> Double) -> [Double] { (0..<n).map { i in let t = Double(i) / Double(max(1, n - 1)); return (lo + (hi - lo) * f(t) + 1.6 * sin(Double(i) * 0.8)).rounded() } }
         func add(_ a: Activity, _ day: Day, _ minute: Double, _ mins: Double, km: Double? = nil, effort: [Double]? = nil, felt: Int? = nil, name: String? = nil, _ lo: Double, _ hi: Double, _ f: (Double) -> Double) {
             guard at(day, minute + mins) <= now else { return }
             let n = Int(mins)
-            var w = Workout(activity: a, start: at(day, minute), minutes: mins, km: km, kcal: (mins * (a == .run ? 9.6 : a == .walk ? 4.3 : 6.4)).rounded(), step: 60, heart: trace(n, lo, hi, f), effort: effort, felt: felt, source: watch, name: name)
+            var w = Workout(activity: a, start: at(day, minute), minutes: mins, km: km, kcal: (mins * (a == .run ? 9.6 : a == .walk ? 4.3 : 6.4)).rounded(), step: 60, heart: effort.map { fit(trace(n, lo, hi, f), $0, limits) } ?? trace(n, lo, hi, f), felt: felt, source: watch, name: name)
             w.id = UUID(uuid: (0x50, 0x43, UInt8(truncatingIfNeeded: day.n >> 8), UInt8(truncatingIfNeeded: day.n), UInt8(truncatingIfNeeded: Int(minute) >> 8), UInt8(truncatingIfNeeded: Int(minute)), 0x40, 0, 0x80, 0, 0, 0, 0, 0, 0, 1))
             if let k = km { let p = mins / k; w.pace = (0..<n).map { i in let t = Double(i) / Double(n); return p * (1 - 0.012 * sin(t * 5.2) + 0.014 * sin(Double(i) * 0.9)) }; let m = Stats.mean(w.pace.map { 1 / $0 }); w.pace = w.pace.map { $0 * m * p } }
             if a == .run { w.cadence = 168 + (4 * r.normal()).rounded(); w.stride = 0.98; w.contact = 252; w.bounce = 9.1; w.power = 214; w.climb = (km ?? 0) * 11 }
             d.workouts.append(w)
         }
         let warm: (Double) -> Double = { 0.86 * (1 - exp(-$0 * 7)) + 0.14 * $0 }, wave: (Double) -> Double = { t in min(1, t * 8) * (0.55 + 0.45 * sin(t * 6 * 2 * .pi)) }
+        /// Straight lines between points, for a run that slowly gets harder.
+        func through(_ p: [(Double, Double)]) -> (Double) -> Double { { t in guard let i = p.firstIndex(where: { $0.0 >= t }), i > 0 else { return p[0].1 }; let a = p[i - 1], b = p[i]; return a.1 + (b.1 - a.1) * (t - a.0) / (b.0 - a.0) } }
+        let evening = through([(0, 0), (0.1, 0.42), (0.28, 0.68), (0.34, 0.8), (0.87, 0.93), (1, 1)]), long = through([(0, 0), (0.08, 0.34), (0.34, 0.62), (0.38, 0.74), (0.89, 0.92), (1, 1)])
         for x in days(first, today) where kind != .newcomer {
             let ago = today - x, wd = x.weekday, more = ago < 120 ? 1.0 : 0.72
             if ago == 0 { add(.walk, x, 12 * 60 + 10, 32, km: 2.7, effort: [32, 0, 0, 0], 88, 107, warm); add(.strength, x, 17.5 * 60, 45, effort: [20, 19, 6, 0], name: "Strength", 88, 138, wave); continue }
             if ago == 6 { add(.strength, x, 17.5 * 60, 45, effort: [20, 19, 6, 0], felt: 6, name: "Strength", 88, 138, wave); continue }
             if ago == 5 { add(.walk, x, 12 * 60 + 10, 34, km: 2.9, effort: [34, 0, 0, 0], felt: 2, 88, 108, warm); continue }
-            if ago == 4 { add(.run, x, 9 * 60, 62, km: 10.1, effort: [22, 34, 6, 0], felt: 6, name: "Long run", 104, 150, warm); continue }
+            if ago == 4 { add(.run, x, 9 * 60, 62, km: 10.1, effort: [22, 34, 6, 0], felt: 6, name: "Long run", 98, 157, long); continue }
             if ago == 3 { continue }
             if ago == 2 { add(.intervals, x, 18 * 60, 38, effort: [14, 8, 10, 6], felt: 8, name: "Intervals", 96, 176, wave); continue }
-            if ago == 1 { add(.walk, x, 12 * 60 + 10, 30, km: 2.6, effort: [30, 0, 0, 0], felt: 2, 88, 106, warm); add(.run, x, 18 * 60 + 10, 31, km: 5.15, effort: [9, 19, 3, 0], felt: 5, name: "Evening run", 108, 154, warm); continue }
+            if ago == 1 { add(.walk, x, 12 * 60 + 10, 30, km: 2.6, effort: [30, 0, 0, 0], felt: 2, 88, 106, warm); add(.run, x, 18 * 60 + 10, 31, km: 5.15, effort: [9, 19, 3, 0], felt: 5, name: "Evening run", 98, 159, evening); continue }
             let p = [0.72, 0.8, 0.55, 0.78, 0.42, 0.88, 0.3][wd - 1] * more
             guard r.unit() < p, kind != .afterBirth || r.unit() < 0.35 else { continue }
             let speed = 5.98 + Double(min(ago, 200)) * 0.0021

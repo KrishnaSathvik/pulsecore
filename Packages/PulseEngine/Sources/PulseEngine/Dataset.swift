@@ -49,7 +49,7 @@ public struct Workout: Codable, Hashable, Sendable, Identifiable {
     public var heart: [Double]
     /// Minutes per kilometer at each point. Zero where unknown.
     public var pace: [Double]
-    /// Minutes at each effort level, from Apple's zones where the phone has them, otherwise worked out here.
+    /// Minutes at each effort level, for a workout without heart rate. With heart rate they are worked out from it.
     public var effort: [Double]?
     /// How hard it felt, 1 to 10.
     public var felt: Int?

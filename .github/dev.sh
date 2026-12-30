@@ -42,6 +42,8 @@ if [[ $ROUND == *watch* ]]; then
   xcodebuild build -project PulseCore.xcodeproj -scheme PulseCoreWatch -destination "id=$W" -derivedDataPath ../ddw CODE_SIGN_IDENTITY=- COMPILER_INDEX_STORE_ENABLE=NO > ../w.txt 2>&1; tail -2 ../w.txt; grep 'error: ' ../w.txt | sort -u | head
   xcrun simctl boot "$W" 2>/dev/null; xcrun simctl bootstatus "$W" -b >/dev/null
   A=$(ls -d ../ddw/Build/Products/Debug-watchsimulator/*.app | head -1); xcrun simctl install "$W" "$A"; I=$(plutil -extract CFBundleIdentifier raw "$A/Info.plist"); mkdir -p ../out/watch
-  for p in 0 1 2 3; do xcrun simctl terminate "$W" $I 2>/dev/null; xcrun simctl launch "$W" $I -example -page $p >/dev/null; sleep 9; xcrun simctl io "$W" screenshot ../out/watch/watch-$p.png >/dev/null 2>&1; done; ls ../out/watch
+  for p in 0 1 2 3; do xcrun simctl terminate "$W" $I 2>/dev/null; xcrun simctl launch "$W" $I -example -page $p >/dev/null; sleep 9; xcrun simctl io "$W" screenshot ../out/watch/watch-$p.png >/dev/null 2>&1; done
+  # A run is started, the app is closed in the middle, and opened again.
+  xcrun simctl terminate "$W" $I 2>/dev/null; xcrun simctl launch "$W" $I -example -run >/dev/null; sleep 14; xcrun simctl io "$W" screenshot ../out/watch/run-1.png >/dev/null 2>&1; xcrun simctl terminate "$W" $I; sleep 10; xcrun simctl launch "$W" $I -example >/dev/null; sleep 9; xcrun simctl io "$W" screenshot ../out/watch/run-2-back.png >/dev/null 2>&1; ls ../out/watch
 fi
 exit 0

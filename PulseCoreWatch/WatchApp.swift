@@ -5,8 +5,17 @@ import PulseEngine
 
 @main struct PulseCoreWatchApp: App {
     @State private var link = PhoneLink()
-    @State private var workout = WristWorkout()
-    var body: some Scene { WindowGroup { WristView().environment(link).environment(workout).task { link.start() } } }
+    @WKApplicationDelegateAdaptor(WristDelegate.self) private var delegate
+    var body: some Scene { WindowGroup { WristView().environment(link).environment(WristDelegate.workout).task { link.start(); await WristDelegate.workout.bringBack()
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-run"), !WristDelegate.workout.running { await WristDelegate.workout.begin(.run, "Run", "figure.run") }
+        #endif
+    } } }
+}
+/// The watch calls this when it opened the app again because a workout was still running.
+final class WristDelegate: NSObject, WKApplicationDelegate {
+    static let workout = WristWorkout()
+    func handleActiveWorkoutRecovery() { Task { await Self.workout.bringBack() } }
 }
 
 /// Gets today's results from the phone and sends check-ins back.
@@ -35,7 +44,7 @@ struct WristView: View {
     var body: some View {
         if workout.running { LiveWrist() }
         else {
-            TabView(selection: $page) { WristToday().tag(0); WristNight().tag(1); WristStart().tag(2); WristCheckIn().tag(3) }.tabViewStyle(.verticalPage)
+            TabView(selection: $page) { WristToday().tag(0); WristNight().tag(1); WristStart().tag(2); WristCheckIn().tag(3) }.tabViewStyle(.verticalPage).onChange(of: workout.note) { _, n in if n != nil { page = 2 } }
         }
     }
 }
@@ -84,9 +93,9 @@ struct WristStart: View {
     private let list: [(Activity, String, String)] = [(.walk, "Walk", "figure.walk"), (.run, "Run", "figure.run"), (.cycle, "Bike ride", "figure.outdoor.cycle"), (.strength, "Strength", "dumbbell.fill"), (.hike, "Hike", "figure.hiking"), (.intervals, "Intervals", "figure.highintensity.intervaltraining"), (.yoga, "Yoga", "figure.yoga"), (.other, "Other", "figure.mixed.cardio")]
     var body: some View {
         ScrollView { VStack(alignment: .leading, spacing: 6) {
+            if let p = workout.note ?? workout.problem { Text(p).font(.caption).padding(9).frame(maxWidth: .infinity, alignment: .leading).background(.white.opacity(0.15), in: .rect(cornerRadius: 12)) }
             Text("Start a workout").font(.headline).padding(.bottom, 2)
             ForEach(list, id: \.1) { a, n, s in Button { Task { await workout.begin(a, n, s) } } label: { Label(n, systemImage: s).font(.headline).frame(maxWidth: .infinity, alignment: .leading) }.buttonStyle(.bordered).tint(.white) }
-            if let p = workout.problem { Text(p).font(.caption) }
         } }.foregroundStyle(.white).containerBackground(Tone.training.field, for: .tabView)
     }
 }

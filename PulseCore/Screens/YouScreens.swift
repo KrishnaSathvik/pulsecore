@@ -225,7 +225,7 @@ struct PrivacyView: View {
             Group_ {
                 Row(icon: "iphone", tint: Tone.recovery.text, title: "No account, and nothing is sent to us", detail: "PulseCore has no way to send your data anywhere") { EmptyView() }
                 Row(icon: "eye.slash.fill", tint: Tone.recovery.text, title: "No tracking and no ads", detail: "Nobody counts what you tap") { EmptyView() }
-                Row(icon: "key.fill", tint: Tone.recovery.text, title: "Locked with your phone", detail: "The files can’t be opened while your phone is locked. What you wrote is part of your own iPhone backup. What came from Health is not.") { EmptyView() }
+                Row(icon: "key.fill", tint: Tone.recovery.text, title: "Locked with your phone", detail: "The files can’t be opened while your phone is locked, except for a workout under way. What you wrote is part of your own iPhone backup. What came from Health is not.") { EmptyView() }
             }
             Group_ {
                 Toggle(isOn: Binding { m.records.settings.lock } set: { v in if m.isExample { m.change { $0.settings.lock = v } } else { Task { if await Lock.open() { m.change { $0.settings.lock = v } } } } }) { Row(icon: "faceid", tint: Tone.labs.text, title: "Ask for \(Lock.kind)", detail: "Each time you open PulseCore") { EmptyView() } }.tint(Tone.recovery.mark).accessibilityIdentifier("lock")

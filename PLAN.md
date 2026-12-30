@@ -153,6 +153,8 @@ chance almost never gives.
 - `PulseCoreWidgets`: widgets and the Lock Screen workout.
 - `PulseCoreWatch`, `PulseCoreWatchWidgets`: watch app and complications.
 - Your records are one protected file on the phone; what was read from Health is a second file that can be rebuilt at any time.
+- A workout or a set of lifts under way is written down every few seconds. If the phone or watch closes the app, the workout goes on when it opens again. If it can't go on, it is saved up to the moment the app was closed.
+- The colored bars of a workout and the minutes under them come from the same heart rate, so they always agree.
 - No outside packages.
 
 ## 8. Left out on purpose

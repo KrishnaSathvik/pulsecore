@@ -110,6 +110,39 @@ final class WalkTests: FlowCase {
         app.swipeDown(velocity: .fast); app.buttons["addWorkout"].tap(); app.buttons["addPast"].tap(); app.buttons["Save"].tap(); see("Workout added")
         visit("Fitness", "Fitness")
     }
+    private func workoutGoesOn(_ kind: String) -> XCUIElement { let f = app.buttons["finish"]; XCTAssertTrue(f.waitForExistence(timeout: 40), "the \(kind) is back"); return f }
+    /// The phone closes the app in the middle of a workout. It must be there again, with its time still counting.
+    func testWorkoutComesBack() {
+        example(); tab("Training"); app.buttons["addWorkout"].tap(); app.buttons["startWorkout"].tap(); app.buttons["start-run"].tap()
+        XCTAssertTrue(app.buttons["finish"].waitForExistence(timeout: 15)); sleep(24); app.terminate(); sleep(8)
+        app.launchArguments.removeAll { $0 == "-clean" }; app.launch(); let f = workoutGoesOn("run"); sleep(3); shot("workout-back")
+        f.tap(); app.buttons["Finish and save"].tap(); XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 15)); shot("workout-back-finished"); app.buttons["Done"].tap()
+        app.terminate(); app.launch(); XCTAssertTrue(app.buttons["leaveExample"].waitForExistence(timeout: 30)); sleep(2); XCTAssertFalse(app.buttons["finish"].exists, "a finished workout stays finished")
+    }
+    /// It can't go on, so what was recorded is saved and shown.
+    func testWorkoutCutShort() {
+        example(); tab("Training"); app.buttons["addWorkout"].tap(); app.buttons["startWorkout"].tap(); app.buttons["start-run"].tap()
+        XCTAssertTrue(app.buttons["finish"].waitForExistence(timeout: 15)); sleep(38); app.terminate()
+        app.launchArguments = app.launchArguments.filter { $0 != "-clean" } + ["-cut"]; app.launch(); see("saved up to then", 40); shot("workout-cut-short"); app.buttons["Done"].tap(); see("in the last 7 days")
+    }
+    /// Sets ticked off before the app was closed are still ticked off.
+    func testLiftsComeBack() {
+        example(); tab("Training"); card("Strength").tap(); find("startLifting").tap(); app.buttons["addExercise"].tap(); app.staticTexts["Squat"].firstMatch.tap(); find("setDone").tap(); sleep(1); app.terminate()
+        app.launchArguments.removeAll { $0 == "-clean" }; app.launch(); let s = app.buttons.matching(identifier: "setDone").firstMatch; XCTAssertTrue(s.waitForExistence(timeout: 40)); XCTAssertTrue(s.isSelected, "the set is still done"); shot("lifts-back")
+        app.buttons["Finish"].tap(); app.buttons["Hard"].tap(); see("Session saved")
+    }
+    /// The same with Apple's own workout recorder, started for real.
+    func testRealWorkoutComesBack() {
+        open(); app.buttons["Get started"].tap(); app.buttons["Skip"].tap(); app.buttons["Continue"].tap(); app.buttons["Open PulseCore"].tap()
+        tab("Training"); app.buttons["addWorkout"].tap(); app.buttons["startWorkout"].tap(); app.buttons["start-walk"].tap(); healthSheet()
+        XCTAssertTrue(app.buttons["finish"].waitForExistence(timeout: 30)); sleep(38); shot("real-workout"); app.terminate(); sleep(3)
+        open(clean: false)
+        let on = app.buttons["finish"], cut = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'saved up to then'")).firstMatch
+        for _ in 0..<40 where !on.exists && !cut.exists { sleep(1) }
+        print("AUDIT real workout after closing: \(on.exists ? "goes on" : cut.exists ? "saved up to then" : "lost")"); shot("real-workout-back"); XCTAssertTrue(on.exists || cut.exists, "the workout was not lost")
+        if on.exists { on.tap(); app.buttons["Finish and save"].tap() }
+        XCTAssertTrue(app.buttons["Done"].waitForExistence(timeout: 20)); app.buttons["Done"].tap(); see("in the last 7 days")
+    }
     func testJournal() {
         example(); tab("Journal"); shot("walk-journal"); visit("Patterns", "Patterns") { self.card("asleep").tap(); self.see("typical one"); self.shot("walk-pattern"); self.back() }
         visit("Your test", "Test") { self.see("Day "); self.find("did").tap(); self.find("Stop this test").tap(); self.app.buttons["Stop and see the result so far"].tap(); self.see("went to plan") }

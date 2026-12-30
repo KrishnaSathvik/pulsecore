@@ -89,7 +89,7 @@ struct WorkoutView: View {
                 Text(w.when(d, today: a.today) + ", " + w.time(x.start)).font(.subheadline.weight(.semibold)).opacity(0.88)
                 if x.minutes < 1 { HeroTitle("Under a minute") } else if let k = x.km, w.distanceValue(k) >= 0.05 { HeroNumber(value: w.number(w.distanceValue(k), 1), unit: "\(w.metric ? "km" : "miles") in \(w.number(x.minutes)) min") } else { HeroNumber(value: w.hm(x.minutes)) }
                 HeroText(story(x, a, w))
-                if x.minutes >= 3, let e = a.effort(x) { EffortStrip(workout: x, effort: e, limits: a.limits).padding(.top, 18); EffortKey(effort: e, onField: true).padding(.top, 14) }
+                if x.minutes >= 3, let e = a.effort(x) { EffortStrip(workout: x, limits: a.limits).padding(.top, 18); EffortKey(effort: e, onField: true).padding(.top, 14) }
             } else { HeroTitle("This workout is gone"); HeroText("It may have been deleted in Apple Health.") }
         } cards: {
             if let x {
@@ -141,12 +141,12 @@ struct WorkoutView: View {
 }
 /// Heart rate as colored columns: color is effort, height is heart rate.
 struct EffortStrip: View {
-    let workout: Workout, effort: [Double], limits: HeartLimits
+    let workout: Workout, limits: HeartLimits
     var body: some View {
-        let h = workout.heart, k = max(1, h.count / 56), v = stride(from: 0, to: h.count, by: k).map { i in let s = h[i..<min(h.count, i + k)].filter { $0 > 0 }; return s.isEmpty ? 0 : Stats.mean(Array(s)) }, lo = max(40, (v.filter { $0 > 0 }.min() ?? 60) - 25), hi = max((v.max() ?? 160), lo + 20)
-        if v.contains(where: { $0 > 0 }) {
+        let v = Training.bars(workout.heart, limits), all = v.compactMap { $0?.bpm }, lo = max(40, (all.min() ?? 60) - 25), hi = max(all.max() ?? 160, lo + 20)
+        if !all.isEmpty {
             VStack(spacing: 6) {
-                HStack(alignment: .bottom, spacing: 2) { ForEach(Array(v.enumerated()), id: \.offset) { _, b in let e = limits.effort(b).rawValue; Capsule().fill(LinearGradient(colors: [Ink.effort[e].0, Ink.effort[e].1], startPoint: .top, endPoint: .bottom)).frame(maxWidth: .infinity).frame(height: b > 0 ? max(6, 130 * (b - lo) / (hi - lo)) : 3) } }.frame(height: 134, alignment: .bottom)
+                HStack(alignment: .bottom, spacing: 2) { ForEach(Array(v.enumerated()), id: \.offset) { _, b in let e = b?.effort.rawValue ?? 0, t = b.map { max(6, 130 * ($0.bpm - lo) / (hi - lo)) } ?? 3; Capsule().fill(LinearGradient(colors: [Ink.effort[e].0, Ink.effort[e].1], startPoint: .top, endPoint: .bottom)).opacity(b == nil ? 0.35 : 1).frame(maxWidth: .infinity).frame(height: t) } }.frame(height: 134, alignment: .bottom)
                 HStack { Text("Start"); Spacer(); Text("\(Int(workout.minutes.rounded())) min") }.font(.caption.weight(.medium)).opacity(0.86)
             }.accessibilityElement(children: .ignore).accessibilityLabel("Heart rate through the workout, up to \(Int(hi))")
         }
@@ -198,7 +198,7 @@ struct LiveWorkoutView: View {
     @State private var ask = false
     var body: some View {
         let s = m.workout, w = m.words
-        if let f = s.finished { NavigationStack { WorkoutView(id: f.id).toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { s.finished = nil; dismiss() } } }.navigationDestination(for: Route.self) { ScreenFor(route: $0) } } }
+        if let f = s.finished { NavigationStack { WorkoutView(id: f.id).toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { s.finished = nil; dismiss() } } }.safeAreaInset(edge: .bottom) { if let c = s.cutAt { Label("PulseCore was closed at \(w.time(c)), so this workout is saved up to then.", systemImage: "info.circle.fill").font(.subheadline.weight(.medium)).foregroundStyle(Ink.main).padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Ink.card, in: .rect(cornerRadius: 22, style: .continuous)).shadow(color: .black.opacity(0.16), radius: 14, y: 4).padding(.horizontal, 16).padding(.bottom, 8) } }.navigationDestination(for: Route.self) { ScreenFor(route: $0) } } }
         else {
             VStack(spacing: 0) {
                 HStack { Button { dismiss() } label: { Image(systemName: "chevron.down").font(.headline).frame(width: 44, height: 44).background(.white.opacity(0.18), in: .circle) }.accessibilityLabel("Hide. The workout keeps going."); Spacer(); Label(s.activity.map { w.activity($0) } ?? "", systemImage: s.activity?.symbol ?? "figure.run").font(.headline); Spacer(); Color.clear.frame(width: 44, height: 44) }
@@ -326,6 +326,7 @@ struct LiftView: View {
     @State private var leaving = false
     @State private var ready = false
     @State private var saving = false
+    @State private var gone = false
     @State private var rest: Date?
     var body: some View {
         NavigationStack {
@@ -338,24 +339,26 @@ struct LiftView: View {
             }
             .background(Ink.page).navigationTitle(session.name).navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Close") { if session.entries.contains(where: { $0.sets.contains(where: \.done) }) { leaving = true } else { dismiss() } } }
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { if session.entries.contains(where: { $0.sets.contains(where: \.done) }) { leaving = true } else { m.store.keep(nil as KeptLifts?); dismiss() } } }
                 ToolbarItem(placement: .confirmationAction) { Button("Finish") { saving = true }.disabled(!session.entries.contains { $0.sets.contains(where: \.done) }) }
             }
             .safeAreaInset(edge: .bottom) { if let r = rest { TimelineView(.periodic(from: .now, by: 1)) { c in HStack { Image(systemName: "timer"); Text("Resting \(Int(c.date.timeIntervalSince(r)) / 60):\(String(format: "%02d", max(0, Int(c.date.timeIntervalSince(r))) % 60))").monospacedDigit(); Spacer(); Button("Hide") { rest = nil } }.font(.headline).foregroundStyle(.white).padding(.horizontal, 20).frame(minHeight: 54).background(Tone.training.field, in: .capsule).padding(.horizontal, 16) } } }
             .sheet(isPresented: $choosing) { ChooseExerciseView { x in session.entries.append(.init(exercise: x, sets: fill(x))) } }
-            .confirmationDialog("Leave without saving?", isPresented: $leaving, titleVisibility: .visible) { Button("Throw it away", role: .destructive) { dismiss() }; Button("Keep going", role: .cancel) {} }
+            .confirmationDialog("Leave without saving?", isPresented: $leaving, titleVisibility: .visible) { Button("Throw it away", role: .destructive) { m.store.keep(nil as KeptLifts?); dismiss() }; Button("Keep going", role: .cancel) {} }
             .confirmationDialog("How hard did it feel?", isPresented: $saving, titleVisibility: .visible) { ForEach([(2, "Easy"), (5, "Medium"), (7, "Hard"), (9, "Very hard")], id: \.0) { n, l in Button(l) { save(n) } } }
         }
         .interactiveDismissDisabled(!session.entries.isEmpty)
-        .onAppear { if !ready { ready = true; session.start = m.now; if let p = m.records.routines.first(where: { $0.name == plan }) { session.name = p.name; session.entries = p.exercises.map { .init(exercise: $0, sets: fill($0)) } } } }
+        // Every change is written down, so nothing is lost if the phone closes the app between two sets.
+        .onChange(of: session) { _, s in if ready, !gone, !s.entries.isEmpty { m.store.keep(KeptLifts(session: s, last: m.now, example: m.isExample)) } }
+        .onAppear { if !ready { ready = true; session.start = m.now; if let k = m.store.keptLifts, k.example == m.isExample { session = k.session } else if let p = m.records.routines.first(where: { $0.name == plan }) { session.name = p.name; session.entries = p.exercises.map { .init(exercise: $0, sets: fill($0)) } } } }
     }
     private func last(_ x: String) -> LiftEntry? { m.records.lifts.sorted { $0.start > $1.start }.lazy.compactMap { $0.entries.first { $0.exercise == x } }.first }
     private func fill(_ x: String) -> [LiftSet] { (last(x)?.sets.filter(\.done) ?? [LiftSet(kg: m.records.exercise(x)?.bodyweight == true ? 0 : 20, reps: m.records.exercise(x)?.timed == true ? 30 : 8)]).map { .init(kg: $0.kg, reps: $0.reps, done: false) } }
     private func save(_ felt: Int) {
-        var s = session; s.minutes = max(5, min(240, m.now.timeIntervalSince(s.start) / 60)); s.felt = felt
+        var s = session; s.minutes = KeptLifts(session: s, last: m.store.keptLifts?.last ?? m.now, example: false).minutes(finished: m.now); s.felt = felt
         s.entries = s.entries.compactMap { e in let d = e.sets.filter(\.done); return d.isEmpty ? nil : .init(id: e.id, exercise: e.exercise, sets: d) }
         m.change { r in r.lifts.append(s); if !r.routines.contains(where: { $0.name == s.name }), s.entries.count >= 2, s.name == "Strength" { r.routines.append(.init(name: "Plan \(r.routines.count + 1)", exercises: s.entries.map(\.exercise))) } }
-        m.say("Session saved"); dismiss()
+        gone = true; m.store.keep(nil as KeptLifts?); m.say("Session saved"); dismiss()
     }
 }
 struct ExerciseCard: View {

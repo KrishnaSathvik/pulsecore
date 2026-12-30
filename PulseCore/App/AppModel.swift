@@ -49,17 +49,28 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
 
     func open() async {
         guard phase == .opening else { return }
+        // The system can open the app for a running workout while the phone is locked. The notes can be read once it is unlocked.
+        await workout.bringBack(example: false)
+        while !UIApplication.shared.isProtectedDataAvailable { try? await Task.sleep(for: .seconds(1)) }
         if store.hasUnreadableRecords { phase = .damaged; return }
         let s = store
         let (r, d) = await Task.detached { (s.loadRecords(), s.loadHealth()) }.value
         guard let r else { phase = .start; return }
         records = r; data = d ?? Dataset(); locked = r.settings.lock
         await refresh(); phase = .ready
+        await showWhatWasGoingOn()
         startServices()
         await readHealth()
     }
+    /// Puts a workout or sets that were cut off by the app closing back on the screen.
+    func showWhatWasGoingOn() async {
+        await workout.settle()
+        if workout.running || workout.finished != nil { tab = .training; sheet = .live }
+        else if let l = store.keptLifts { if l.example == isExample { tab = .training; sheet = .lift(nil) } else { store.keep(nil as KeptLifts?) } }
+    }
     /// The app opened again, or a new day began.
     func wake() async {
+        if phase == .damaged { phase = .opening; await open(); return }
         guard phase == .ready, !isExample else { return }
         if a.today != today || now.timeIntervalSince(a.now) > 600 { await refresh() }
         await readHealth()
@@ -83,6 +94,7 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
     private static var made: [String: (Dataset, Records)] = [:]
     #endif
     func showExample(_ kind: Example.Kind = .everyday, adjust: (inout Records) -> Void = { _ in }) async {
+        if !isExample, workout.running { say("Finish your workout first"); return }
         if !isExample { mine = phase == .ready ? (records, data) : nil }
         let n = now, c = calendar
         #if DEBUG
@@ -99,6 +111,7 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
         d = Dataset(); await refresh(); paths = [:]; tab = .today; phase = .ready
     }
     func leaveExample() async {
+        await dropWhatIsGoingOn()
         isExample = false; paths = [:]; tab = .today; sheet = nil; patterns = []
         if let m = mine { (records, data) = m; mine = nil; await refresh() } else { records = Records(); data = Dataset(); await refresh(); Glance.remove(); phase = .start }
     }
@@ -148,7 +161,9 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
 
     // MARK: Leaving
 
+    private func dropWhatIsGoingOn() async { if workout.running { await workout.throwAway() }; workout.finished = nil; store.keep(nil as KeptWorkout?); store.keep(nil as KeptLifts?) }
     func deleteEverything() async {
+        await dropWhatIsGoingOn()
         await health.stop(); Reminder.removeAll(); store.removeEverything(); Glance.remove(); watch.clear(); WidgetCenter.shared.reloadAllTimelines()
         records = Records(); data = Dataset(); patterns = []; isExample = false; mine = nil; paths = [:]; tab = .today; sheet = nil; locked = false
         await refresh(); Glance.remove(); phase = .start

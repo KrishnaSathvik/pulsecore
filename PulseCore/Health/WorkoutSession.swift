@@ -17,6 +17,8 @@ import PulseEngine
     /// The finished workout, until its result has been looked at.
     var finished: Workout?
     private(set) var problem: String?
+    /// Set when the app was closed in the middle and the workout could not go on. The time it was closed.
+    private(set) var cutAt: Date?
 
     var running: Bool { activity != nil }
     var paused: Bool { pausedAt != nil }
@@ -28,6 +30,10 @@ import PulseEngine
     @ObservationIgnored private var tick: Task<Void, Never>?
     /// Used in example mode and in tests, where no sensor sends anything.
     @ObservationIgnored private var pretend = false
+    /// Written down every few seconds, in case the phone closes the app.
+    @ObservationIgnored private var kept: KeptWorkout?
+    /// A workout that was cut off, waiting for the person's own notes to be open.
+    @ObservationIgnored private var cut: KeptWorkout?
 
     init(_ app: AppModel) { self.app = app; super.init() }
 
@@ -40,7 +46,7 @@ import PulseEngine
 
     func begin(_ a: PulseEngine.Activity, example: Bool) async {
         guard !running else { return }
-        problem = nil; finished = nil; heart = nil; km = 0; kcal = 0; trace = []; seconds = [0, 0, 0, 0]; pausedFor = 0; pausedAt = nil; pretend = example
+        problem = nil; finished = nil; cutAt = nil; heart = nil; km = 0; kcal = 0; trace = []; seconds = [0, 0, 0, 0]; pausedFor = 0; pausedAt = nil; pretend = example
         if !example {
             guard HKHealthStore.isHealthDataAvailable() else { problem = "This phone can’t record workouts."; return }
             do {
@@ -54,7 +60,70 @@ import PulseEngine
             } catch { problem = "The workout couldn’t start. PulseCore needs to be allowed to save workouts in Apple Health."; return }
         }
         activity = a; start = .now
+        kept = KeptWorkout(activity: a, start: start!, example: example); note()
         showCard(); loop()
+    }
+    /// Writes down where the workout is now.
+    private func note() {
+        guard var k = kept else { return }
+        k.last = .now; k.pausedFor = pausedFor; k.pausedAt = pausedAt; k.km = km; k.kcal = kcal; k.heart = trace
+        kept = k; app?.store.keep(k)
+    }
+
+    // MARK: After the app was closed
+
+    /// Called when the app opens. Goes on with the workout if it is still running, or sets it aside to be saved by `settle`.
+    func bringBack(example: Bool) async {
+        guard !running, cut == nil, let app, var k = app.store.keptWorkout else { return }
+        guard k.example == example else { if example { return }; app.store.keep(nil as KeptWorkout?); return }
+        pretend = example
+        if example {
+            #if DEBUG
+            if Launch.has("-cut") { cut = k; return }
+            #endif
+            k.goOn(at: .now)
+        } else {
+            let old = try? await store.recoverActiveWorkoutSession()
+            guard let s = old, s.state == .running || s.state == .paused else { old?.end(); cut = k; return }
+            let b = s.associatedWorkoutBuilder()
+            b.dataSource = HKLiveWorkoutDataSource(healthStore: store, workoutConfiguration: s.workoutConfiguration); s.delegate = self; b.delegate = self
+            session = s; builder = b
+            k.goOn(at: .now, counted: b.elapsedTime(at: .now), paused: s.state == .paused)
+        }
+        activity = k.activity; start = k.start; pausedFor = k.pausedFor; pausedAt = k.pausedAt; km = k.km; kcal = k.kcal; trace = k.heart; heart = nil
+        kept = k; note()
+        if let c = ActivityKit.Activity<WorkoutActivity>.activities.first { card = c; updateCard() } else { showCard() }
+        loop()
+    }
+    /// Once the notes are open: works out the time at each level again, and saves a workout that could not go on.
+    func settle() async {
+        guard let app else { return }
+        if running { seconds = [0, 0, 0, 0]; for b in trace where b > 0 { seconds[app.a.limits.effort(b).rawValue] += 5 } }
+        guard let k = cut else { return }
+        cut = nil
+        var w = k.workout(source: "PulseCore")
+        if w.minutes >= 0.5 {
+            if !k.example, let id = await saveLate(w) { w.id = id }
+            app.change { r in r.addedWorkouts.append(w) }; finished = w; cutAt = w.end
+        }
+        app.store.keep(nil as KeptWorkout?)
+    }
+    /// Puts a cut-off workout into Apple Health after the fact.
+    private func saveLate(_ w: Workout) async -> UUID? {
+        let c = HKWorkoutConfiguration(); c.activityType = Self.type(w.activity)
+        let b = HKWorkoutBuilder(healthStore: store, configuration: c, device: .local())
+        do {
+            try await b.beginCollection(at: w.start)
+            var s: [HKSample] = []
+            if let v = w.kcal { s.append(HKQuantitySample(type: .init(.activeEnergyBurned), quantity: .init(unit: .kilocalorie(), doubleValue: v), start: w.start, end: w.end)) }
+            if let v = w.km { s.append(HKQuantitySample(type: .init(w.activity == .cycle ? .distanceCycling : .distanceWalkingRunning), quantity: .init(unit: .meterUnit(with: .kilo), doubleValue: v), start: w.start, end: w.end)) }
+            if !s.isEmpty { try await b.addSamples(s) }
+            // A pause is written into the workout, so Health counts the same minutes.
+            let rest = w.end.timeIntervalSince(w.start) - w.minutes * 60
+            if rest > 1 { try await b.addWorkoutEvents([HKWorkoutEvent(type: .pause, dateInterval: .init(start: w.end.addingTimeInterval(-rest), duration: 0), metadata: nil)]) }
+            try await b.endCollection(at: w.end)
+            return try await b.finishWorkout()?.uuid
+        } catch { return nil }
     }
     private func loop() {
         tick?.cancel()
@@ -67,17 +136,17 @@ import PulseEngine
         guard !paused else { return }
         if pretend { let t = elapsed(.now); heart = (112 + 34 * (1 - exp(-t / 60)) + 4 * sin(t / 7)).rounded(); if activity.map({ [.run, .walk, .hike].contains($0) }) == true { km += 1 / 355.0 }; kcal += 0.16 }
         if let e = effort { seconds[e.rawValue] += 1 }
-        if n % 5 == 0 { trace.append(heart ?? 0); updateCard() }
+        if n % 5 == 0 { trace.append(heart ?? 0); note(); updateCard() }
     }
     func togglePause() {
         if let p = pausedAt { pausedFor += Date.now.timeIntervalSince(p); pausedAt = nil; session?.resume() } else { pausedAt = .now; session?.pause() }
-        updateCard()
+        note(); updateCard()
     }
     func finish() async {
         guard let a = activity, let s = start, let app else { return }
         let end = Date.now, mins = elapsed(end) / 60
         tick?.cancel()
-        var w = Workout(activity: a, start: s, minutes: max(mins, 0.1), km: km > 0.02 ? km : nil, kcal: kcal > 1 ? kcal.rounded() : nil, step: 5, heart: trace, effort: seconds.contains { $0 > 0 } ? seconds.map { $0 / 60 } : nil, source: "PulseCore")
+        var w = Workout(activity: a, start: s, minutes: max(mins, 0.1), km: km > 0.02 ? km : nil, kcal: kcal > 1 ? kcal.rounded() : nil, step: 5, heart: trace, source: "PulseCore")
         if let x = session, let b = builder {
             x.stopActivity(with: end); x.end()
             do { try await b.endCollection(at: end); if let h = try await b.finishWorkout() { w.id = h.uuid } } catch { app.say("The workout is kept here, but Apple Health didn’t take it.") }
@@ -91,7 +160,7 @@ import PulseEngine
         tick?.cancel(); session?.end(); builder?.discardWorkout(); clear()
         await card?.end(nil, dismissalPolicy: .immediate); card = nil
     }
-    private func clear() { activity = nil; start = nil; session = nil; builder = nil; pausedAt = nil }
+    private func clear() { kept = nil; app?.store.keep(nil as KeptWorkout?); activity = nil; start = nil; session = nil; builder = nil; pausedAt = nil }
 
     // MARK: Lock Screen
 

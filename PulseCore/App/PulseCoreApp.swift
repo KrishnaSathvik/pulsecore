@@ -34,7 +34,7 @@ struct RootView: View {
         .animation(.smooth, value: m.phase)
         .task {
             #if DEBUG
-            if await Launch.run(m) { return }
+            if await Launch.run(m) { if m.isExample, !Launch.has("-tall"), !Launch.has("-shot") { await m.workout.bringBack(example: true); await m.showWhatWasGoingOn() }; return }
             #endif
             await m.open()
         }
@@ -49,12 +49,14 @@ struct RootView: View {
 
 struct LockView: View {
     @Environment(AppModel.self) private var m
+    /// An open sheet is covered too, but only the screen behind it asks for Face ID.
+    var asks = true
     var body: some View {
         VStack(spacing: 18) {
             Image(systemName: "lock.fill").font(.system(size: 44)).foregroundStyle(Tone.recovery.text)
             Text("PulseCore is locked").font(.title2.weight(.bold))
             Button("Open") { Task { await open() } }.buttonStyle(MainButton()).frame(width: 200)
-        }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Ink.page).task { await open() }
+        }.frame(maxWidth: .infinity, maxHeight: .infinity).background(Ink.page).task { if asks { await open() } }
     }
     private func open() async { if await Lock.open() { m.locked = false } }
 }
@@ -90,7 +92,7 @@ struct MainTabs: View {
             }
         }
         .tint(Ink.act)
-        .sheet(item: $m.sheet) { s in SheetView(sheet: s).environment(m) }
+        .sheet(item: $m.sheet) { s in SheetView(sheet: s).overlay { if m.locked { LockView(asks: false) } }.environment(m) }
         .overlay(alignment: .bottom) { if let t = m.toast { Toast(text: t).padding(.bottom, 74).transition(.move(edge: .bottom).combined(with: .opacity)).task(id: t) { try? await Task.sleep(for: .seconds(2.6)); m.toast = nil } } }
         .animation(.snappy, value: m.toast)
     }
