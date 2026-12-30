@@ -1,1 +1,1 @@
-ui:FirstOpenTests ui:WalkTests ui:AccessTests
+ui:FirstOpenTests/testHealthPartly ui:FirstOpenTests/testRealHealthData ui:WidgetTests/testWorkoutOnTheLockScreen
