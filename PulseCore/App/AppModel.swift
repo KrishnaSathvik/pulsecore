@@ -143,7 +143,7 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
             if new != data { data = new; let s = store; Task.detached { try? s.save(new) }; await refresh() }
         } catch { importing = first ? .failed : .idle }
     }
-    func readAgain() async { data = Dataset(); store.removeHealth(); await readHealth() }
+    func readAgain() async { guard !isExample else { return }; data = Dataset(); store.removeHealth(); await readHealth() }
 
     // MARK: Leaving
 
