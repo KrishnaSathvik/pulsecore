@@ -35,7 +35,12 @@ enum Launch {
 
 /// Every screen worth a picture, by name.
 struct Shot {
-    var name: String, kind = Example.Kind.everyday, now = "2026-12-30T07:24", tab = Tab_.today, route: ((AppModel) -> Route?)?, sheet: Sheet?
+    var name: String
+    var kind = Example.Kind.everyday
+    var now = "2026-12-30T07:24"
+    var tab = Tab_.today
+    var route: ((AppModel) -> Route?)?
+    var sheet: Sheet?
     var adjust: (inout Records) -> Void = { _ in }
     var before: () -> Void = {}
     func go(_ m: AppModel) { before(); m.tab = tab; if let r = route?(m) { m.paths[tab] = [r] }; m.sheet = sheet }
@@ -45,10 +50,10 @@ enum Gallery {
     static let d = Day(year: 2026, month: 12, day: 30), eve = "2026-12-29T20:40"
     static func workout(_ a: Activity) -> (AppModel) -> Route? { { m in m.a.data.workouts.last { $0.activity == a }.map { .workout($0.id) } } }
     static let all: [Shot] = [
-        Shot(name: "today"), Shot(name: "today-evening", now: eve), Shot(name: "today-learning", kind: .newcomer), Shot(name: "today-unusual", kind: .unusual), Shot(name: "today-words") { $0.settings.showNumbers = false },
-        Shot(name: "today-break") { $0.breaks = [.init(reason: .ill, from: d - 1, to: d + 3)] }, Shot(name: "today-pregnant", kind: .pregnant),
+        Shot(name: "today"), Shot(name: "today-evening", now: eve), Shot(name: "today-learning", kind: .newcomer), Shot(name: "today-unusual", kind: .unusual), Shot(name: "today-words", adjust: { $0.settings.showNumbers = false }),
+        Shot(name: "today-break", adjust: { $0.breaks = [.init(reason: .ill, from: d - 1, to: d + 3)] }), Shot(name: "today-pregnant", kind: .pregnant),
         Shot(name: "recovery", route: { _ in .recovery(d) }), Shot(name: "signs", route: { _ in .signs(d) }), Shot(name: "unusual", kind: .unusual, route: { _ in .unusual(d) }),
-        Shot(name: "body", tab: .body), Shot(name: "body-everything", tab: .body) { $0.settings.follows.formUnion([.food, .cycle, .pressure, .medicines]) },
+        Shot(name: "body", tab: .body), Shot(name: "body-everything", tab: .body, adjust: { $0.settings.follows.formUnion([.food, .cycle, .pressure, .medicines]) }),
         Shot(name: "sleep", tab: .body, route: { _ in .sleep(d) }), Shot(name: "sleep-over-time", tab: .body, route: { _ in .sleepTime }), Shot(name: "sleep-tonight", now: eve, tab: .body, route: { _ in .tonight }),
         Shot(name: "heart", tab: .body, route: { _ in .heart(d) }), Shot(name: "heartbeat-variation", tab: .body, route: { _ in .variation }), Shot(name: "heart-recordings", tab: .body, route: { _ in .recordings }), Shot(name: "heart-recording", tab: .body, route: { m in m.a.data.recordings.last.map { .recording($0.id) } }),
         Shot(name: "blood-pressure", tab: .body, route: { _ in .pressure }), Shot(name: "add-blood-pressure", tab: .body, sheet: .addPressure),
@@ -57,15 +62,15 @@ enum Gallery {
         Shot(name: "add-workout", tab: .training, sheet: .add), Shot(name: "start-workout", tab: .training, sheet: .start), Shot(name: "past-workout", tab: .training, sheet: .past),
         Shot(name: "strength", tab: .training, route: { _ in .strength }), Shot(name: "exercise", tab: .training, route: { _ in .exercise("squat") }), Shot(name: "lifting", tab: .training, sheet: .lift("Squat day")), Shot(name: "fitness", tab: .training, route: { _ in .fitness }),
         Shot(name: "weight", tab: .body, route: { _ in .weight }), Shot(name: "add-weight", tab: .body, sheet: .addWeight), Shot(name: "food", tab: .body, route: { _ in .food }), Shot(name: "add-food", tab: .body, sheet: .addFood), Shot(name: "cycle", tab: .body, route: { _ in .cycle }),
-        Shot(name: "pregnancy", kind: .pregnant, tab: .body, route: { _ in .pregnancy }), Shot(name: "after-birth", kind: .afterBirth, tab: .body, route: { _ in .pregnancy }), Shot(name: "menopause", kind: .menopause, tab: .body, route: { _ in .menopause }), Shot(name: "medicines", tab: .body, route: { _ in .medicines }) { $0.settings.follows.insert(.medicines) },
+        Shot(name: "pregnancy", kind: .pregnant, tab: .body, route: { _ in .pregnancy }), Shot(name: "after-birth", kind: .afterBirth, tab: .body, route: { _ in .pregnancy }), Shot(name: "menopause", kind: .menopause, tab: .body, route: { _ in .menopause }), Shot(name: "medicines", tab: .body, route: { _ in .medicines }, adjust: { $0.settings.follows.insert(.medicines) }),
         Shot(name: "labs", tab: .body, route: { _ in .labs }), Shot(name: "lab-result", tab: .body, route: { _ in .lab("ldl") }), Shot(name: "lab-report", tab: .body, route: { m in m.records.labs.last.map { .labReport($0.id) } }), Shot(name: "add-lab", tab: .body, sheet: .addLab),
         Shot(name: "check-lab", tab: .body, sheet: .addLab, before: { let r = LabReader.read(LabDraft.sample); Launch.draft = .init(day: r.day ?? d, lab: r.lab ?? "", rows: r.found.map { .init(value: $0.value, line: $0.line) }) }),
         Shot(name: "journal", tab: .journal), Shot(name: "check-in", now: eve, tab: .journal, sheet: .checkIn(d - 1)), Shot(name: "day", tab: .journal, route: { _ in .day(d - 1) }), Shot(name: "habits", tab: .journal, route: { _ in .habits }),
         Shot(name: "patterns", tab: .journal, route: { _ in .patterns }), Shot(name: "pattern", tab: .journal, route: { _ in .pattern("walk|fallAsleep") }), Shot(name: "tests", tab: .journal, route: { _ in .trials }), Shot(name: "test-running", tab: .journal, route: { m in m.records.trials.last.map { .trial($0.id) } }), Shot(name: "test-result", tab: .journal, route: { m in m.records.trials.first.map { .trial($0.id) } }),
-        Shot(name: "new-test", tab: .journal, sheet: .newTrial("read", .sleepLength)) { $0.trials.removeLast() },
+        Shot(name: "new-test", tab: .journal, sheet: .newTrial("read", .sleepLength), adjust: { $0.trials.removeLast() }),
         Shot(name: "look-back-week", tab: .body, route: { _ in .lookBack }), Shot(name: "over-the-years", tab: .body, route: { _ in .years }),
         Shot(name: "ask", tab: .ask), Shot(name: "ask-answer", tab: .ask, before: { Launch.question = "Why is my recovery like this?" }),
-        Shot(name: "you", sheet: .you), Shot(name: "about-you", route: { _ in .about }), Shot(name: "what-you-follow", route: { _ in .follows }), Shot(name: "goals", route: { _ in .goals }), Shot(name: "break", route: { _ in .breaks }), Shot(name: "reminders", route: { _ in .reminders }) { $0.settings.reminders.morning = true; $0.settings.reminders.bedtime = true },
+        Shot(name: "you", sheet: .you), Shot(name: "about-you", route: { _ in .about }), Shot(name: "what-you-follow", route: { _ in .follows }), Shot(name: "goals", route: { _ in .goals }), Shot(name: "break", route: { _ in .breaks }), Shot(name: "reminders", route: { _ in .reminders }, adjust: { $0.settings.reminders.morning = true; $0.settings.reminders.bedtime = true }),
         Shot(name: "apple-health", route: { _ in .health }), Shot(name: "privacy", route: { _ in .privacy }), Shot(name: "advanced", route: { _ in .advanced }), Shot(name: "how-it-works", route: { _ in .how })
     ]
 }
