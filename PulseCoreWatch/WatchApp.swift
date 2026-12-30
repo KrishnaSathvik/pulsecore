@@ -92,7 +92,9 @@ struct WristStart: View {
 }
 struct WristCheckIn: View {
     @Environment(PhoneLink.self) private var link
-    @State private var feel: Int?, sent = false, done: [String: Bool] = [:]
+    @State private var feel: Int?
+    @State private var sent = false
+    @State private var done: [String: Bool] = [:]
     var body: some View {
         ScrollView { VStack(spacing: 8) {
             Text(sent ? "Saved to your iPhone" : "How do you feel?").font(.headline)

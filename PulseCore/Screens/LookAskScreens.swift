@@ -147,7 +147,9 @@ enum Rephrase {
 struct AskView: View {
     @Environment(AppModel.self) private var m
     struct Item: Identifiable { let id = UUID(); var q: String, a: AskAnswer, warm: String? }
-    @State private var text = "", items: [Item] = [], thinking = false
+    @State private var text = ""
+    @State private var items: [Item] = []
+    @State private var thinking = false
     @FocusState private var typing: Bool
     var body: some View {
         ScrollViewReader { p in

@@ -38,7 +38,8 @@ struct WeightView: View {
 struct AddWeightView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
-    @State private var v = 0.0, at = Date.now
+    @State private var v = 0.0
+    @State private var at = Date.now
     var body: some View {
         let w = m.words
         SheetFrame(title: "Weight", done: "Save", canDone: v > 0, action: save) {
@@ -93,7 +94,9 @@ struct FoodView: View {
 struct AddFoodView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
-    @State private var kind = Metric.water, text = "", at = Date.now
+    @State private var kind = Metric.water
+    @State private var text = ""
+    @State private var at = Date.now
     static let kinds: [Metric] = [.water, .caffeine, .alcohol, .energyIn, .protein, .carbs, .fat, .fiber]
     static func name(_ k: Metric) -> String { switch k { case .water: "Water"; case .caffeine: "Caffeine"; case .alcohol: "Alcohol"; case .energyIn: "Calories"; case .protein: "Protein"; case .carbs: "Carbs"; case .fat: "Fat"; case .fiber: "Fiber"; default: "" } }
     static func amount(_ k: Metric, _ v: Double, _ w: Words) -> String { switch k { case .water: w.water(v); case .caffeine: "\(w.number(v)) mg"; case .alcohol: w.count(Int(v), "drink"); case .energyIn: "\(w.number(v)) kcal"; default: "\(w.number(v)) g" } }
@@ -192,7 +195,10 @@ struct PeriodSheet: View {
 
 struct PregnancyView: View {
     @Environment(AppModel.self) private var m
-    @State private var due = Date.now.addingTimeInterval(180 * 86_400), born = Date.now, asking = false, ending = false
+    @State private var due = Date.now.addingTimeInterval(180 * 86_400)
+    @State private var born = Date.now
+    @State private var asking = false
+    @State private var ending = false
     var body: some View {
         let a = m.a, w = a.words, t = a.today, p = m.records.pregnancy
         SubjectPage(tone: .pregnancy, title: p?.born == nil ? "Pregnancy" : "After birth") {
@@ -277,7 +283,8 @@ struct MenopauseView: View {
 struct AddFlashView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
-    @State private var strength = 2, at = Date.now
+    @State private var strength = 2
+    @State private var at = Date.now
     var body: some View {
         SheetFrame(title: "Hot flash", done: "Save", action: save) {
             Text("How strong was it?").font(.headline)
@@ -312,7 +319,11 @@ struct MedicinesView: View {
 struct AddMedicineView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
-    @State private var name = "", amount = "", times: [Date] = [Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: .now)!], supplement = false, from = Date.now
+    @State private var name = ""
+    @State private var amount = ""
+    @State private var times: [Date] = [Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: .now)!]
+    @State private var supplement = false
+    @State private var from = Date.now
     var body: some View {
         SheetFrame(title: "Add a medicine", done: "Save", canDone: !name.trimmingCharacters(in: .whitespaces).isEmpty, action: save) {
             Group_ {

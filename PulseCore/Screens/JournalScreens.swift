@@ -85,7 +85,8 @@ struct CheckInView: View {
     @Environment(\.dismiss) private var dismiss
     let day: Day
     @State private var c = CheckIn()
-    @State private var ready = false, more = false
+    @State private var ready = false
+    @State private var more = false
     var body: some View {
         let t = m.today
         SheetFrame(title: day == t ? "Today" : m.words.when(day, today: t), done: "Save", action: save) {
@@ -205,7 +206,8 @@ struct DayStrip: View {
 
 struct HabitsView: View {
     @Environment(AppModel.self) private var m
-    @State private var name = "", adding = false
+    @State private var name = ""
+    @State private var adding = false
     var body: some View {
         PlainPage(title: "What you keep track of", wash: .pattern) {
             Text("Choose what your check-in asks. Fewer is easier to keep up.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
@@ -302,8 +304,10 @@ struct TrialsView: View {
 struct NewTrialView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
-    @State private var habit: String?, outcome: Outcome?
-    @State private var seed = UInt64.random(in: 1...9_999_999), length = 14
+    @State private var habit: String?
+    @State private var outcome: Outcome?
+    @State private var seed = UInt64.random(in: 1...9_999_999)
+    @State private var length = 14
     init(habit: String?, outcome: Outcome?) { _habit = State(initialValue: habit); _outcome = State(initialValue: outcome) }
     // Tests of alcohol or skipped medicines aren't offered: nobody should drink because an app told them to.
     private var choices: [Habit] { m.records.habits.filter { !["alcohol", "travel", "nap"].contains($0.id) } }

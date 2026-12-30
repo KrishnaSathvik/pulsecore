@@ -95,7 +95,9 @@ struct GoalsView: View {
 struct AddGoalView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
-    @State private var pick = 0, week = 5, own = ""
+    @State private var pick = 0
+    @State private var week = 5
+    @State private var own = ""
     var body: some View {
         let w = m.words, k = kinds
         SheetFrame(title: "New goal", done: "Add", canDone: pick < k.count || !own.trimmingCharacters(in: .whitespaces).isEmpty, action: add) {
@@ -118,7 +120,9 @@ struct AddGoalView: View {
 
 struct BreaksView: View {
     @Environment(AppModel.self) private var m
-    @State private var why = Break.Reason.rest, open = true, until = Date.now.addingTimeInterval(3 * 86_400)
+    @State private var why = Break.Reason.rest
+    @State private var open = true
+    @State private var until = Date.now.addingTimeInterval(3 * 86_400)
     static func name(_ r: Break.Reason) -> String { switch r { case .rest: "A rest"; case .ill: "I'm ill"; case .injured: "I'm injured"; case .vacation: "Vacation"; case .other: "Something else" } }
     var body: some View {
         let w = m.words, t = m.today, now = m.records.onBreak(t)
@@ -211,7 +215,10 @@ struct HealthView: View {
 
 struct PrivacyView: View {
     @Environment(AppModel.self) private var m
-    @State private var sure = false, file: URL?, making = false, noCode = false
+    @State private var sure = false
+    @State private var file: URL?
+    @State private var making = false
+    @State private var noCode = false
     var body: some View {
         PlainPage(title: "Privacy and your data", wash: .labs) {
             Text("It stays on this phone").font(.title.weight(.bold)).padding(.horizontal, 4)

@@ -229,7 +229,11 @@ struct EffortDial: View {
 struct PastWorkoutView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
-    @State private var kind = Activity.walk, at = Date.now.addingTimeInterval(-3600), mins = 30, felt = 5, far = ""
+    @State private var kind = Activity.walk
+    @State private var at = Date.now.addingTimeInterval(-3600)
+    @State private var mins = 30
+    @State private var felt = 5
+    @State private var far = ""
     var body: some View {
         SheetFrame(title: "Past workout", done: "Save", action: save) {
             Group_ {
@@ -307,7 +311,11 @@ struct LiftView: View {
     @Environment(\.dismiss) private var dismiss
     let plan: String?
     @State private var session = LiftSession(start: .now, minutes: 0, entries: [])
-    @State private var choosing = false, leaving = false, ready = false, saving = false, rest: Date?
+    @State private var choosing = false
+    @State private var leaving = false
+    @State private var ready = false
+    @State private var saving = false
+    @State private var rest: Date?
     var body: some View {
         NavigationStack {
             PageScroll {
@@ -371,7 +379,8 @@ struct ChooseExerciseView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
     let pick: (String) -> Void
-    @State private var find = "", muscle = Muscle.legs
+    @State private var find = ""
+    @State private var muscle = Muscle.legs
     var body: some View {
         let all = m.records.allExercises.filter { find.isEmpty || $0.name.localizedCaseInsensitiveContains(find) }
         NavigationStack {

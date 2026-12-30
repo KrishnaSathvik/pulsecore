@@ -391,7 +391,9 @@ struct PressureView: View {
 struct AddPressureView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
-    @State private var up = 118, low = 76, at = Date.now
+    @State private var up = 118
+    @State private var low = 76
+    @State private var at = Date.now
     var body: some View {
         SheetFrame(title: "Blood pressure", done: "Save", canDone: up > low, action: save) {
             HStack(spacing: 0) { wheel("Upper number", $up, 70...230); Text("over").font(.title3).foregroundStyle(Ink.sub); wheel("Lower number", $low, 40...140) }.background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous))

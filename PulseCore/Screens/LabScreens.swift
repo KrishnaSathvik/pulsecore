@@ -99,7 +99,8 @@ struct LabView: View {
 struct LabReportView: View {
     @Environment(AppModel.self) private var m
     let id: UUID
-    @State private var sure = false, file: URL?
+    @State private var sure = false
+    @State private var file: URL?
     var body: some View {
         let w = m.words
         PlainPage(title: "Report", wash: .labs) {
@@ -161,7 +162,10 @@ struct AddLabView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
     @State private var photo: PhotosPickerItem?
-    @State private var files = false, scan = false, busy = false, problem: String?
+    @State private var files = false
+    @State private var scan = false
+    @State private var busy = false
+    @State private var problem: String?
     @State private var draft: LabDraft?
     var body: some View {
         NavigationStack {
@@ -294,7 +298,12 @@ struct CheckLabs: View {
 struct EditLab: View {
     @Environment(\.dismiss) private var dismiss
     let value: LabValue?, save: (LabValue) -> Void
-    @State private var marker = "chol", name = "", number = "", unit = "", low = "", high = ""
+    @State private var marker = "chol"
+    @State private var name = ""
+    @State private var number = ""
+    @State private var unit = ""
+    @State private var low = ""
+    @State private var high = ""
     var body: some View {
         SheetFrame(title: value == nil ? "Add a result" : "Fix this result", done: "Done", canDone: num(number) != nil && (marker != "other" || !name.isEmpty), action: go) {
             Group_(note: "Copy the range from the report. Leave a side empty if there is none.") {
