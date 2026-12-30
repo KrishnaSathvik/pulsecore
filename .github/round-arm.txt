@@ -1,1 +1,1 @@
-ui:WidgetTests/testWorkoutOnTheLockScreen ui:FirstOpenTests/testRealHealthData ui:FirstOpenTests/testHealthPartly
+tall-light:energy tall-dark:energy tall-big:energy ui:WidgetTests/testWorkoutOnTheLockScreen ui:FirstOpenTests/testRealHealthData ui:FirstOpenTests/testHealthPartly

@@ -437,8 +437,8 @@ struct FeltAndSeen: View {
                 PointMark(x: .value("You", d.felt), y: .value("Day", n)).symbol(.diamond).symbolSize(120).foregroundStyle(Ink.said)
             }
         }
-        .chartXScale(domain: 0...10)
-        .chartXAxis { AxisMarks(values: [0, 5, 10]) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.index == 2 ? .topTrailing : .top) { Text(["Calm", "Medium", "Very tense"][v.index]).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } }
+        .chartXScale(domain: 0.0...10.0, range: .plotDimension(startPadding: 10, endPadding: 10))
+        .chartXAxis { AxisMarks(values: [0.0, 5.0, 10.0]) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.index == 2 ? .topTrailing : .top) { Text(["Calm", "Medium", "Very tense"][v.index]).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } }
         .chartYScale(domain: rows(days.count))
         .chartYAxis { AxisMarks(position: .leading, values: days.indices.map { -Double($0) }) { v in AxisValueLabel { if days.indices.contains(v.index) { RowName(day: days[v.index].day, on: days[v.index].day == gap?.day, words: words) } } } }
         .frame(height: CGFloat(days.count) * 28 + 28)
