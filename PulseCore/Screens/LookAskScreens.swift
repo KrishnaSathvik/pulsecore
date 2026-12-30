@@ -191,12 +191,14 @@ struct AskView: View {
     private func ask(_ q: String) {
         let q = q.trimmingCharacters(in: .whitespacesAndNewlines); guard !q.isEmpty else { return }
         text = ""; typing = false
-        let a = m.a, first = a.ask(q), ai = m.records.settings.useAppleModel && Rephrase.available
-        guard ai else { items.append(.init(q: q, a: first)); return }
+        let a = m.a, ai = m.records.settings.useAppleModel && Rephrase.available
         thinking = true
         Task {
+            // Some questions look through every pattern, so the answer is worked out away from the screen.
+            let first = await Task.detached(priority: .userInitiated) { a.ask(q) }.value
+            guard ai else { items.append(.init(q: q, a: first)); thinking = false; return }
             var r = first
-            if first.basis.isEmpty, first.go == nil, first.title.hasPrefix("I can’t answer"), let k = await Rephrase.closest(q, Analysis.starterQuestions) { r = a.ask(k) }
+            if first.basis.isEmpty, first.go == nil, first.title.hasPrefix("I can’t answer"), let k = await Rephrase.closest(q, Analysis.starterQuestions) { r = await Task.detached(priority: .userInitiated) { a.ask(k) }.value }
             items.append(.init(q: q, a: r)); thinking = false
             let id = items.last!.id
             if let t = await Rephrase.friendlier(r, to: q), let i = items.firstIndex(where: { $0.id == id }) { items[i].warm = t }
