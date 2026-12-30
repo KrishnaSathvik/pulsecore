@@ -326,7 +326,7 @@ struct DayBars: View {
         .frame(height: 170).drawnText().accessibilityElement(children: .ignore).accessibilityLabel(spoken)
     }
     private func name(_ n: Int, _ many: Bool) -> some View {
-        Text(many ? words.date(Day(n)) : words.shortWeekday(Day(n))).font(.caption.weight(.medium)).foregroundStyle(onField ? tone.ink.opacity(0.86) : Ink.axis).fixedSize()
+        Text(many ? words.date(Day(n)) : words.shortWeekday(Day(n))).font(.caption.weight(.medium)).foregroundStyle(onField ? tone.ink.opacity(0.86) : Ink.axis).fixedSize().frame(width: 1)
     }
     private func fill(_ b: B) -> AnyShapeStyle {
         onField ? AnyShapeStyle(tone.ink.opacity(b.day == today ? 0.55 : 0.95)) : AnyShapeStyle(LinearGradient(colors: [tone.soft, tone.mark], startPoint: .top, endPoint: .bottom))
