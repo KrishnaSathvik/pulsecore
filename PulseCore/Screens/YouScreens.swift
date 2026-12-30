@@ -12,11 +12,10 @@ struct YouView: View {
             }
             Group_ {
                 link(.about, "person.fill", Tone.recovery, "About you", r.profile.age(m.today).map { "\($0) years old" } ?? "Age, height, sleep")
-                link(.follows, "square.grid.2x2.fill", .movement, "What you follow", w.count(r.settings.follows.count, "subject"))
-                Toggle(isOn: Binding { r.settings.showNumbers } set: { v in m.change { $0.settings.showNumbers = v } }) { Row(icon: "number", tint: Tone.pattern.text, title: "Show scores", detail: r.settings.showNumbers ? "Words and numbers" : "Only words") { EmptyView() } }.tint(Tone.recovery.mark).accessibilityIdentifier("showScores")
+                link(.follows, "square.grid.2x2.fill", .movement, "Choose what you see", "Add or hide parts of the app")
+                Toggle(isOn: Binding { r.settings.showNumbers } set: { v in m.change { $0.settings.showNumbers = v } }) { Row(icon: "number", tint: Tone.pattern.text, title: "Show scores", detail: r.settings.showNumbers ? "Recovery has a number from 1 to 99" : "Recovery is told in words only") { EmptyView() } }.tint(Tone.recovery.mark).accessibilityIdentifier("showScores")
             }
             Group_ {
-                link(.goals, "target", .training, "Goals", r.goals.isEmpty ? "Only if you want one" : w.count(r.goals.count, "goal"))
                 link(.breaks, "leaf.fill", .recovery, "Take a break", r.onBreak(m.today).map { $0.to.map { "Until \(w.date($0))" } ?? "On a break now" } ?? "For an illness, a trip or a rest")
                 link(.reminders, "bell.fill", .energy, "Reminders", r.settings.reminders.any ? "On" : "All off")
             }
@@ -24,7 +23,6 @@ struct YouView: View {
                 link(.health, "heart.text.square.fill", .heart, "Apple Health", m.isExample ? "Not used in the example" : m.data.readAt.map { "Last read \(w.when(Day($0, m.calendar), today: m.today).lowercased() == "today" ? "today at " + w.time($0) : w.when(Day($0, m.calendar), today: m.today))" } ?? "Nothing read yet")
                 link(.privacy, "lock.fill", .labs, "Privacy and your data", "Lock, save a copy, delete")
                 link(.how, "questionmark.circle.fill", .pattern, "How it works", "Where each result comes from")
-                link(.advanced, "waveform.path.ecg.rectangle.fill", .heart, "Advanced data", "The technical numbers")
             }
             if !m.isExample { Button("See an example") { Task { m.sheet = nil; await m.showExample() } }.buttonStyle(QuietButton()).accessibilityIdentifier("seeExample") }
             Text("PulseCore is not a medical device. It can’t find or rule out an illness. If something feels wrong, talk to a doctor.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
@@ -55,7 +53,7 @@ struct AboutView: View {
 struct FollowsView: View {
     @Environment(AppModel.self) private var m
     var body: some View {
-        PlainPage(title: "What you follow") {
+        PlainPage(title: "Choose what you see") {
             Text("Turn off what you don’t care about. It disappears from the app, and your data stays.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
             ForEach([false, true], id: \.self) { opt in
                 Group_(title: opt ? "Only if you want it" : "The basics") { ForEach(Topic.allCases.filter { $0.optional == opt }) { t in
@@ -202,7 +200,7 @@ struct HealthView: View {
         let a = m.a, t = a.today, r = days(t - 29, t), f = m.records.settings.follows
         var o: [(String, String, Tone, [Bool])] = []
         if f.contains(.sleep) { o.append(("Sleep", "moon.stars.fill", .sleep, r.map { a.sleep[$0] != nil })) }
-        if f.contains(.heart) { o.append(("Heart rate", "heart.fill", .heart, r.map { d.heart[$0].map { $0.coverage > 0.05 } ?? false })); o.append(("Night signs", "waveform.path.ecg", .recovery, r.map { d[.variation, $0] != nil || d[.breathing, $0] != nil })) }
+        if f.contains(.heart) { o.append(("Heart rate", "heart.fill", .heart, r.map { d.heart[$0].map { $0.coverage > 0.05 } ?? false })); o.append(("Recovery", "leaf.fill", .recovery, r.map { d[.variation, $0] != nil || d[.breathing, $0] != nil })) }
         if f.contains(.movement) { o.append(("Steps", "figure.walk", .movement, r.map { d[.steps, $0] != nil })) }
         if f.contains(.training) { o.append(("Workouts", "figure.run", .training, r.map { !a.workouts(on: $0).isEmpty })) }
         if f.contains(.weight) { o.append(("Weight", "scalemass.fill", .weight, r.map { d[.weight, $0] != nil })) }
@@ -264,35 +262,6 @@ nonisolated enum Copy {
     }
 }
 
-// MARK: Advanced
-
-struct AdvancedView: View {
-    @Environment(AppModel.self) private var m
-    var body: some View {
-        let a = m.a, w = a.words, t = a.today, b = a.data.beats.last, v = b.flatMap { Variation(gaps: $0.gaps) }, clean = b.map { $0.gaps.filter { $0 >= 300 && $0 <= 2000 } } ?? []
-        PlainPage(title: "Advanced data") {
-            Text("For people who like the technical names. The rest of the app never needs them.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
-            if let b, let v {
-                Card(tone: .heart, icon: "circle.grid.cross.fill", label: "Poincaré plot, \(w.date(Day(b.at, a.calendar))) at \(w.time(b.at))", title: "Each gap between beats next to the one before", note: "SD1 is the width of the cloud, SD2 its length.") {
-                    Chart { ForEach(Array(zip(clean, clean.dropFirst()).enumerated()), id: \.offset) { _, p in PointMark(x: .value("This gap (ms)", p.0), y: .value("Next gap (ms)", p.1)).symbolSize(34).foregroundStyle(Tone.heart.mark.opacity(0.55)) } }
-                        .chartXScale(domain: .automatic(includesZero: false)).chartYScale(domain: .automatic(includesZero: false)).chartXAxisLabel("RR n (ms)").chartYAxisLabel("RR n+1 (ms)").frame(height: 260)
-                }
-                Group_(title: "Heart rate variability", note: "From \(v.count) beats. \(v.dropped) left out as misread. Short recordings by a watch, so compare only with your own.") {
-                    line("RMSSD", w.number(v.rmssd, 1) + " ms"); line("ln RMSSD", w.number(v.lnRmssd, 2)); line("SDNN", w.number(v.sdnn, 1) + " ms"); line("pNN50", w.number(v.pnn50, 1) + "%"); line("SD1, SD2", "\(w.number(v.sd1, 1)), \(w.number(v.sd2, 1)) ms"); line("Mean RR", w.number(v.meanGap) + " ms"); line("Coefficient of variation", w.number(v.coefficient, 1) + "%")
-                }
-            } else { NotYet(title: "No beat-to-beat data", text: "Apple Watch saves it with some of its readings. It appears here on its own.", icon: "waveform.path.ecg") }
-            let g = a.sleep.regularity(upTo: t), rh = a.sleep.rhythm(upTo: t)
-            Group_(title: "Sleep timing", note: "Over the last 28 nights.") {
-                line("Sleep regularity index", g.map { w.number($0) } ?? "Not enough nights"); line("Social jetlag", rh?.weekendShift.map { w.hm(abs($0)) } ?? "Not enough nights"); line("Chronotype (MSFsc)", rh?.bodyClock.map { w.pastNoon($0) } ?? "Not enough nights")
-            }
-            let d = days(t - 42, t).map { a.dailyLoad[$0] ?? 0 }
-            if d.contains(where: { $0 > 0 }) { let s = Stats.movingAverage(d, days: 7).last ?? 0, l = Stats.movingAverage(d, days: 28).last ?? 0; Group_(title: "Training load", note: "Banister TRIMP with moving averages. The ratio describes a change, it does not predict injury.") { line("Acute, 7 days", w.number(s, 1)); line("Chronic, 28 days", w.number(l, 1)); line("Ratio", l > 0 ? w.number(s / l, 2) : "None"); line("Monotony", Training.monotony(Array(d.suffix(7))).map { w.number($0, 2) } ?? "None"); line("Highest heart rate used", "\(w.number(a.limits.top)) bpm") } }
-            Group_(title: "What Apple calls it") { line("Heartbeat variation", "SDNN"); line("Fitness", "Cardio fitness, VO2 max"); line("Light sleep", "Core sleep"); line("Heart recording", "ECG") }
-        }
-    }
-    private func line(_ t: String, _ v: String) -> some View { Row(title: t) { Text(v).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.main).multilineTextAlignment(.trailing) }.accessibilityElement(children: .combine) }
-}
-
 // MARK: How it works
 
 struct HowView: View {
@@ -303,8 +272,8 @@ struct HowView: View {
         ("waveform", .energy, "Stress", "How much faster your heart beats while you sit still, next to your own calm hours. Workouts and walking are left out. It can’t tell worry from coffee or joy."),
         ("figure.run", .training, "Training", "Easy, steady, hard and very hard come from your heart rate, between your resting and your highest. Without a heart rate, how hard it felt is used."),
         ("ruler.fill", .pattern, "Your usual", "The middle 8 of 10 of your own recent days. Breaks are left out. PulseCore never compares you with other people."),
-        ("sparkle.magnifyingglass", .pattern, "Patterns", "Compares days with and without a habit, after taking out what the day of the week explains. A link is only shown if pure chance would rarely give it. It still isn’t proof."),
-        ("flask.fill", .pattern, "Tests", "Days are picked at random. Only days that went to plan are compared."),
+        ("sparkle.magnifyingglass", .pattern, "Patterns", "Compares days with and without a habit, and allows for weekdays and weekends being different. A link is shown only if it is unlikely to be luck. It still isn’t proof."),
+        ("flask.fill", .pattern, "Try it for 2 weeks", "Days are picked at random. Only days that went to plan are compared."),
         ("circle.dotted", .cycle, "Cycle", "Counted from your last six cycles. The more they vary, the wider the range of days."),
         ("testtube.2", .labs, "Lab results", "The numbers and the ranges are your lab’s own. PulseCore only shows where you are in them and how they change.")
     ]

@@ -20,6 +20,8 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
     var tab = Tab_.today
     var paths: [Tab_: [Route]] = [:]
     var sheet: Sheet?
+    /// An Apple Watch belongs to this iPhone, even if it has not recorded anything yet.
+    var watchPaired = false
     /// Said once at the bottom of the screen after something was saved.
     var toast: String?
 
@@ -43,6 +45,17 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
     var showNumbers: Bool { records.settings.showNumbers }
     /// While someone is pregnant, comparing nights with "usual" only worries them.
     var expecting: Bool { records.follows(.pregnancy) && records.pregnancy.map { $0.born == nil } ?? false }
+    /// What Apple Health can answer for this person. The first day and Today are built around it.
+    enum Have: Equatable { case ready, nights(Int), newWatch, phone, nothing }
+    var have: Have {
+        let n = a.nightsSoFar
+        if n >= Usual.need { return .ready }
+        if n > 0 { return .nights(n) }
+        if data.isEmpty { return .nothing }
+        return watchPaired || a.data.latest(.restingHeart, upTo: today).map { today - $0.day < 30 } ?? false || a.data.heart[today]?.high.contains { $0 > 0 } ?? false ? .newWatch : .phone
+    }
+    func tip(_ id: String) -> Bool { !(records.settings.tipsSeen?.contains(id) ?? false) }
+    func closeTip(_ id: String) { change { $0.settings.tipsSeen = ($0.settings.tipsSeen ?? []).union([id]) } }
     var isEvening: Bool { calendar.component(.hour, from: now) >= 18 }
 
     // MARK: Opening
@@ -86,11 +99,32 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
 
     // MARK: Start
 
+    func meetWatch() { if fixedNow == nil { watch.start() } }
+    func askHealth(_ t: Set<Topic>) async {
+        #if DEBUG
+        if Launch.pretend != nil { return }
+        #endif
+        if HealthReader.available { try? await health.ask(t) }
+    }
+    func canAskHealth() async -> Bool {
+        #if DEBUG
+        if Launch.pretend != nil { return false }
+        #endif
+        return HealthReader.available ? await health.shouldAsk(records.settings.follows) : false
+    }
+    func healthProfile() async -> Profile {
+        #if DEBUG
+        if let k = Launch.pretend { var p = Profile(); if k == "full" { p.birthYear = today.year - 35; p.sex = .female; p.height = 168 }; return p }
+        #endif
+        return HealthReader.available ? await health.profile() : Profile()
+    }
     func finishStart(_ r: Records) async {
         records = r; save(); await refresh(); phase = .ready; startServices()
         await readHealth()
     }
     #if DEBUG
+    /// Straight to the first day of someone whose Apple Health holds `k`, for pictures.
+    func stand(in k: String) async { data = Launch.data(k, now, calendar); watchPaired = k == "newwatch"; await refresh(); phase = .ready }
     private static var made: [String: (Dataset, Records)] = [:]
     #endif
     func showExample(_ kind: Example.Kind = .everyday, adjust: (inout Records) -> Void = { _ in }) async {
@@ -147,6 +181,9 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
     // MARK: Apple Health
 
     func readHealth(quiet: Bool = false) async {
+        #if DEBUG
+        if let k = Launch.pretend, !isExample { if data.isEmpty { data = Launch.data(k, now, calendar); watchPaired = k != "phone" && k != "refused"; await refresh() }; return }
+        #endif
         guard !isExample, HealthReader.available, importing == .idle || importing == .failed else { return }
         let first = data.isEmpty, old = data
         if first, !quiet { importing = .reading(0, "Reading Apple Health") }

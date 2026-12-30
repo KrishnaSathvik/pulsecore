@@ -1,1 +1,1 @@
-ui:FirstOpenTests
+ui:WalkTests

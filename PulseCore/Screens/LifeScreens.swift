@@ -71,14 +71,14 @@ struct FoodView: View {
         SubjectPage(tone: .food, title: "Food and drinks") {
             DayStepper(day: Binding { d } set: { day = $0 }, ink: .white) { w.when($0, today: t) }.padding(.bottom, 8)
             if let k = kcal {
-                HeroNumber(value: w.number(k), unit: "kcal eaten")
+                HeroNumber(value: w.number(k), unit: "calories eaten")
                 HeroText(tot > 0 ? "What it was made of:" : "No detail on what it was made of.")
                 if tot > 0 { SplitBar(parts: [.init(name: "Protein", amount: "\(w.number(p)) g", share: 4 * p / tot, color: Color(hex: 0xFFE07A)), .init(name: "Carbs", amount: "\(w.number(c)) g", share: 4 * c / tot, color: Color(hex: 0xCBE58B)), .init(name: "Fat", amount: "\(w.number(f)) g", share: 9 * f / tot, color: Color(hex: 0xFFB08A))]).padding(.top, 18) }
             } else { HeroTitle("Nothing written down"); HeroText("Food apps that save to Apple Health show up here. Or add a rough number yourself.") }
             Button("Add food or a drink") { m.sheet = .addFood }.buttonStyle(FieldButton()).padding(.top, 20)
         } cards: {
             let e = wk.compactMap { a.data[.energyIn, $0] }
-            if e.count >= 3 { Card(tone: .food, icon: "chart.bar.fill", label: "Last 7 days", title: "About \(w.number((Stats.mean(e) / 10).rounded() * 10)) kcal a day", note: "Days without an entry stay empty. They don’t count as zero.") { DayBars(bars: wk.map { .init(day: $0, value: a.data[.energyIn, $0]) }, tone: .food, words: w, low: nil, high: nil, today: t) { w.number($0) } } }
+            if e.count >= 3 { Card(tone: .food, icon: "chart.bar.fill", label: "Last 7 days", title: "About \(w.number((Stats.mean(e) / 10).rounded() * 10)) calories a day", note: "Days without an entry stay empty. They don’t count as zero.") { DayBars(bars: wk.map { .init(day: $0, value: a.data[.energyIn, $0]) }, tone: .food, words: w, low: nil, high: nil, today: t) { w.number($0) } } }
             let fib = wk.compactMap { a.data[.fiber, $0] }; if fib.count >= 3 { let x = Stats.mean(fib); Card(tone: .food, icon: "leaf.fill", label: "Fiber", title: "\(w.number(x)) g a day", note: "US guidance is about 25 g a day for most women and 38 g for most men. Beans, oats, berries and vegetables add the most.") { RangeBar(low: 25, high: 38, value: x, tone: .food, span: 0...50) } }
             let wa = a.data[.water, d], ca = a.data[.caffeine, d], al = a.data[.alcohol, d]
             Group_(title: "Drinks, \(w.when(d, today: t).lowercased() == "today" || w.when(d, today: t) == "Yesterday" ? w.when(d, today: t).lowercased() : w.when(d, today: t))") {
@@ -99,7 +99,7 @@ struct AddFoodView: View {
     @State private var at = Clock.now
     static let kinds: [Metric] = [.water, .caffeine, .alcohol, .energyIn, .protein, .carbs, .fat, .fiber]
     static func name(_ k: Metric) -> String { switch k { case .water: "Water"; case .caffeine: "Caffeine"; case .alcohol: "Alcohol"; case .energyIn: "Calories"; case .protein: "Protein"; case .carbs: "Carbs"; case .fat: "Fat"; case .fiber: "Fiber"; default: "" } }
-    static func amount(_ k: Metric, _ v: Double, _ w: Words) -> String { switch k { case .water: w.water(v); case .caffeine: "\(w.number(v)) mg"; case .alcohol: w.count(Int(v), "drink"); case .energyIn: "\(w.number(v)) kcal"; default: "\(w.number(v)) g" } }
+    static func amount(_ k: Metric, _ v: Double, _ w: Words) -> String { switch k { case .water: w.water(v); case .caffeine: "\(w.number(v)) mg"; case .alcohol: w.count(Int(v), "drink"); case .energyIn: "\(w.number(v)) calories"; default: "\(w.number(v)) g" } }
     private var quick: [(String, Double)] {
         let us = !m.words.metric
         switch kind { case .water: return us ? [("8 oz", 236.6), ("12 oz", 354.9), ("16 oz", 473.2), ("24 oz", 709.8)] : [("200 ml", 200), ("300 ml", 300), ("500 ml", 500), ("750 ml", 750)]
@@ -119,7 +119,7 @@ struct AddFoodView: View {
             }
         }
     }
-    private var unit: String { switch kind { case .water: m.words.metric ? "ml" : "oz"; case .caffeine: "mg"; case .alcohol: "drinks"; case .energyIn: "kcal"; default: "g" } }
+    private var unit: String { switch kind { case .water: m.words.metric ? "ml" : "oz"; case .caffeine: "mg"; case .alcohol: "drinks"; case .energyIn: "calories"; default: "g" } }
     private var typed: Double? { Double(text.replacingOccurrences(of: ",", with: ".")).flatMap { $0 > 0 && $0 < 20_000 ? (kind == .water && !m.words.metric ? $0 * 29.5735 : $0) : nil } }
     private func save(_ v: Double) { m.write(kind, v, at); m.say("\(Self.name(kind)) added"); dismiss() }
 }
@@ -222,7 +222,7 @@ struct PregnancyView: View {
                 if p.born == nil {
                     let h = a.data.series(.restingHeart, t - 200, t); if h.count >= 60 { let o = Stats.mean(h.prefix(20).map(\.value)), n = Stats.mean(h.suffix(14).map(\.value)); Card(tone: .heart, icon: "heart.fill", label: "Resting heart rate", title: n - o >= 2 ? "\(w.number(n - o)) beats higher than at the start" : "About the same as at the start", note: "Your heart moves more blood in these months, so it is expected to beat faster.") { Spark(values: stride(from: 0, to: h.count, by: 5).map { i in Stats.mean(h[i..<min(h.count, i + 5)].map(\.value)) }, tone: .heart).frame(height: 64) } }
                     let s = a.sleep.recent(14, upTo: t); if s.count >= 7 { Card(tone: .sleep, icon: "moon.stars.fill", label: "Sleep, last 2 weeks", title: "\(w.hm(Stats.mean(s.map(\.asleep)))) a night, awake \(w.hm(Stats.mean(s.map { $0.main.awake })))", note: "Waking more often is common in the last months.", to: .sleep(t)) { EmptyView() } }
-                    Card(tone: .pregnancy, icon: "pause.circle.fill", label: "What is switched off", title: "Recovery, stress and unusual signs are paused", note: "Your heart and temperature change on purpose now. Scores made for other times would only worry you.") { EmptyView() }
+                    Card(tone: .pregnancy, icon: "pause.circle.fill", label: "What is switched off", title: "Recovery and stress are paused, and so are warnings", note: "Your heart and temperature change on purpose now. Scores made for other times would only worry you.") { EmptyView() }
                 } else {
                     Card(tone: .pregnancy, icon: "arrow.clockwise.circle.fill", label: "A fresh start", title: "Your usual ranges start again from the birth", note: "They need about two months to settle. Until then, PulseCore says less and compares nothing with before.") { EmptyView() }
                     Card(tone: .pregnancy, icon: "bubble.left.and.text.bubble.right.fill", label: "How you feel", title: "Low mood after birth is common, and help works", note: "If you feel low, very worried or not like yourself for two weeks or more, tell your doctor or midwife. In the US you can call or text 1-833-852-6262, the National Maternal Mental Health Hotline, at any hour.") { EmptyView() }

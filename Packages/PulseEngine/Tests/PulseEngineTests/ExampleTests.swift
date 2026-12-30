@@ -38,6 +38,6 @@ final class ExampleTests: XCTestCase {
     }
     func testTheEverydayMorningIsInTheUsualRange() {
         let now = DateComponents(calendar: .current, year: 2026, month: 12, day: 30, hour: 7, minute: 24).date!, (d, r) = Example.make(now: now, calendar: .current), a = Analysis(data: d, records: r, calendar: .current, now: now)
-        XCTAssertEqual(a.words.signsTitle(a.signs(a.today)), "All five were in your usual range")
+        XCTAssertEqual(a.words.signsTitle(a.signs(a.today)), "Everything was in your usual range")
     }
 }

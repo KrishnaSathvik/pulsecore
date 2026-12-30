@@ -5,7 +5,7 @@ enum Tab_: String, Hashable { case today, body, training, journal, ask }
 
 /// Every screen that can be opened from somewhere else.
 enum Route: Hashable {
-    case recovery(Day), signs(Day), unusual(Day)
+    case recovery(Day), unusual(Day)
     case sleep(Day), sleepTime, tonight
     case heart(Day), variation, recordings, recording(UUID), pressure
     case energy(Day), stressDay(Day)
@@ -15,7 +15,7 @@ enum Route: Hashable {
     case labs, lab(String), labReport(UUID)
     case day(Day), habits, patterns, pattern(String), trials, trial(UUID)
     case lookBack, years
-    case about, follows, goals, breaks, reminders, health, privacy, advanced, how
+    case about, follows, goals, breaks, reminders, health, privacy, how
 }
 
 /// Things that come up over the current screen because they start and end something.

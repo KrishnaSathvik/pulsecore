@@ -105,13 +105,15 @@ public struct Words: Sendable {
     }
     public func partValue(_ p: RecoveryPart) -> String {
         switch p.kind {
-        case .variation: number(p.value) + " ms"; case .heart: number(p.value) + " bpm"; case .sleep: hm(p.value)
-        case .load: p.value < 0.75 ? "Lighter" : p.value <= 1.25 ? "Usual" : "More"
+        case .variation: place(p.value, p.low, p.high); case .heart: number(p.value) + " bpm"; case .sleep: hm(p.value)
+        case .load: p.value < 0.75 ? "Less than usual" : p.value <= 1.25 ? "Usual" : "More than usual"
         case .breathing: number(p.value, 1) + " a minute"; case .temperature: warmer(p.value - (p.low + p.high) / 2)
         }
     }
+    /// For a measurement whose own number means nothing to anyone.
+    public func place(_ v: Double, _ low: Double, _ high: Double) -> String { v < low ? "Lower than usual" : v > high ? "Higher than usual" : "Usual" }
     /// What this part did, in words.
-    public func partEffect(_ p: RecoveryPart) -> String { p.points >= 1.5 ? "Helped" : p.points <= -1.5 ? "Held you back" : "About usual" }
+    public func partEffect(_ p: RecoveryPart) -> String { p.points >= 1.5 ? "Raised it" : p.points <= -1.5 ? "Lowered it" : "About usual" }
 
     // Usual ranges
 
@@ -131,21 +133,21 @@ public struct Words: Sendable {
     public func signName(_ s: Sign) -> String { switch s { case .restingHeart: "Resting heart rate"; case .variation: "Heartbeat variation"; case .breathing: "Breathing"; case .wristTemp: "Wrist temperature"; case .oxygen: "Blood oxygen" } }
     public func signShort(_ s: Sign) -> String { switch s { case .restingHeart: "Resting\nheart"; case .variation: "Heartbeat\nvariation"; case .breathing: "Breaths\na minute"; case .wristTemp: "Wrist\ntemp."; case .oxygen: "Blood\noxygen" } }
     public func signValue(_ r: SignReading) -> String {
-        switch r.sign { case .restingHeart: number(r.value); case .variation: number(r.value) + " ms"; case .breathing: number(r.value, 1); case .wristTemp: warmer(r.value - r.usual.middle); case .oxygen: number(r.value) + "%" }
+        switch r.sign { case .restingHeart: number(r.value); case .variation: r.inside ? "Usual" : r.distance > 0 ? "Higher" : "Lower"; case .breathing: number(r.value, 1); case .wristTemp: warmer(r.value - r.usual.middle); case .oxygen: number(r.value) + "%" }
     }
     public func signLong(_ r: SignReading) -> String {
-        switch r.sign { case .restingHeart: number(r.value) + " beats a minute"; case .variation: number(r.value) + " ms"; case .breathing: number(r.value, 1) + " breaths a minute"; case .wristTemp: warmer(r.value - r.usual.middle) + " from your usual"; case .oxygen: number(r.value) + "%" }
+        switch r.sign { case .restingHeart: number(r.value) + " beats a minute"; case .variation: r.inside ? "Usual" : r.distance > 0 ? "Higher than usual" : "Lower than usual"; case .breathing: number(r.value, 1) + " breaths a minute"; case .wristTemp: warmer(r.value - r.usual.middle) + " from your usual"; case .oxygen: number(r.value) + "%" }
     }
     public func signsTitle(_ r: [SignReading]) -> String {
         let out = r.filter { !$0.inside }
-        if r.isEmpty { return "Nothing recorded overnight" }
-        if out.isEmpty { return ["", "It was in your usual range", "Both were in your usual range", "All three were in your usual range", "All four were in your usual range", "All five were in your usual range"][min(5, r.count)] }
+        if r.isEmpty { return "Nothing recorded last night" }
+        if out.isEmpty { return "Everything was in your usual range" }
         if out.count == 1 { return "\(signName(out[0].sign)) was \(out[0].distance > 0 ? "higher" : "lower") than usual" }
-        return "\(["", "", "Two", "Three", "Four", "Five"][min(5, out.count)]) were outside your usual range"
+        return "\(["", "", "Two", "Three", "Four", "Five"][min(5, out.count)]) things were outside your usual"
     }
     public func unusualTitle(_ u: Unusual) -> String {
         switch u.kind {
-        case .several: return "\(["", "", "Two", "Three", "Four", "Five"][min(5, u.signs.count)]) signs are different from your usual"
+        case .several: return "\(["", "", "Two", "Three", "Four", "Five"][min(5, u.signs.count)]) things were different last night"
         case .lasting: return "\(signName(u.signs[0].sign)) has been \(u.signs[0].distance > 0 ? "higher" : "lower") for \(u.nights) nights"
         case .one: return "\(signName(u.signs[0].sign)) was much \(u.signs[0].distance > 0 ? "higher" : "lower") than usual"
         }
@@ -188,8 +190,10 @@ public struct Words: Sendable {
     // Training
 
     public func activity(_ a: Activity) -> String {
-        switch a { case .walk: "Walk"; case .run: "Run"; case .hike: "Hike"; case .cycle: "Bike ride"; case .swim: "Swim"; case .strength: "Strength"; case .functional: "Functional training"; case .intervals: "Intervals"; case .yoga: "Yoga"; case .pilates: "Pilates"; case .row: "Rowing"; case .stairs: "Stairs"; case .dance: "Dance"; case .boxing: "Boxing"; case .sport: "Sport"; case .elliptical: "Elliptical"; case .wheelchair: "Wheelchair"; case .other: "Workout" }
+        switch a { case .walk: "Walk"; case .run: "Run"; case .hike: "Hike"; case .cycle: "Bike ride"; case .swim: "Swim"; case .strength: "Strength"; case .functional: "Gym workout"; case .intervals: "Intervals"; case .yoga: "Yoga"; case .pilates: "Pilates"; case .row: "Rowing"; case .stairs: "Stairs"; case .dance: "Dance"; case .boxing: "Boxing"; case .sport: "Sport"; case .elliptical: "Elliptical"; case .wheelchair: "Wheelchair"; case .other: "Workout" }
     }
+    /// In a list of choices "Workout" says nothing next to "Run", so it is called Other there.
+    public func choice(_ a: Activity) -> String { a == .other ? "Other" : activity(a) }
     public func loadTitle(_ b: Training.Balance) -> String { switch b.word { case .lighter: "A lighter week than usual"; case .same: "About as much as usual"; case .more: "More than usual"; case .muchMore: "A lot more than usual" } }
     public func effortTitle(_ e: [Double]) -> String {
         let t = e.reduce(0, +)
@@ -203,9 +207,9 @@ public struct Words: Sendable {
     public func outcomeName(_ o: Outcome) -> String {
         switch o { case .fallAsleep: "Time to fall asleep"; case .sleepLength: "Sleep length"; case .awake: "Time awake at night"; case .deep: "Deep sleep"; case .sleepingHeart: "Heart rate asleep"; case .variation: "Heartbeat variation"; case .recovery: "Recovery"; case .energyFelt: "Energy you felt"; case .moodFelt: "Mood"; case .stressSeen: "Stress" }
     }
-    public func outcomeUnit(_ o: Outcome) -> String { switch o { case .fallAsleep, .awake, .deep: "Minutes"; case .sleepLength: "Hours"; case .sleepingHeart: "Beats a minute"; case .variation: "Milliseconds"; case .recovery: "Recovery"; case .energyFelt, .moodFelt: "Your answer, 1 to 5"; case .stressSeen: "Calm to tense" } }
+    public func outcomeUnit(_ o: Outcome) -> String { switch o { case .fallAsleep, .awake, .deep: "Minutes"; case .sleepLength: "Hours"; case .sleepingHeart: "Beats a minute"; case .variation: "Higher means more variation"; case .recovery: "Recovery"; case .energyFelt, .moodFelt: "Your answer, 1 to 5"; case .stressSeen: "Calm to tense" } }
     public func outcomeValue(_ o: Outcome, _ v: Double) -> String {
-        switch o { case .fallAsleep, .awake, .deep: number(v) + " min"; case .sleepLength: hm(v); case .sleepingHeart: number(v) + " bpm"; case .variation: number(v) + " ms"; case .recovery: number(v); case .energyFelt, .moodFelt: number(v, 1) + " of 5"; case .stressSeen: level(v).lowercased() }
+        switch o { case .fallAsleep, .awake, .deep: number(v) + " min"; case .sleepLength: hm(v); case .sleepingHeart: number(v) + " bpm"; case .variation, .recovery: number(v); case .energyFelt, .moodFelt: number(v, 1) + " of 5"; case .stressSeen: level(v).lowercased() }
     }
     public func change(_ o: Outcome, _ d: Double) -> String {
         let up = d > 0

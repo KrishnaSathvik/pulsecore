@@ -1,1 +1,1 @@
-watch tall-light ui:WalkTests/testWorkoutComesBack ui:WalkTests/testWorkoutCutShort ui:WalkTests/testLiftsComeBack ui:WalkTests/testRealWorkoutComesBack
+tall-light watch ui:FirstOpenTests

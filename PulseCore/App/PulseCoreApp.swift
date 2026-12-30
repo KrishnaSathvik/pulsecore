@@ -118,7 +118,7 @@ struct ScreenFor: View {
     let route: Route
     var body: some View {
         switch route {
-        case .recovery(let d): RecoveryView(day: d); case .signs(let d): SignsView(day: d); case .unusual(let d): UnusualView(day: d)
+        case .recovery(let d): RecoveryView(day: d); case .unusual(let d): UnusualView(day: d)
         case .sleep(let d): SleepView(start: d); case .sleepTime: SleepTimeView(); case .tonight: TonightView()
         case .heart(let d): HeartView(start: d); case .variation: VariationView(); case .recordings: RecordingsView(); case .recording(let i): RecordingView(id: i); case .pressure: PressureView()
         case .energy(let d): EnergyView(day: d); case .stressDay(let d): StressDayView(start: d); case .movement: MovementView()
@@ -127,7 +127,7 @@ struct ScreenFor: View {
         case .labs: LabsView(); case .lab(let i): LabView(marker: i); case .labReport(let i): LabReportView(id: i)
         case .day(let d): DayView(day: d); case .habits: HabitsView(); case .patterns: PatternsView(); case .pattern(let i): PatternView(id: i); case .trials: TrialsView(); case .trial(let i): TrialView(id: i)
         case .lookBack: LookBackView(); case .years: YearsView()
-        case .about: AboutView(); case .follows: FollowsView(); case .goals: GoalsView(); case .breaks: BreaksView(); case .reminders: RemindersView(); case .health: HealthView(); case .privacy: PrivacyView(); case .advanced: AdvancedView(); case .how: HowView()
+        case .about: AboutView(); case .follows: FollowsView(); case .goals: GoalsView(); case .breaks: BreaksView(); case .reminders: RemindersView(); case .health: HealthView(); case .privacy: PrivacyView(); case .how: HowView()
         }
     }
 }

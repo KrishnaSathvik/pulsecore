@@ -4,7 +4,7 @@ import PulseEngine
 
 // MARK: Today
 
-/// The last 24 hours as a ring. Longer lines mean a faster heart.
+/// The last 24 hours as a ring: asleep, moving or resting. Only the color carries meaning, and moving stands out a little.
 struct DayRing: View {
     let marks: [Analysis.RingMark], nowMinute: Int
     var body: some View {
@@ -12,10 +12,10 @@ struct DayRing: View {
             let s = min(size.width, size.height) / 304, mid = CGPoint(x: size.width / 2, y: size.height / 2), r0 = 109 * s
             func p(_ r: CGFloat, _ m: Double) -> CGPoint { let a = m / 1440 * 2 * .pi - .pi / 2; return .init(x: mid.x + r * cos(a), y: mid.y + r * sin(a)) }
             for k in marks {
-                let a = Double(k.minute) + 5, v = max(0, k.heart - 48), len = (k.kind == .off ? 3 : 8 + v / 108 * 34) * s
+                let a = Double(k.minute) + 5, len = (k.kind == .off ? 3 : k.kind == .moving ? 30 : 20) * s
                 var l = Path(); l.move(to: p(r0, a)); l.addLine(to: p(r0 + len, a))
                 let (deep, soft): (Color, Color) = switch k.kind { case .asleep: (Ink.asleep, Ink.asleepSoft); case .moving: (Ink.move, Ink.moveSoft); case .resting: (Ink.rest, Ink.restSoft); case .off: (Ink.axis.opacity(0.35), Ink.axis.opacity(0.35)) }
-                c.stroke(l, with: .color(soft.mix(with: deep, by: min(1, v / (k.kind == .moving ? 100 : 30)))), style: .init(lineWidth: 3.3 * s, lineCap: .round))
+                c.stroke(l, with: .linearGradient(.init(colors: [deep, soft]), startPoint: p(r0, a), endPoint: p(r0 + len, a)), style: .init(lineWidth: 3.3 * s, lineCap: .round))
             }
             for (m, t) in [(0.0, "12 AM"), (360, "6 AM"), (720, "12 PM"), (1080, "6 PM")] {
                 c.draw(Text(t).font(.system(size: 11 * s, weight: .semibold)).foregroundStyle(Ink.axis), at: p(r0 - (m.truncatingRemainder(dividingBy: 720) == 0 ? 16 : 23) * s, m))

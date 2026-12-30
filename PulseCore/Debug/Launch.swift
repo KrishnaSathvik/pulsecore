@@ -11,6 +11,21 @@ enum Launch {
     static var question: String?
     static var draft: LabDraft?
 
+    /// First open with made-up data in place of Apple Health: full, learning, newwatch, phone or refused.
+    static let pretend = value("-case")
+    static func data(_ k: String, _ now: Date, _ cal: Calendar) -> Dataset {
+        guard k != "refused" else { return Dataset() }
+        var (d, _) = Example.make(now: now, calendar: cal, kind: k == "learning" ? .newcomer : .everyday)
+        guard k == "phone" || k == "newwatch" else { d.pressure = []; return d }
+        let t = Day(now, cal), phone: Set<Metric> = [.steps, .distance, .flights, .walkingSpeed, .stepLength, .steadiness, .stairsUp, .headphones]
+        d.days = d.days.mapValues { $0.filter { phone.contains($0.key) } }
+        d.sleep = []; d.recordings = []; d.beats = []; d.pressure = []; d.flow = [:]
+        d.workouts = d.workouts.filter { $0.activity == .walk && t - Day($0.start, cal) > 2 }.map { var w = $0; w.heart = []; w.pace = []; w.kcal = nil; w.source = "iPhone"; return w }.suffix(2)
+        d.heart = d.heart.mapValues { var h = $0; h.bins = h.bins.map { _ in 0 }; h.low = h.low.map { _ in 0 }; h.high = h.high.map { _ in 0 }; return h }
+        if k == "newwatch" { d.set(.restingHeart, t, 58); d.workouts = [] }
+        d.sources = [.init(name: "iPhone", device: nil, kinds: ["Steps"], first: t - 400, last: t, count: 9_000)]
+        return d
+    }
     static func model() -> AppModel {
         guard has("-test") else { return AppModel() }
         let store = Store(folder: URL.temporaryDirectory.appending(path: "test-store", directoryHint: .isDirectory))
@@ -46,32 +61,32 @@ struct Shot {
     func go(_ m: AppModel) { before(); m.tab = tab; if let r = route?(m) { m.paths[tab] = [r] }; m.sheet = sheet }
 }
 enum Gallery {
-    static func model(_ s: Shot) async -> AppModel { let m = AppModel(store: Store(folder: URL.temporaryDirectory.appending(path: "tall")), now: Launch.date(s.now)); Launch.question = nil; Launch.draft = nil; await m.showExample(s.kind) { s.adjust(&$0) }; return m }
+    static func model(_ s: Shot) async -> AppModel { let m = AppModel(store: Store(folder: URL.temporaryDirectory.appending(path: "tall")), now: Launch.date(s.now)); Launch.question = nil; Launch.draft = nil; await m.showExample(s.kind) { $0.settings.tipsSeen = ["today", "body", "training", "journal"]; s.adjust(&$0) }; return m }
     static let d = Day(year: 2026, month: 12, day: 30), eve = "2026-12-29T20:40"
     static func workout(_ a: Activity) -> (AppModel) -> Route? { { m in m.a.data.workouts.last { $0.activity == a }.map { .workout($0.id) } } }
     static let all: [Shot] = [
-        Shot(name: "today"), Shot(name: "today-evening", now: eve), Shot(name: "today-learning", kind: .newcomer), Shot(name: "today-unusual", kind: .unusual), Shot(name: "today-words", adjust: { $0.settings.showNumbers = false }),
+        Shot(name: "today"), Shot(name: "today-first-time", adjust: { $0.settings.tipsSeen = nil }), Shot(name: "today-evening", now: eve), Shot(name: "today-learning", kind: .newcomer), Shot(name: "today-unusual", kind: .unusual), Shot(name: "today-words", adjust: { $0.settings.showNumbers = false }),
         Shot(name: "today-break", adjust: { $0.breaks = [.init(reason: .ill, from: d - 1, to: d + 3)] }), Shot(name: "today-pregnant", kind: .pregnant),
-        Shot(name: "recovery", route: { _ in .recovery(d) }), Shot(name: "signs", route: { _ in .signs(d) }), Shot(name: "unusual", kind: .unusual, route: { _ in .unusual(d) }),
-        Shot(name: "body", tab: .body), Shot(name: "body-everything", tab: .body, adjust: { $0.settings.follows.formUnion([.food, .cycle, .pressure, .medicines]) }),
+        Shot(name: "recovery", route: { _ in .recovery(d) }), Shot(name: "unusual", kind: .unusual, route: { _ in .unusual(d) }),
+        Shot(name: "body", tab: .body), Shot(name: "body-first-time", tab: .body, adjust: { $0.settings.tipsSeen = nil }), Shot(name: "body-everything", tab: .body, adjust: { $0.settings.follows.formUnion([.food, .cycle, .pressure, .medicines]) }),
         Shot(name: "sleep", tab: .body, route: { _ in .sleep(d) }), Shot(name: "sleep-over-time", tab: .body, route: { _ in .sleepTime }), Shot(name: "sleep-tonight", now: eve, tab: .body, route: { _ in .tonight }),
         Shot(name: "heart", tab: .body, route: { _ in .heart(d) }), Shot(name: "heartbeat-variation", tab: .body, route: { _ in .variation }), Shot(name: "heart-recordings", tab: .body, route: { _ in .recordings }), Shot(name: "heart-recording", tab: .body, route: { m in m.a.data.recordings.last.map { .recording($0.id) } }),
         Shot(name: "blood-pressure", tab: .body, route: { _ in .pressure }), Shot(name: "add-blood-pressure", tab: .body, sheet: .addPressure),
-        Shot(name: "energy", tab: .body, route: { _ in .energy(d) }), Shot(name: "stress-day", tab: .body, route: { _ in .stressDay(d - 1) }), Shot(name: "breathe", tab: .body, sheet: .breathe), Shot(name: "movement", tab: .body, route: { _ in .movement }), Shot(name: "follow-more", tab: .body, sheet: .follow),
-        Shot(name: "training", tab: .training), Shot(name: "workouts", tab: .training, route: { _ in .workouts }), Shot(name: "workout-run", tab: .training, route: workout(.run)), Shot(name: "workout-strength", tab: .training, route: workout(.strength)),
+        Shot(name: "energy", tab: .body, route: { _ in .energy(d) }), Shot(name: "stress-day", tab: .body, route: { _ in .stressDay(d - 1) }), Shot(name: "breathe", tab: .body, sheet: .breathe), Shot(name: "movement", tab: .body, route: { _ in .movement }), Shot(name: "add-to-body", tab: .body, sheet: .follow),
+        Shot(name: "training", tab: .training), Shot(name: "training-first-time", tab: .training, adjust: { $0.settings.tipsSeen = nil }), Shot(name: "workouts", tab: .training, route: { _ in .workouts }), Shot(name: "workout-run", tab: .training, route: workout(.run)), Shot(name: "workout-strength", tab: .training, route: workout(.strength)),
         Shot(name: "add-workout", tab: .training, sheet: .add), Shot(name: "start-workout", tab: .training, sheet: .start), Shot(name: "past-workout", tab: .training, sheet: .past),
         Shot(name: "strength", tab: .training, route: { _ in .strength }), Shot(name: "exercise", tab: .training, route: { _ in .exercise("squat") }), Shot(name: "lifting", tab: .training, sheet: .lift("Squat day")), Shot(name: "fitness", tab: .training, route: { _ in .fitness }),
         Shot(name: "weight", tab: .body, route: { _ in .weight }), Shot(name: "add-weight", tab: .body, sheet: .addWeight), Shot(name: "food", tab: .body, route: { _ in .food }), Shot(name: "add-food", tab: .body, sheet: .addFood), Shot(name: "cycle", tab: .body, route: { _ in .cycle }),
         Shot(name: "pregnancy", kind: .pregnant, tab: .body, route: { _ in .pregnancy }), Shot(name: "after-birth", kind: .afterBirth, tab: .body, route: { _ in .pregnancy }), Shot(name: "menopause", kind: .menopause, tab: .body, route: { _ in .menopause }), Shot(name: "medicines", tab: .body, route: { _ in .medicines }, adjust: { $0.settings.follows.insert(.medicines) }),
         Shot(name: "labs", tab: .body, route: { _ in .labs }), Shot(name: "lab-result", tab: .body, route: { _ in .lab("ldl") }), Shot(name: "lab-report", tab: .body, route: { m in m.records.labs.last.map { .labReport($0.id) } }), Shot(name: "add-lab", tab: .body, sheet: .addLab),
         Shot(name: "check-lab", tab: .body, sheet: .addLab, before: { let r = LabReader.read(LabDraft.sample); Launch.draft = .init(day: r.day ?? d, lab: r.lab ?? "", rows: r.found.map { .init(value: $0.value, line: $0.line) }) }),
-        Shot(name: "journal", tab: .journal), Shot(name: "check-in", now: eve, tab: .journal, sheet: .checkIn(d - 1)), Shot(name: "day", tab: .journal, route: { _ in .day(d - 1) }), Shot(name: "habits", tab: .journal, route: { _ in .habits }),
-        Shot(name: "patterns", tab: .journal, route: { _ in .patterns }), Shot(name: "pattern", tab: .journal, route: { _ in .pattern("walk|fallAsleep") }), Shot(name: "tests", tab: .journal, route: { _ in .trials }), Shot(name: "test-running", tab: .journal, route: { m in m.records.trials.last.map { .trial($0.id) } }), Shot(name: "test-result", tab: .journal, route: { m in m.records.trials.first.map { .trial($0.id) } }),
-        Shot(name: "new-test", tab: .journal, sheet: .newTrial("read", .sleepLength), adjust: { $0.trials.removeLast() }),
+        Shot(name: "journal", tab: .journal), Shot(name: "journal-first-time", tab: .journal, adjust: { $0.settings.tipsSeen = nil }), Shot(name: "check-in", now: eve, tab: .journal, sheet: .checkIn(d - 1)), Shot(name: "day", tab: .journal, route: { _ in .day(d - 1) }), Shot(name: "edit-check-in", tab: .journal, route: { _ in .habits }),
+        Shot(name: "patterns", tab: .journal, route: { _ in .patterns }), Shot(name: "pattern", tab: .journal, route: { _ in .pattern("walk|fallAsleep") }), Shot(name: "try-it", tab: .journal, route: { _ in .trials }), Shot(name: "trying-it", tab: .journal, route: { m in m.records.trials.last.map { .trial($0.id) } }), Shot(name: "what-you-found", tab: .journal, route: { m in m.records.trials.first.map { .trial($0.id) } }),
+        Shot(name: "try-something", tab: .journal, sheet: .newTrial("read", .sleepLength), adjust: { $0.trials.removeLast() }),
         Shot(name: "look-back-week", tab: .body, route: { _ in .lookBack }), Shot(name: "over-the-years", tab: .body, route: { _ in .years }),
         Shot(name: "ask", tab: .ask), Shot(name: "ask-answer", tab: .ask, before: { Launch.question = "Why is my recovery like this?" }),
-        Shot(name: "you", sheet: .you), Shot(name: "about-you", route: { _ in .about }), Shot(name: "what-you-follow", route: { _ in .follows }), Shot(name: "goals", route: { _ in .goals }), Shot(name: "break", route: { _ in .breaks }), Shot(name: "reminders", route: { _ in .reminders }, adjust: { $0.settings.reminders.morning = true; $0.settings.reminders.bedtime = true }),
-        Shot(name: "apple-health", route: { _ in .health }), Shot(name: "privacy", route: { _ in .privacy }), Shot(name: "advanced", route: { _ in .advanced }), Shot(name: "how-it-works", route: { _ in .how })
+        Shot(name: "you", sheet: .you), Shot(name: "about-you", route: { _ in .about }), Shot(name: "choose-what-you-see", route: { _ in .follows }), Shot(name: "goals", route: { _ in .goals }), Shot(name: "break", route: { _ in .breaks }), Shot(name: "reminders", route: { _ in .reminders }, adjust: { $0.settings.reminders.morning = true; $0.settings.reminders.bedtime = true }),
+        Shot(name: "apple-health", route: { _ in .health }), Shot(name: "privacy", route: { _ in .privacy }), Shot(name: "how-it-works", route: { _ in .how })
     ]
 }
 
@@ -85,13 +100,21 @@ enum Tall {
             let m = await Gallery.model(s); s.go(m); m.sheet = nil
             await draw((s.name, s.sheet.map { AnyView(SheetView(sheet: $0).environment(m)) } ?? AnyView(MainTabs().environment(m)), s.sheet == nil ? 285 : 150), scene, out, dark, big)
         }
-        if only == nil { for (n, v) in starts() { let m = AppModel(store: Store(folder: URL.temporaryDirectory.appending(path: "tall")), now: Launch.date("2026-12-30T07:24")); await draw((n, AnyView(v.environment(m)), 120), scene, out, dark, big) } }
+        for (n, v) in starts() where only?.contains(n) ?? true { let m = AppModel(store: Store(folder: URL.temporaryDirectory.appending(path: "tall")), now: Launch.date(now)); await draw((n, AnyView(v.environment(m)), 120), scene, out, dark, big) }
+        // The first day of four kinds of people: nothing in them is an example, so no black bar on top.
+        for (n, k, t, seen) in firsts where only?.contains(n) ?? true {
+            let m = AppModel(store: Store(folder: URL.temporaryDirectory.appending(path: "tall")), now: Launch.date(now)); await m.stand(in: k); if seen { m.closeTip("today"); m.closeTip("body"); await m.refresh() }; m.tab = t
+            await draw((n, AnyView(MainTabs().environment(m)), 235), scene, out, dark, big)
+        }
         try? Data().write(to: out.appending(path: "done"))
     }
+    static let now = "2026-12-30T07:24"
+    static let firsts: [(String, String, Tab_, Bool)] = [("first-day-full", "full", .today, false), ("first-day-new-watch", "newwatch", .today, false), ("first-day-no-watch", "phone", .today, false), ("first-day-not-shared", "refused", .today, false), ("body-no-watch", "phone", .body, true), ("body-not-shared", "refused", .body, true), ("training-not-shared", "refused", .training, true)]
     static func starts() -> [(String, AnyView)] {
-        [("start-welcome", AnyView(NavigationStack { WelcomeView(next: {}, example: {}) })), ("start-health", AnyView(NavigationStack { ConnectView(follows: .constant(Settings().follows), busy: false, go: {}, skip: {}) })),
-         ("start-about", AnyView(NavigationStack { AboutStep(profile: .constant(Profile()), metric: .constant(false)) {} })), ("start-numbers", AnyView(NavigationStack { NumbersStep(showNumbers: .constant(true)) {} })), ("no-health", AnyView(MainTabs()))]
+        [("start-welcome", AnyView(NavigationStack { WelcomeView(next: {}, example: {}) })), ("start-health", AnyView(NavigationStack { ConnectView(go: {}, skip: {}) })), ("start-about", AnyView(NavigationStack { AboutStep(profile: .constant(Profile()), metric: .constant(false)) {} })),
+         ("start-ready-full", ready(.ready)), ("start-ready-some-nights", ready(.nights(5))), ("start-ready-new-watch", ready(.newWatch)), ("start-ready-no-watch", ready(.phone)), ("start-ready-not-shared", ready(.nothing))]
     }
+    static func ready(_ h: AppModel.Have) -> AnyView { AnyView(NavigationStack { FirstDayStep(have: h) {} }) }
     static func host(_ v: AnyView, _ big: Bool) -> UIHostingController<AnyView> { UIHostingController(rootView: AnyView(v.environment(\.wholePage, true).dynamicTypeSize(big ? .accessibility2 : .large).tint(Ink.act).transaction { $0.disablesAnimations = true })) }
     static func draw(_ x: (String, AnyView, CGFloat), _ scene: UIWindowScene, _ out: URL, _ dark: Bool, _ big: Bool) async {
         let w = UIWindow(windowScene: scene), h = host(x.1, big)

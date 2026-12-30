@@ -18,22 +18,23 @@ struct TrainingView: View {
             }
         } cards: {
             if m.workout.running { Button { m.sheet = .live } label: { Row(icon: m.workout.activity?.symbol ?? "figure.run", tint: Tone.training.text, title: "Workout under way", detail: "Tap to go back to it") }.buttonStyle(.plain).padding(.horizontal, 18).padding(.vertical, 8).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous)) }
+            Tip(id: "training", text: "Workouts from your watch and other apps show up here by themselves. Tap + to start one now or add an old one.")
             if !a.data.workouts.isEmpty {
-                let min = a.data.workouts.reduce(into: [Day: Double]()) { $0[Day($1.start, a.calendar), default: 0] += $1.minutes }, per = (1...14).map { k in days(t.weekStart - k * 7, t.weekStart - k * 7 + 6).filter { (min[$0] ?? 0) >= 10 }.count }
-                Card(tone: .training, icon: "calendar", label: "Since " + Words.months[(t.weekStart - 15 * 7).month - 1], title: active(per), note: "A rest day is part of training.", to: .workouts) { ActiveCalendar(minutes: min, today: t, words: w) }
                 if let b = a.loadBalance { Card(tone: .training, icon: "scalemass.fill", label: "This week next to your last four", title: w.loadTitle(b), note: b.word == .muchMore ? "A big jump. An easier day or two can help you keep it up." : b.word == .lighter ? "Lighter weeks help your body catch up." : "Steady is a good way to get fitter.") { LoadDial(ratio: b.ratio) } }
                 if let r = a.data.workouts.last(where: { $0.activity == .run && $0.pace.count > 8 && $0.heart.contains { $0 > 0 } }) {
                     Card(tone: .training, icon: "figure.run", label: "\(w.when(Day(r.start, a.calendar), today: t)): \(w.distance(r.km ?? 0)) in \(w.number(r.minutes)) min", title: WorkoutView.runTitle(r), to: .workout(r.id)) { PaceAndHeart(workout: r, words: w) }
                 } else if let l = a.data.workouts.last { Card(tone: .training, icon: l.activity.symbol, label: "Last workout", title: "\(l.name ?? w.activity(l.activity)), \(w.hm(l.minutes))", to: .workout(l.id)) { EmptyView() } }
             }
             let lifts = m.records.lifts.filter { t - Day($0.start, a.calendar) < 7 }
-            Card(tone: .training, icon: "dumbbell.fill", label: "Strength", title: m.records.lifts.isEmpty ? "Keep a simple log of your lifts" : lifts.isEmpty ? "No lifting in the last 7 days" : "\(w.count(Strength.sets(lifts, m.records.exercise).values.reduce(0, +), "set")) in the last 7 days", to: .strength) { if !lifts.isEmpty { MuscleBars(sets: Strength.sets(lifts, m.records.exercise)) } }
-            let f = a.data.series(.fitness, t - 200, t)
-            Card(tone: .training, icon: "lungs.fill", label: "Fitness", title: a.ask("Is my fitness changing?").title, to: .fitness) { if f.count > 5 { Spark(values: f.map(\.value), tone: .training).frame(height: 54) } }
+            Group_ {
+                if !a.data.workouts.isEmpty { row(.workouts, "calendar", "All workouts", WorkoutsView.active(a) ?? w.count(a.data.workouts.count, "workout"), "allWorkouts") }
+                row(.strength, "dumbbell.fill", "Strength", m.records.lifts.isEmpty ? "Log your lifts and see what gets stronger" : lifts.isEmpty ? "No lifting in the last 7 days" : "\(w.count(Strength.sets(lifts, m.records.exercise).values.reduce(0, +), "set")) in the last 7 days", "strength")
+                row(.fitness, "lungs.fill", "Fitness", a.data.latest(.fitness, upTo: t) == nil ? "Needs a few outdoor walks or runs with a watch" : a.ask("Is my fitness changing?").title, "fitness")
+            }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { m.sheet = .add } label: { Image(systemName: "plus").foregroundStyle(.white) }.accessibilityLabel("Start or add a workout").accessibilityIdentifier("addWorkout") } }
     }
-    private func active(_ p: [Int]) -> String { let x = p.filter { $0 > 0 }.map(Double.init); guard x.count >= 4 else { return "Your active days" }; let l = Int(Stats.quantile(x, 0.15)), h = Int(Stats.quantile(x, 0.85)); return l == h ? "You’re active \(l) days a week" : "You’re active \(l) to \(h) days a week" }
+    private func row(_ r: Route, _ s: String, _ t: String, _ d: String, _ id: String) -> some View { NavigationLink(value: r) { Row(icon: s, tint: Tone.training.text, title: t, detail: d) }.buttonStyle(.plain).accessibilityIdentifier(id) }
 }
 struct FieldButton: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.font(.headline).foregroundStyle(.black).padding(.horizontal, 24).frame(minHeight: 50).background(.white, in: .capsule).opacity(c.isPressed ? 0.8 : 1) } }
 
@@ -61,11 +62,19 @@ struct LoadDial: View {
 struct WorkoutsView: View {
     @Environment(AppModel.self) private var m
     @State private var only: Activity?
+    static func minutes(_ a: Analysis) -> [Day: Double] { a.data.workouts.reduce(into: [Day: Double]()) { $0[Day($1.start, a.calendar), default: 0] += $1.minutes } }
+    /// "You’re active 4 to 5 days a week", once there are enough weeks to say so.
+    static func active(_ a: Analysis) -> String? {
+        let min = minutes(a), t = a.today, p = (1...14).map { k in days(t.weekStart - k * 7, t.weekStart - k * 7 + 6).filter { (min[$0] ?? 0) >= 10 }.count }, x = p.filter { $0 > 0 }.map(Double.init)
+        guard x.count >= 4 else { return nil }
+        let l = Int(Stats.quantile(x, 0.15)), h = Int(Stats.quantile(x, 0.85)); return l == h ? "You’re active \(l) days a week" : "You’re active \(l) to \(h) days a week"
+    }
     var body: some View {
         let a = m.a, w = a.words, all = a.data.workouts.reversed().filter { only == nil || $0.activity == only }, kinds = Dictionary(grouping: a.data.workouts, by: \.activity).sorted { $0.value.count > $1.value.count }.prefix(6).map(\.key), groups = Dictionary(grouping: all.prefix(120)) { Day($0.start, a.calendar).monthStart }.sorted { $0.key > $1.key }
         PlainPage(title: "All workouts", wash: .training) {
             if a.data.workouts.isEmpty { NotYet(title: "No workouts yet", text: "Workouts from your watch and other apps show up here.", icon: "figure.run", action: ("Start a workout", { m.sheet = .start })) }
-            if kinds.count > 1 { FlowLayout { Button { only = nil } label: { Pill(text: "All", on: only == nil, tone: .training) }; ForEach(kinds, id: \.self) { k in Button { only = k } label: { Pill(text: w.activity(k), icon: k.symbol, on: only == k, tone: .training) } } }.buttonStyle(.plain) }
+            else if only == nil { Card(tone: .training, icon: "calendar", label: "Since " + Words.months[(a.today.weekStart - 15 * 7).month - 1], title: Self.active(a) ?? "Your active days", note: "A rest day is part of training.") { ActiveCalendar(minutes: Self.minutes(a), today: a.today, words: w) } }
+            if kinds.count > 1 { FlowLayout { Button { only = nil } label: { Pill(text: "All", on: only == nil, tone: .training) }; ForEach(kinds, id: \.self) { k in Button { only = k } label: { Pill(text: w.choice(k), icon: k.symbol, on: only == k, tone: .training) } } }.buttonStyle(.plain) }
             ForEach(groups, id: \.key) { d, l in
                 Group_(title: "\(Words.months[d.month - 1]) \(d.year)") { ForEach(l) { x in NavigationLink(value: Route.workout(x.id)) { Row(icon: x.activity.symbol, tint: Tone.training.text, title: x.name ?? w.activity(x.activity), detail: "\(w.weekday(Day(x.start, a.calendar)).prefix(3)), \(w.date(Day(x.start, a.calendar)))" + (x.km.map { ", \(w.distance($0))" } ?? "")) { HStack(spacing: 8) { Text(w.hm(x.minutes)).font(.subheadline.weight(.semibold)); Chevron() } } }.buttonStyle(.plain) } }
             }
@@ -96,8 +105,6 @@ struct WorkoutView: View {
                 HowHard(workout: x)
                 if x.pace.count > 6, x.heart.contains(where: { $0 > 0 }), x.activity == .run || x.activity == .hike || x.activity == .walk {
                     Card(tone: .training, icon: "speedometer", label: "Pace and heart rate", title: Self.runTitle(x), note: "Your heart often speeds up over time, even when your legs don’t. That’s common.") { PaceAndHeart(workout: x, words: w) }
-                    let s = Training.splits(x, unitKm: w.unitKm)
-                    if s.count >= 2 { Card(tone: .training, icon: "ruler.fill", label: "Each \(w.distanceUnit)", title: s.filter { $0.part >= 0.99 }.min { $0.minutes < $1.minutes }.map { "Fastest was \(w.distanceUnit) \($0.n)" }, note: "Time for each \(w.distanceUnit), then your heart rate.") { SplitBars(splits: s, words: w) } }
                 } else if x.heart.filter({ $0 > 0 }).count > 5 {
                     let st = x.minutes / Double(max(1, x.heart.count))
                     Card(tone: .heart, icon: "heart.fill", label: "Heart rate", title: "Up to \(Int(x.topHeart ?? 0)) beats a minute") { HeartLine(x: x.heart.indices.map { Double($0) * st }, heart: x.heart, end: x.minutes, top: Int(x.topHeart ?? 0), height: 170) { "\(Int($0)) min" } }
@@ -105,8 +112,13 @@ struct WorkoutView: View {
                 let same = a.data.workouts.filter { $0.activity == x.activity && $0.id != x.id && $0.start < x.start }.suffix(10)
                 if same.count >= 4, x.minutes >= 5 { Card(tone: .training, icon: "arrow.left.arrow.right", label: "Next to your last \(same.count)", title: compare(x, Array(same), a, w)) { VStack(spacing: 14) { ForEach(rows(x, Array(same), a, w), id: \.0) { r in VStack(spacing: 5) { HStack { Text(r.0).foregroundStyle(Ink.sub); Spacer(); Text(r.4).fontWeight(.semibold).foregroundStyle(Ink.main) }.font(.subheadline); RangeBar(low: r.1, high: r.2, value: r.3, tone: .training) }.accessibilityElement(children: .combine) } } } }
                 if let l = m.records.lifts.first(where: { abs($0.start.timeIntervalSince(x.start)) < 3600 }) { Card(tone: .training, icon: "dumbbell.fill", label: "What you lifted", title: "\(w.count(l.entries.flatMap(\.sets).filter(\.done).count, "set")) of \(w.count(l.entries.count, "exercise"))") { VStack(spacing: 10) { ForEach(l.entries) { e in NavigationLink(value: Route.exercise(e.exercise)) { HStack { Text(m.records.exercise(e.exercise)?.name ?? "").foregroundStyle(Ink.main); Spacer(); Text(lift(e, w)).foregroundStyle(Ink.sub) }.font(.subheadline).contentShape(.rect) }.buttonStyle(.plain) } } } }
-                let run = more(x, w)
-                if !run.isEmpty { Group_(title: "More from this workout", note: x.source.isEmpty ? nil : "Recorded by \(x.source).") { ForEach(run, id: \.0) { r in Row(title: r.0) { Text(r.1).font(.headline) } } } }
+                let run = more(x, w), s = x.pace.count > 6 && [.run, .hike, .walk].contains(x.activity) ? Training.splits(x, unitKm: w.unitKm) : []
+                if !run.isEmpty || s.count >= 2 {
+                    Fold(title: "More from this workout", detail: ((s.count >= 2 ? ["Time for each \(w.distanceUnit)"] : []) + run.map(\.0)).prefix(3).joined(separator: ", "), icon: "ruler.fill", tone: .training) {
+                        if s.count >= 2 { Card(tone: .training, icon: "ruler.fill", label: "Each \(w.distanceUnit)", title: s.filter { $0.part >= 0.99 }.min { $0.minutes < $1.minutes }.map { "Fastest was \(w.distanceUnit) \($0.n)" }, note: "Time for each \(w.distanceUnit), then your heart rate.") { SplitBars(splits: s, words: w) } }
+                        if !run.isEmpty { Group_(note: x.source.isEmpty ? nil : "Recorded by \(x.source).") { ForEach(run, id: \.0) { r in Row(title: r.0) { Text(r.1).font(.headline) } } } }
+                    }
+                }
                 if m.records.addedWorkouts.contains(where: { $0.id == x.id }) { Button("Delete this workout", role: .destructive) { m.change { $0.addedWorkouts.removeAll { $0.id == x.id } }; if !m.paths[m.tab, default: []].isEmpty { m.paths[m.tab]!.removeLast() } }.buttonStyle(QuietButton()) }
             }
         }
@@ -117,8 +129,7 @@ struct WorkoutView: View {
         if let v = x.cadence { r.append(("Steps a minute", w.number(v))) }
         if let v = x.stride { r.append(("Step length", w.length(v * 100))) }
         if let v = x.climb { r.append(("Climbed", w.metric ? "\(w.number(v)) m" : "\(w.number(v * 3.281)) ft")) }
-        if let v = x.power { r.append(("Power", "\(w.number(v)) watts")) }
-        if let v = x.kcal { r.append(("Energy used", "\(w.number(v)) kcal")) }
+        if let v = x.kcal { r.append(("Energy used", "\(w.number(v)) calories")) }
         return r
     }
     private func story(_ x: Workout, _ a: Analysis, _ w: Words) -> String {
@@ -169,7 +180,7 @@ struct HowHard: View {
 struct AddWorkoutView: View {
     @Environment(AppModel.self) private var m
     var body: some View {
-        SheetFrame(title: "Add") {
+        SheetFrame(title: "Add a workout") {
             big("figure.run", "Start a workout", "Walk, run, ride and more, recorded by this phone", "startWorkout") { m.sheet = .start }
             big("dumbbell.fill", "Strength", "Write down sets as you do them", "startLift") { m.sheet = .lift(nil) }
             big("clock.arrow.circlepath", "Add a past workout", "Something you did without your watch", "addPast") { m.sheet = .past }
@@ -186,7 +197,7 @@ struct StartWorkoutView: View {
         SheetFrame(title: "Start a workout") {
             Text("Heart rate shows up if your watch, earbuds or chest strap sends it to your iPhone.").font(.subheadline).foregroundStyle(Ink.sub)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) { ForEach(list, id: \.self) { k in
-                Button { Task { await m.workout.begin(k, example: m.isExample); if m.workout.running { m.sheet = .live } } } label: { VStack(alignment: .leading, spacing: 14) { Image(systemName: k.symbol).font(.title.weight(.semibold)); Text(m.words.activity(k)).font(.headline).lineLimit(1).minimumScaleFactor(0.7) }.foregroundStyle(.white).padding(16).frame(maxWidth: .infinity, minHeight: 104, alignment: .leading).background(Tone.training.field, in: .rect(cornerRadius: 24, style: .continuous)) }.buttonStyle(CardPress()).accessibilityIdentifier("start-\(k.rawValue)")
+                Button { Task { await m.workout.begin(k, example: m.isExample); if m.workout.running { m.sheet = .live } } } label: { VStack(alignment: .leading, spacing: 14) { Image(systemName: k.symbol).font(.title.weight(.semibold)); Text(m.words.choice(k)).font(.headline).lineLimit(1).minimumScaleFactor(0.7) }.foregroundStyle(.white).padding(16).frame(maxWidth: .infinity, minHeight: 104, alignment: .leading).background(Tone.training.field, in: .rect(cornerRadius: 24, style: .continuous)) }.buttonStyle(CardPress()).accessibilityIdentifier("start-\(k.rawValue)")
             } }
             if let p = m.workout.problem { Text(p).font(.subheadline.weight(.medium)).foregroundStyle(Tone.heart.text) }
         }
@@ -207,7 +218,7 @@ struct LiveWorkoutView: View {
                 Spacer(minLength: 8)
                 TimelineView(.periodic(from: .now, by: 1)) { c in Text(clock(s.elapsed(c.date))).font(.system(size: 64, weight: .bold)).monospacedDigit().contentTransition(.numericText()).opacity(s.paused ? 0.5 : 1).minimumScaleFactor(0.5).lineLimit(1) }.accessibilityLabel("Time")
                 Text(s.paused ? "Paused" : " ").font(.headline)
-                HStack { stat(w.number(w.distanceValue(s.km), 2), w.metric ? "km" : "miles"); stat(s.km > 0.05 ? w.pace(s.elapsed(.now) / 60 / s.km) : "–", "a \(w.distanceUnit)"); stat(w.number(s.kcal), "kcal") }.padding(.top, 12)
+                HStack { stat(w.number(w.distanceValue(s.km), 2), w.metric ? "km" : "miles"); stat(s.km > 0.05 ? w.pace(s.elapsed(.now) / 60 / s.km) : "–", "a \(w.distanceUnit)"); stat(w.number(s.kcal), "calories") }.padding(.top, 12)
                 HStack(spacing: 3) { ForEach(Effort.allCases, id: \.self) { e in let t = max(1, s.seconds.reduce(0, +)); Capsule().fill(Ink.effort[e.rawValue].1).frame(width: max(5, 330 * s.seconds[e.rawValue] / t)) } }.frame(height: 10).padding(.top, 22).accessibilityHidden(true)
                 if let p = s.problem { Text(p).font(.footnote).padding(.top, 10) }
                 Spacer(minLength: 16)
@@ -247,7 +258,7 @@ struct PastWorkoutView: View {
     var body: some View {
         SheetFrame(title: "Past workout", done: "Save", action: save) {
             Group_ {
-                Row(title: "What", stacks: true) { Picker("What", selection: $kind) { ForEach(Activity.allCases, id: \.self) { Text(m.words.activity($0)).tag($0) } }.labelsHidden().tint(Ink.act) }
+                Row(title: "What", stacks: true) { Picker("What", selection: $kind) { ForEach(Activity.allCases, id: \.self) { Text(m.words.choice($0)).tag($0) } }.labelsHidden().tint(Ink.act) }
                 DatePicker("When", selection: $at, in: ...Date.now).frame(minHeight: 48)
                 Stepper(value: $mins, in: 5...600, step: 5) { Row(title: "How long") { Text(m.words.hm(Double(mins))).font(.headline) } }
                 if [.walk, .run, .hike, .cycle, .swim, .row, .wheelchair].contains(kind) { Row(title: "Distance", detail: "If you know it", stacks: true) { HStack(spacing: 4) { TextField("0", text: $far).keyboardType(.decimalPad).multilineTextAlignment(.trailing).frame(width: 70).font(.headline); Text(m.words.metric ? "km" : "miles").foregroundStyle(Ink.sub) } } }

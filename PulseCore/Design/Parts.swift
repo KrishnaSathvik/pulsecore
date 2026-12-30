@@ -350,6 +350,23 @@ struct Group_<Content: View>: View {
     }
 }
 
+/// Keeps what matters less behind one row, so the page starts with what changed.
+struct Fold<Content: View>: View {
+    let title: String
+    var detail: String?
+    var icon = "ellipsis.circle.fill"
+    var tone: Tone = .labs
+    @ViewBuilder var content: Content
+    @State private var open = false
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Button { withAnimation(.snappy) { open.toggle() } } label: { Row(icon: icon, tint: tone.text, title: title, detail: detail) { Image(systemName: "chevron.down").font(.footnote.weight(.bold)).foregroundStyle(Ink.axis).rotationEffect(.degrees(open ? 180 : 0)) } }
+                .buttonStyle(.plain).padding(.horizontal, 18).padding(.vertical, 8).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous)).accessibilityHint(open ? "Hides them" : "Shows them").accessibilityIdentifier("fold")
+            if open { content }
+        }
+    }
+}
+
 /// Two or three choices side by side.
 struct Segments<T: Hashable>: View {
     let options: [(T, String)]

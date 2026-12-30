@@ -55,6 +55,8 @@ public struct Analysis: Sendable {
     }
 
     public func recovery(_ d: Day) -> RecoveryState { model.state(d, history: recoveryHistory) }
+    /// Nights that count toward recovery so far, last night included.
+    public var nightsSoFar: Int { model.nights(before: today) + (sleep[today] != nil && (data[.sleepingHeart, today] ?? data[.restingHeart, today]) != nil ? 1 : 0) }
     public func signs(_ d: Day) -> [SignReading] { Signs.readings(d, data, baseline) }
     public func unusual(_ d: Day) -> Unusual? { records.onBreak(d) == nil ? Signs.unusual(d, data, baseline) : nil }
     public func energy(_ d: Day) -> EnergyDay? { EnergyModel.day(d, now: d == today ? now : nil, sleep: sleep, recovery: recoveryHistory[d], workouts: data.workouts, load: load) }

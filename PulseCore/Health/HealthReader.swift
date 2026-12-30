@@ -282,7 +282,7 @@ actor HealthReader {
     }
     private func sources(_ follows: Set<Topic>, _ today: Day, _ now: Date) async -> [SourceInfo] {
         var o: [String: SourceInfo] = [:]
-        for (id, name) in [(HKQuantityTypeIdentifier.heartRate, "Heart rate"), (.stepCount, "Steps"), (.bodyMass, "Weight"), (.dietaryEnergyConsumed, "Food"), (.heartRateVariabilitySDNN, "Heartbeat variation"), (.respiratoryRate, "Overnight signs")] {
+        for (id, name) in [(HKQuantityTypeIdentifier.heartRate, "Heart rate"), (.stepCount, "Steps"), (.bodyMass, "Weight"), (.dietaryEnergyConsumed, "Food"), (.heartRateVariabilitySDNN, "Heartbeat variation"), (.respiratoryRate, "Breathing asleep")] {
             guard let s = try? await HKSourceQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(id), predicate: HKQuery.predicateForSamples(withStart: (today - 30).date(cal), end: now))).result(for: store) else { continue }
             for x in s { var i = o[x.name] ?? .init(name: x.name, device: nil, kinds: [], first: today - 30, last: today, count: 0); i.kinds.insert(name); o[x.name] = i }
         }

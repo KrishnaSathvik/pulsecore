@@ -8,6 +8,7 @@ struct JournalView: View {
     var body: some View {
         let a = m.a, w = a.words, t = a.today, ask = m.isEvening || !m.checkIn(t - 1).isEmpty ? t : t - 1, c = m.checkIn(ask), clear = m.clearPatterns
         PlainPage(title: "Journal", wash: .pattern, large: true) {
+            Tip(id: "journal", text: "Tap in how your day was. After about three weeks PulseCore shows what goes with your better days and nights.")
             VStack(alignment: .leading, spacing: 6) {
                 Text(ask == t ? "How is today?" : "How was yesterday?").font(.title2.weight(.bold))
                 Text(c.isEmpty ? "Takes less than a minute. Skip anything you like." : c.habits.isEmpty ? "Saved. You can add what you did." : "Saved. You can still change it.").font(.callout).opacity(0.88)
@@ -20,11 +21,11 @@ struct JournalView: View {
                 Card(tone: .pattern, icon: "sparkle.magnifyingglass", label: "Patterns", title: "What goes with better days?", note: "PulseCore looks for links between what you do and how you sleep and feel. It needs at least 10 days with a habit and 10 without.", to: .patterns) { EmptyView() }
             }
             if let x = m.runningTrial() {
-                Card(tone: .pattern, icon: "flask.fill", label: "Your test", title: "\(x.habitName): day \(min(x.plan.count, t - x.start + 1)) of \(x.plan.count)", to: .trial(x.id)) { PlanDots(plan: x.plan, done: Dictionary(uniqueKeysWithValues: x.did.map { ($0.key - x.start, $0.value) }), today: t - x.start) }
-            } else { Card(tone: .pattern, icon: "flask.fill", label: "Test on yourself", title: "Find out if something really helps you", note: "Try it on half of the next 14 days and compare.", to: .trials) { EmptyView() } }
+                Card(tone: .pattern, icon: "flask.fill", label: "You’re trying this", title: "\(x.habitName), day \(min(x.plan.count, t - x.start + 1)) of \(x.plan.count)", to: .trial(x.id)) { PlanDots(plan: x.plan, done: Dictionary(uniqueKeysWithValues: x.did.map { ($0.key - x.start, $0.value) }), today: t - x.start) }
+            } else { Card(tone: .pattern, icon: "flask.fill", label: "Try it for 2 weeks", title: "Find out if something really helps you", note: "Do it on half of the next 14 days, then compare.", to: .trials) { EmptyView() } }
             Group_ {
-                if m.runningTrial() != nil { NavigationLink(value: Route.trials) { Row(icon: "flask.fill", tint: Tone.pattern.text, title: "All tests") }.buttonStyle(.plain) }
-                NavigationLink(value: Route.habits) { Row(icon: "checklist", tint: Tone.pattern.text, title: "What you keep track of", detail: "\(w.count(m.records.habits.filter(\.on).count, "thing")) in your check-in") }.buttonStyle(.plain).accessibilityIdentifier("habits")
+                if m.runningTrial() != nil { NavigationLink(value: Route.trials) { Row(icon: "flask.fill", tint: Tone.pattern.text, title: "What you tried before") }.buttonStyle(.plain) }
+                NavigationLink(value: Route.habits) { Row(icon: "checklist", tint: Tone.pattern.text, title: "Edit check-in", detail: "\(w.count(m.records.habits.filter(\.on).count, "thing")) in your check-in") }.buttonStyle(.plain).accessibilityIdentifier("habits")
                 NavigationLink(value: Route.goals) { Row(icon: "target", tint: Tone.pattern.text, title: "Goals", detail: m.records.goals.isEmpty ? "Only if you want one" : "\(w.count(m.records.goals.filter { !$0.paused }.count, "goal")) this week") }.buttonStyle(.plain)
             }
         }
@@ -209,7 +210,7 @@ struct HabitsView: View {
     @State private var name = ""
     @State private var adding = false
     var body: some View {
-        PlainPage(title: "What you keep track of", wash: .pattern) {
+        PlainPage(title: "Edit check-in", wash: .pattern) {
             Text("Choose what your check-in asks. Fewer is easier to keep up.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
             Group_ { ForEach(m.records.habits) { h in
                 HStack { Toggle(isOn: Binding { h.on } set: { v in m.change { r in if let i = r.habits.firstIndex(where: { $0.id == h.id }) { r.habits[i].on = v } } }) { Row(icon: h.symbol, tint: Tone.pattern.text, title: h.name, detail: h.from == nil ? nil : "Filled in from your watch") { EmptyView() } }.tint(Tone.pattern.mark)
@@ -230,10 +231,10 @@ struct PatternsView: View {
         PlainPage(title: "Patterns", wash: .pattern) {
             Text(clear.isEmpty ? "Nothing clear yet" : "\(w.count(clear.count, "pattern")) in your last 90 days").font(.title.weight(.bold)).padding(.horizontal, 4).accessibilityAddTraits(.isHeader)
             Text("Things that went together. That doesn’t mean one caused the other.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
-            if clear.isEmpty { NotYet(title: n < 20 ? "This needs a few more weeks" : "No clear link so far", text: n < 20 ? "Patterns need at least 10 days with a habit and 10 without. You have \(w.count(n, "check-in"))." : "What you keep track of doesn’t show a clear effect on your sleep or how you feel. That is an answer too.", icon: "sparkle.magnifyingglass", action: ("Check in", { m.sheet = .checkIn(m.isEvening ? m.today : m.today - 1) })) }
+            if clear.isEmpty { NotYet(title: n < 20 ? "This needs a few more weeks" : "No clear link so far", text: n < 20 ? "Patterns need at least 10 days with a habit and 10 without. You have \(w.count(n, "check-in"))." : "What you note down doesn’t show a clear effect on your sleep or how you feel. That is an answer too.", icon: "sparkle.magnifyingglass", action: ("Check in", { m.sheet = .checkIn(m.isEvening ? m.today : m.today - 1) })) }
             ForEach(clear) { p in Card(tone: tone(p.outcome), icon: a.habit(p.habit)?.symbol, label: w.outcomeName(p.outcome), trailing: p.sure.words, title: w.patternTitle(p, a.habit(p.habit)), to: .pattern(p.id)) { TwoBars(p: p, words: w, habit: a.habit(p.habit)) } }
             if !nothing.isEmpty { Group_(title: "Looked at, no clear link", note: "Enough days to notice a big effect. None showed up.") { ForEach(nothing.keys.filter { k in !clear.contains { $0.habit == k } }.sorted(), id: \.self) { k in if let h = a.habit(k) { Row(icon: h.symbol, tint: Ink.axis, title: h.name) { Text("\(nothing[k]!.map { $0.withDays.count + $0.withoutDays.count }.max()!) days").font(.footnote).foregroundStyle(Ink.sub) } } } } }
-            Button { m.sheet = .newTrial(nil, nil) } label: { Label("Test something on yourself", systemImage: "flask.fill") }.buttonStyle(QuietButton())
+            Button { m.sheet = .newTrial(nil, nil) } label: { Label("Try something for 2 weeks", systemImage: "flask.fill") }.buttonStyle(QuietButton())
         }
     }
     private func tone(_ o: Outcome) -> Tone { switch o { case .fallAsleep, .sleepLength, .awake, .deep: .sleep; case .sleepingHeart, .variation: .heart; case .recovery: .recovery; case .energyFelt, .stressSeen: .energy; case .moodFelt: .pattern } }
@@ -254,8 +255,8 @@ struct PatternView: View {
                 let b = bins(p, w)
                 Card(tone: .pattern, icon: "rectangle.split.1x2.fill", label: w.outcomeName(p.outcome), title: b.title, note: b.note) { MirrorBars(bins: b.bins, withCount: p.withDays.count, withoutCount: p.withoutDays.count, sides: s) }
                 Card(tone: .pattern, icon: "checkmark.shield.fill", label: "How sure is this?", title: "It’s a pattern, not proof", note: [p.alsoCommon.map { w.alsoSentence(a.habit($0)) }, p.holdsAllWeek.map { $0 ? "It looks the same on weekdays and weekends." : "It doesn’t look the same on weekdays and weekends." }].compactMap { $0 }.joined(separator: " ").nonEmpty) { SureBar(sure: p.sure, tone: .training) }
-                if let x = m.runningTrial(), x.habit == p.habit { Card(tone: .pattern, icon: "flask.fill", label: "You’re testing this", title: "Day \(m.today - x.start + 1) of \(x.plan.count)", to: .trial(x.id)) { PlanDots(plan: x.plan, done: Dictionary(uniqueKeysWithValues: x.did.map { ($0.key - x.start, $0.value) }), today: m.today - x.start) } }
-                else { Card(tone: .pattern, icon: "flask.fill", label: "Find out for yourself", title: "Try it on 7 of the next 14 days", note: "Then compare: \(w.outcomeName(p.outcome).lowercasedFirst).", touchable: true) { PlanDots(plan: TrialMaker.plan(days: 14, seed: 4)); Button("Start the test") { m.sheet = .newTrial(p.habit, p.outcome) }.buttonStyle(MainButton()).accessibilityIdentifier("startTest") } }
+                if let x = m.runningTrial(), x.habit == p.habit { Card(tone: .pattern, icon: "flask.fill", label: "You’re trying this", title: "Day \(m.today - x.start + 1) of \(x.plan.count)", to: .trial(x.id)) { PlanDots(plan: x.plan, done: Dictionary(uniqueKeysWithValues: x.did.map { ($0.key - x.start, $0.value) }), today: m.today - x.start) } }
+                else { Card(tone: .pattern, icon: "flask.fill", label: "Find out for yourself", title: "Try it for 2 weeks", note: "Do it on 7 of the next 14 days. Then compare: \(w.outcomeName(p.outcome).lowercasedFirst).", touchable: true) { PlanDots(plan: TrialMaker.plan(days: 14, seed: 4)); Button("Try it") { m.sheet = .newTrial(p.habit, p.outcome) }.buttonStyle(MainButton()).accessibilityIdentifier("startTest") } }
             }
             .toolbar { ToolbarItem(placement: .topBarTrailing) { let on = m.records.savedPatterns.contains(id); Button { m.change { if on { $0.savedPatterns.remove(id) } else { $0.savedPatterns.insert(id) } }; m.say(on ? "Removed from your saved patterns" : "Pattern saved") } label: { Image(systemName: on ? "bookmark.fill" : "bookmark").foregroundStyle(.white) }.accessibilityLabel(on ? "Remove from saved" : "Save this pattern") } }
         } else { PlainPage(title: "Pattern", wash: .pattern) { NotYet(title: "This pattern is gone", text: "With newer days it no longer stands out. Patterns can fade.", icon: "sparkle.magnifyingglass") } }
@@ -283,21 +284,21 @@ struct PatternView: View {
     }
 }
 
-// MARK: Tests on yourself
+// MARK: Trying something for two weeks
 
 struct TrialsView: View {
     @Environment(AppModel.self) private var m
     var body: some View {
         let w = m.words, all = m.records.trials.sorted { $0.start > $1.start }
-        PlainPage(title: "Tests on yourself", wash: .pattern) {
+        PlainPage(title: "Try it for 2 weeks", wash: .pattern) {
             Text("Find out what helps you").font(.title.weight(.bold)).padding(.horizontal, 4)
-            Text("PulseCore picks at random on which days you do it and on which you don’t. That makes the answer fairer than a guess.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
-            if m.runningTrial() == nil { Button("Start a test") { m.sheet = .newTrial(nil, nil) }.buttonStyle(MainButton()).accessibilityIdentifier("newTest") }
+            Text("PulseCore picks at random on which days you do it and on which you don’t. Then it compares them, which is fairer than a guess.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
+            if m.runningTrial() == nil { Button("Try something") { m.sheet = .newTrial(nil, nil) }.buttonStyle(MainButton()).accessibilityIdentifier("newTest") }
             ForEach(all) { x in
                 let over = x.ended || m.today > x.last + 1
                 Card(tone: .pattern, icon: "flask.fill", label: over ? "Finished \(w.when(x.last, today: m.today).lowercased() == "yesterday" ? "yesterday" : w.date(min(x.last, m.today)))" : "Day \(m.today - x.start + 1) of \(x.plan.count)", title: over ? TrialView.title(x, TrialMaker.result(x, m.a.finder), w) : "\(x.habitName) and \(w.outcomeName(x.outcome).lowercasedFirst)", to: .trial(x.id)) { PlanDots(plan: x.plan, done: Dictionary(uniqueKeysWithValues: x.did.map { ($0.key - x.start, $0.value) }), today: over ? nil : m.today - x.start) }
             }
-            if m.runningTrial() != nil { Text("One test at a time, so they don’t mix.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6) }
+            if m.runningTrial() != nil { Text("One at a time, so they don’t mix.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6) }
         }
     }
 }
@@ -313,8 +314,8 @@ struct NewTrialView: View {
     private var choices: [Habit] { m.records.habits.filter { !["alcohol", "travel", "nap"].contains($0.id) } }
     var body: some View {
         let w = m.words, h = choices.first { $0.id == habit }, plan = TrialMaker.plan(days: length, seed: seed), busy = m.runningTrial()
-        SheetFrame(title: "New test") {
-            if let b = busy { NotYet(title: "“\(b.habitName)” is still running", text: "Finish or stop it first. Two tests at once would mix.", icon: "flask.fill", action: ("Open it", { m.open(.trial(b.id), in: .journal) })) }
+        SheetFrame(title: "Try something") {
+            if let b = busy { NotYet(title: "“\(b.habitName)” is still running", text: "Finish or stop it first. Two at once would mix.", icon: "flask.fill", action: ("Open it", { m.open(.trial(b.id), in: .journal) })) }
             else {
                 Text("1. What do you want to try?").font(.headline)
                 FlowLayout { ForEach(choices) { x in Button { habit = x.id } label: { Pill(text: x.name, icon: x.symbol, on: habit == x.id) }.buttonStyle(.plain).accessibilityAddTraits(habit == x.id ? .isSelected : []) } }
@@ -323,7 +324,7 @@ struct NewTrialView: View {
                 Text("3. For how long?").font(.headline)
                 Segments(options: [(14, "14 days"), (20, "20 days"), (28, "28 days")], pick: $length)
                 if let h { Card(tone: .pattern, icon: "calendar", label: "Your plan", title: "\(h.name) on \(length / 2) days, not on the other \(length - length / 2)", note: "Each morning, Today says which kind of day it is. Starts \(m.isEvening ? "tomorrow" : "today"). A missed day is no problem.") { PlanDots(plan: plan) } }
-                Button("Start the test") { start() }.buttonStyle(MainButton()).disabled(h == nil || outcome == nil).accessibilityIdentifier("confirmTest")
+                Button("Start") { start() }.buttonStyle(MainButton()).disabled(h == nil || outcome == nil).accessibilityIdentifier("confirmTest")
             }
         }
     }
@@ -331,7 +332,7 @@ struct NewTrialView: View {
         guard let h = choices.first(where: { $0.id == habit }), let o = outcome else { return }
         let x = Trial(habit: h.id, habitName: h.name, outcome: o, start: m.isEvening ? m.today + 1 : m.today, plan: TrialMaker.plan(days: length, seed: seed))
         m.change { r in r.trials.append(x); if let i = r.habits.firstIndex(where: { $0.id == h.id }) { r.habits[i].on = true } }
-        m.say("Test started"); m.open(.trial(x.id), in: .journal)
+        m.say("Started"); m.open(.trial(x.id), in: .journal)
     }
 }
 struct TrialView: View {
@@ -346,10 +347,10 @@ struct TrialView: View {
         let a = m.a, w = a.words, t = a.today
         if let x = m.records.trials.first(where: { $0.id == id }) {
             let r = TrialMaker.result(x, a.finder), over = x.ended || t > x.last + 1, day = t - x.start, today = x.planned(t)
-            SubjectPage(tone: .pattern, title: "Test") {
+            SubjectPage(tone: .pattern, title: over ? "What you found" : "Trying it") {
                 if over {
                     HeroTitle(Self.title(x, r, w))
-                    HeroText(r.verdict == .changed ? "About \(size(x.outcome, gap(r, x.outcome), w)) \(r.difference > 0 ? "more" : "less") on those days." : r.verdict == .noDifference ? "Days with it and days without it came out about the same." : "There were too few days, or they jumped around too much. A longer test could settle it.")
+                    HeroText(r.verdict == .changed ? "About \(size(x.outcome, gap(r, x.outcome), w)) \(r.difference > 0 ? "more" : "less") on those days." : r.verdict == .noDifference ? "Days with it and days without it came out about the same." : "There were too few days, or they jumped around too much. A longer try could settle it.")
                     if r.with.count + r.without.count > 3 { TrialDots(r: r, outcome: x.outcome, words: w).padding(.top, 20) }
                     HeroNote("\(r.kept) of \(r.planned) days went to plan. Only those are compared.")
                 } else if day < 0 { HeroTitle("Starts tomorrow"); HeroText("\(x.habitName) and \(w.outcomeName(x.outcome).lowercasedFirst).") }
@@ -366,20 +367,20 @@ struct TrialView: View {
                 }
                 if !over { let miss = days(x.start, min(t - 1, x.last)).filter { x.did[$0] == nil }; if !miss.isEmpty { Group_(title: "Days you haven’t answered", note: "Leave them if you don’t remember.") { ForEach(miss, id: \.self) { d in Row(title: w.when(d, today: t), detail: x.planned(d) == true ? "A day with it" : "A day without it") { HStack(spacing: 6) { ForEach([(false, "Didn’t"), (true, "Did")], id: \.0) { v, l in Button(l) { m.change { r in if let i = r.trials.firstIndex(where: { $0.id == id }) { r.trials[i].did[d] = v } } }.font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).padding(.horizontal, 12).frame(minHeight: 40).background(Ink.track, in: .capsule) } } } } } } }
                 if over {
-                    Card(tone: .pattern, icon: "checkmark.shield.fill", label: "How sure is this?", title: r.verdict == .changed ? "Better than a guess, still only about you" : r.verdict == .noDifference ? "A big effect is unlikely" : "The honest answer is: we don’t know", note: r.verdict == .cantTell ? nil : "If it made no difference at all, chance would give a gap this big \(r.chance < 0.01 ? "in fewer than 1 of 100 tests" : "in about \(Int((r.chance * 100).rounded())) of 100 tests").") { EmptyView() }
-                    if m.runningTrial() == nil { Button("Start another test") { m.sheet = .newTrial(r.verdict == .cantTell ? x.habit : nil, r.verdict == .cantTell ? x.outcome : nil) }.buttonStyle(QuietButton()) }
-                    Button("Delete this test", role: .destructive) { stopping = true }.buttonStyle(QuietButton())
-                } else { Button("Stop this test") { stopping = true }.buttonStyle(QuietButton()) }
+                    Card(tone: .pattern, icon: "checkmark.shield.fill", label: "How sure is this?", title: r.verdict == .changed ? "Better than a guess, still only about you" : r.verdict == .noDifference ? "A big effect is unlikely" : "The honest answer is: we don’t know", note: r.verdict == .cantTell ? "Trying it for longer, or on days that are more alike, can help." : r.verdict == .noDifference ? "A small one could still hide in so few days." : r.chance < 0.02 ? "A gap this big is very unlikely to be luck." : "A gap this big is unlikely to be luck.") { EmptyView() }
+                    if m.runningTrial() == nil { Button("Try something else") { m.sheet = .newTrial(r.verdict == .cantTell ? x.habit : nil, r.verdict == .cantTell ? x.outcome : nil) }.buttonStyle(QuietButton()) }
+                    Button("Delete this result", role: .destructive) { stopping = true }.buttonStyle(QuietButton())
+                } else { Button("Stop trying this") { stopping = true }.buttonStyle(QuietButton()) }
             }
-            .confirmationDialog(over ? "Delete this test?" : "Stop this test?", isPresented: $stopping, titleVisibility: .visible) {
+            .confirmationDialog(over ? "Delete this result?" : "Stop trying this?", isPresented: $stopping, titleVisibility: .visible) {
                 if !over { Button("Stop and see the result so far") { m.change { r in if let i = r.trials.firstIndex(where: { $0.id == id }) { r.trials[i].ended = true } } } }
                 Button("Delete it", role: .destructive) { if !m.paths[m.tab, default: []].isEmpty { m.paths[m.tab]!.removeLast() }; m.change { $0.trials.removeAll { $0.id == id } } }
             }
-        } else { PlainPage(title: "Test") { NotYet(title: "This test is gone", text: "It was deleted.", icon: "flask.fill") } }
+        } else { PlainPage(title: "Try it for 2 weeks") { NotYet(title: "This one is gone", text: "It was deleted.", icon: "flask.fill") } }
     }
     /// The gap between the two numbers as they are written on the chart, so the sum always adds up.
     private func gap(_ r: TrialResult, _ o: Outcome) -> Double { let a = Stats.mean(r.with), b = Stats.mean(r.without), k = [.sleepingHeart, .energyFelt, .moodFelt, .stressSeen].contains(o) ? 10.0 : 1; return ((a * k).rounded() - (b * k).rounded()) / k }
-    private func size(_ o: Outcome, _ d: Double, _ w: Words) -> String { let v = abs(d); return switch o { case .fallAsleep, .awake, .deep: w.count(Int(v.rounded()), "minute"); case .sleepLength: w.longHM(v); case .sleepingHeart: "\(w.number(v, 1)) beats a minute"; case .variation: "\(w.number(v)) ms"; case .recovery: w.count(Int(v.rounded()), "point"); case .energyFelt, .moodFelt: "\(w.number(v, 1)) of 5"; case .stressSeen: "\(w.number(v, 1)) of 10" } }
+    private func size(_ o: Outcome, _ d: Double, _ w: Words) -> String { let v = abs(d); return switch o { case .fallAsleep, .awake, .deep: w.count(Int(v.rounded()), "minute"); case .sleepLength: w.longHM(v); case .sleepingHeart: "\(w.number(v, 1)) beats a minute"; case .variation: "\(w.number(v)) points"; case .recovery: w.count(Int(v.rounded()), "point"); case .energyFelt, .moodFelt: "\(w.number(v, 1)) of 5"; case .stressSeen: "\(w.number(v, 1)) of 10" } }
 }
 struct TrialDots: View {
     let r: TrialResult, outcome: Outcome, words: Words

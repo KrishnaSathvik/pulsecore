@@ -6,6 +6,12 @@ public enum Example {
 
     static let lastNight: [(SleepStage, Double)] = [(.light, 18), (.deep, 26), (.light, 34), (.rem, 12), (.light, 41), (.awake, 4), (.light, 17), (.deep, 22), (.light, 30), (.rem, 24), (.light, 36), (.awake, 11), (.light, 22), (.deep, 10), (.light, 27), (.rem, 29), (.light, 25), (.awake, 6), (.light, 15), (.rem, 36), (.awake, 3), (.light, 8)]
 
+    /// One night on its own, for the first screen.
+    public static let oneNight: SleepSession = {
+        var at = Date(timeIntervalSince1970: 0)
+        return .init(pieces: lastNight.map { s, m in let a = at; at = a.addingTimeInterval(m * 60); return .init(s, a, at) })
+    }()
+
     static func night(_ asleep: Double, _ r: inout Seeded, wakeful: Double = 1) -> [(SleepStage, Double)] {
         var out: [(SleepStage, Double)] = [], left = asleep, c = 0
         while left > 8 {
@@ -262,7 +268,7 @@ public enum Example {
     static func index(_ d: Day, _ start: Day) -> Int? { let i = d - start; return (0..<14).contains(i) ? i : nil }
 
     static func source(_ a: Day, _ b: Day, _ w: String) -> [SourceInfo] {
-        [.init(name: w, device: "Series 11", kinds: ["Heart rate", "Sleep", "Workouts", "Overnight signs"], first: a, last: b, count: 182_440), .init(name: "iPhone", device: nil, kinds: ["Steps", "Walking"], first: a, last: b, count: 21_310)]
+        [.init(name: w, device: "Series 11", kinds: ["Heart rate", "Sleep", "Workouts", "Breathing asleep"], first: a, last: b, count: 182_440), .init(name: "iPhone", device: nil, kinds: ["Steps", "Walking"], first: a, last: b, count: 21_310)]
     }
 
     /// A drawn heartbeat, in millivolts, 10 seconds at 128 samples a second.

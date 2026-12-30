@@ -10,27 +10,29 @@ struct BodyView: View {
     var body: some View {
         let a = m.a, t = a.today, w = a.words, follow = m.records.settings.follows
         PlainPage(title: "Body", large: true) {
-            if m.data.isEmpty, !m.isExample { NoHealthCard() }
+            let have: AppModel.Have = m.isExample ? .ready : m.have, bare = have == .phone || have == .nothing
+            Tip(id: "body", text: "Everything about your body, one page each. Tap a tile to open it. You can add more, like weight or lab results, below.")
+            if have == .nothing, m.importing == .idle || m.importing == .failed { NoHealthCard() }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: size.isAccessibilitySize ? 1 : 2), spacing: 12) {
                 if follow.contains(.sleep) {
                     let x = a.sleep.recent(7, upTo: t)
-                    Tile(tone: .sleep, icon: "moon.stars.fill", label: "Sleep", value: x.isEmpty ? "None yet" : w.hm(Stats.mean(x.map(\.asleep))), unit: x.isEmpty ? nil : "a night", to: .sleep(t)) { TinyBars(values: days(t - 6, t).map { a.sleep[$0]?.asleep }, ink: .white) }
+                    if !bare || !x.isEmpty { Tile(tone: .sleep, icon: "moon.stars.fill", label: "Sleep", value: x.isEmpty ? "None yet" : w.hm(Stats.mean(x.map(\.asleep))), unit: x.isEmpty ? nil : "a night", to: .sleep(t)) { TinyBars(values: days(t - 6, t).map { a.sleep[$0]?.asleep }, ink: .white) } }
                 }
                 if follow.contains(.heart) {
                     let r = a.data.latest(.restingHeart, upTo: t)
-                    Tile(tone: .heart, icon: "heart.fill", label: "Heart", value: r.map { w.number($0.value) } ?? "None yet", unit: r == nil ? nil : "bpm at rest", to: .heart(t)) { TinyRange(heart: a.data.heart[t - 1]) }
+                    if !bare || r != nil { Tile(tone: .heart, icon: "heart.fill", label: "Heart", value: r.map { w.number($0.value) } ?? "None yet", unit: r == nil ? nil : "bpm at rest", to: .heart(t)) { TinyRange(heart: a.data.heart[t - 1]) } }
                 }
                 if follow.contains(.energy) {
                     let e = a.energy(t)
-                    Tile(tone: .energy, icon: "bolt.fill", label: "Energy", value: e?.now.map { $0.value >= 66 ? "High" : $0.value >= 40 ? "Medium" : "Low" } ?? "Not yet", unit: e?.now == nil ? nil : "now", to: .energy(t)) { TinyCurve(points: e?.points ?? [], now: e?.now) }
+                    if !bare || e != nil { Tile(tone: .energy, icon: "bolt.fill", label: "Energy", value: e?.now.map { $0.value >= 66 ? "High" : $0.value >= 40 ? "Medium" : "Low" } ?? "Not yet", unit: e?.now == nil ? nil : "now", to: .energy(t)) { TinyCurve(points: e?.points ?? [], now: e?.now) } }
                 }
-                if follow.contains(.heart), !m.expecting {
-                    let s = a.signs(t)
-                    Tile(tone: .recovery, icon: "waveform.path.ecg", label: "Night signs", value: s.isEmpty ? "Not yet" : s.allSatisfy(\.inside) ? "Usual" : "\(s.filter { !$0.inside }.count) outside", to: .signs(t)) { TinySigns(signs: s) }
+                if follow.contains(.heart), !m.expecting, !bare {
+                    let r = a.recovery(t), n: (String, String?) = switch r { case .ready(let x): m.showNumbers ? ("\(x.score)", "today") : (w.recoveryShort(x), nil); case .learning(let k, let of): ("\(k)", "of \(of) nights"); case .onBreak: ("Paused", nil); default: ("Not yet", nil) }
+                    Tile(tone: .recovery, icon: "leaf.fill", label: "Recovery", value: n.0, unit: n.1, to: .recovery(t)) { if a.signs(t).isEmpty { Text("How rested your body is").font(.footnote.weight(.medium)).opacity(0.88) } else { TinySigns(signs: a.signs(t)) } }
                 }
                 if follow.contains(.movement) {
                     let v = a.data.series(.steps, t - 7, t - 1).map(\.value)
-                    Tile(tone: .movement, icon: "figure.walk", label: "Movement", value: v.isEmpty ? "None yet" : w.number((Stats.mean(v) / 100).rounded() * 100), unit: v.isEmpty ? nil : "steps", to: .movement) { TinyBars(values: days(t - 7, t - 1).map { a.data[.steps, $0] }, ink: .white) }
+                    if have != .nothing || !v.isEmpty { Tile(tone: .movement, icon: "figure.walk", label: "Movement", value: v.isEmpty ? "None yet" : w.number((Stats.mean(v) / 100).rounded() * 100), unit: v.isEmpty ? nil : "steps a day", to: .movement) { TinyBars(values: days(t - 7, t - 1).map { a.data[.steps, $0] }, ink: .white) } }
                 }
                 if follow.contains(.weight) {
                     let s = BodyMath.smooth(a.data.series(.weight, t - 60, t))
@@ -38,7 +40,7 @@ struct BodyView: View {
                 }
                 if follow.contains(.food) {
                     let p = a.data.series(.energyIn, t - 7, t - 1).map(\.value)
-                    Tile(tone: .food, icon: "fork.knife", label: "Food", value: p.isEmpty ? "None yet" : w.number((Stats.mean(p) / 10).rounded() * 10), unit: p.isEmpty ? nil : "kcal a day", to: .food) { TinyBars(values: days(t - 7, t - 1).map { a.data[.energyIn, $0] }, ink: .white) }
+                    Tile(tone: .food, icon: "fork.knife", label: "Food", value: p.isEmpty ? "None yet" : w.number((Stats.mean(p) / 10).rounded() * 10), unit: p.isEmpty ? nil : "calories a day", to: .food) { TinyBars(values: days(t - 7, t - 1).map { a.data[.energyIn, $0] }, ink: .white) }
                 }
                 if follow.contains(.cycle) { Tile(tone: .cycle, icon: "circle.dotted", label: "Cycle", value: a.cycle.dayOfCycle(t).map { "Day \($0)" } ?? "Start", to: .cycle) { TinyDots(day: a.cycle.dayOfCycle(t), of: Int(a.cycle.usualLength ?? 28)) } }
                 if follow.contains(.pregnancy) { Tile(tone: .pregnancy, icon: "figure.and.child.holdinghands", label: "Pregnancy", value: m.records.pregnancy?.along(t).map { m.words.count($0.weeks, "week") } ?? m.records.pregnancy?.since(t).map { "Week \($0 / 7 + 1)" } ?? "Start", unit: m.records.pregnancy?.born == nil ? nil : "after birth", to: .pregnancy) { TinyDots(day: m.records.pregnancy?.along(t).map { $0.weeks / 2 }, of: 20) } }
@@ -47,11 +49,10 @@ struct BodyView: View {
                 if follow.contains(.pressure) { let p = a.data.pressure.last; Tile(tone: .heart, icon: "gauge.with.dots.needle.50percent", label: "Blood pressure", value: p.map { "\(w.number($0.upper))/\(w.number($0.lower))" } ?? "Add one", to: .pressure) { MiniPressure(readings: a.data.pressure.suffix(8)) } }
                 if follow.contains(.medicines) { let k = m.records.medicines.filter { $0.to == nil }.count; Tile(tone: .labs, icon: "pills.fill", label: "Medicines", value: k == 0 ? "Add one" : "\(k)", unit: k == 0 ? nil : "taking now", to: .medicines) { VStack(alignment: .leading, spacing: 3) { ForEach(m.records.medicines.filter { $0.to == nil }.prefix(2)) { x in Text(x.name).font(.footnote.weight(.semibold)).lineLimit(1) } }.opacity(0.9).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading) } }
             }
-            Button { m.sheet = .follow } label: { Row(icon: "plus.circle.fill", tint: Ink.act, title: "Follow something else", detail: "Weight, food, cycle, lab results and more") }.buttonStyle(.plain).padding(.horizontal, 18).padding(.vertical, 8).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous)).accessibilityIdentifier("followMore")
-            Text("Look back").font(.title2.weight(.bold)).padding(.top, 8).padding(.leading, 4).accessibilityAddTraits(.isHeader)
-            let c = a.lookBack(.month)
-            Card(tone: .look, icon: "calendar", label: "Week, month, year", title: c.isEmpty ? "Your first look back comes after a week" : a.lookBackTitle(c, .month), to: c.isEmpty && a.lookBack(.week).isEmpty ? nil : .lookBack) { EmptyView() }
-            Card(tone: .look, icon: "mountain.2.fill", label: "Over the years", title: "Sleep, fitness and strength in the long run", to: .years) { EmptyView() }
+            if have == .phone { WithWatchCard() }
+            let c = a.lookBack(.month), week = c.isEmpty && !a.lookBack(.week).isEmpty
+            if !c.isEmpty || week { Card(tone: .look, icon: "calendar", label: "Look back", title: week ? "See your week" : a.lookBackTitle(c, .month), note: "Your week, month, year and the years before.", to: .lookBack) { EmptyView() } }
+            Button { m.sheet = .follow } label: { Row(icon: "plus.circle.fill", tint: Ink.act, title: "Add to Body", detail: "Weight, food, cycle, lab results and more") }.buttonStyle(.plain).padding(.horizontal, 18).padding(.vertical, 8).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous)).accessibilityIdentifier("followMore")
         }
     }
 }
@@ -75,8 +76,8 @@ struct FollowMoreView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
     var body: some View {
-        SheetFrame(title: "Follow something else", cancel: "Done") {
-            Text("These stay hidden until you add them. You can stop at any time.").font(.callout).foregroundStyle(Ink.sub)
+        SheetFrame(title: "Add to Body", cancel: "Done") {
+            Text("Each one gets its own tile and page. You can take it away again at any time.").font(.callout).foregroundStyle(Ink.sub)
             ForEach(Topic.allCases.filter { $0.optional }) { t in
                 let on = m.records.follows(t)
                 Button { toggle(t, on) } label: {
@@ -186,7 +187,7 @@ struct SleepTimeView: View {
                 Card(tone: .sleep, icon: "calendar", label: "Work week and weekend", title: abs(sh) < 30 ? "Weekends look like your work week" : "You sleep \(w.hm(abs(sh))) \(sh > 0 ? "later" : "earlier") on weekends", note: abs(sh) >= 60 ? "A shift this big can make Monday mornings harder, like a small jet lag." : "A small shift like this is easy on your body.") {
                     HStack(spacing: 12) { side("Work week", wd, r.asleep, w); side("Weekend", we, nil, w) }
                 }
-                if let b = r.bodyClock { Card(tone: .sleep, icon: "clock.fill", label: "Your body clock", title: b - 720 < 180 ? "You lean toward mornings" : b - 720 > 330 ? "You lean toward evenings" : "You’re in the middle, like most people", note: "The middle of your sleep on free days is around \(w.pastNoon((b / 5).rounded() * 5)).") { ClockLine(value: b - 720) } }
+                if let b = r.bodyClock { Card(tone: .sleep, icon: "clock.fill", label: "Your body clock", title: b - 720 < 180 ? "You lean toward mornings" : b - 720 > 330 ? "You lean toward evenings" : "You’re in the middle, like most people", note: "Judged by when you sleep on days off.") { ClockLine(value: b - 720) } }
             }
             let p = days(t - 89, t).compactMap { d in a.sleep[d].map { LongLine.P(day: d, value: $0.asleep / 60) } }
             if p.count >= 14 { Card(tone: .sleep, icon: "chart.line.uptrend.xyaxis", label: "Last three months", title: "Hours asleep, week by week", note: "Each point is the average of seven nights.", touchable: true) { LongLine(points: rolling(p), tone: .sleep, words: w, show: { w.hm($0 * 60) }, axis: { w.number($0, 1) + "h" }, height: 190, pickText: { "Week to " + w.date($0) }) } }
@@ -290,14 +291,14 @@ struct HeartView: View {
             }
         } cards: {
             if let e = a.data.recordings.first {
-                Card(tone: .heart, icon: "waveform.path.ecg", label: "Heart recording", trailing: w.when(Day(e.at, a.calendar), today: t), title: ecgTitle(e), note: "Apple Watch called it “\(e.result)”\(e.result == "sinus rhythm" ? ", its name for a regular beat" : ""). This isn’t a medical check.", to: .recordings) { BeatTrace(recording: e) }
+                Card(tone: .heart, icon: "waveform.path.ecg", label: "Heart recording", trailing: w.when(Day(e.at, a.calendar), today: t), title: ecgTitle(e), note: "Made with the ECG app on your watch. This isn’t a medical check.", to: .recordings) { BeatTrace(recording: e) }
             }
             let wk = weekly(.restingHeart, 26)
             if wk.count >= 6 {
                 Card(tone: .heart, icon: "chart.line.downtrend.xyaxis", label: "Six months", title: change(wk), note: "Average for each week, in beats a minute. A slow change like this is easy to miss day to day.", touchable: true) { LongLine(points: wk, tone: .heart, words: w, show: { w.number($0) }, axis: { w.number($0) }, pickText: { "Week of " + w.date($0) }) }
             }
             if let v = a.data.latest(.variation, upTo: t), let x = a.baseline.usual(.variation, before: v.day) {
-                Card(tone: .heart, icon: "arrow.left.and.right", label: "Heartbeat variation", title: x.contains(v.value) ? "Your heartbeat varies as usual" : v.value > x.high ? "It varied more than usual, often a sign of rest" : "It varied less than usual", to: .variation) { HStack(spacing: 12) { RangeBar(low: x.low, high: x.high, value: v.value, tone: .heart); Text(w.number(v.value) + " ms").font(.headline).foregroundStyle(Ink.main) } }
+                Card(tone: .heart, icon: "arrow.left.and.right", label: "Heartbeat variation", title: x.contains(v.value) ? "Your heartbeat varies as usual" : v.value > x.high ? "It varied more than usual, often a sign of rest" : "It varied less than usual", to: .variation) { HStack(spacing: 12) { RangeBar(low: x.low, high: x.high, value: v.value, tone: .heart); Text(w.place(v.value, x.low, x.high)).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.main).fixedSize() } }
             }
             if let x = a.data.latest(.walkingHeart, upTo: t), let u = a.baseline.usual(.walkingHeart, before: x.day) { Card(tone: .heart, icon: "figure.walk", label: "While walking", title: "\(w.number(x.value)) beats a minute on average", note: w.against(x.value, u) { w.number($0) }) { EmptyView() } }
             Card(tone: .training, icon: "lungs.fill", label: "Fitness", title: "See how fit your heart is", to: .fitness) { EmptyView() }
@@ -320,10 +321,10 @@ struct VariationView: View {
         let a = m.a, w = a.words, t = a.today, v = a.data.series(.variation, t - 29, t), u = v.last.flatMap { a.baseline.usual(.variation, before: $0.day) }
         SubjectPage(tone: .heart, title: "Heartbeat variation") {
             if let l = v.last {
-                HeroNumber(value: w.number(l.value), unit: "thousandths of a second")
-                HeroText(u.map { w.against(l.value, $0) { w.number($0) } } ?? "Your usual range appears after 14 nights.")
+                HeroTitle(u.map { l.value < $0.low ? "It varied less than usual" : l.value > $0.high ? "It varied more than usual" : "It varied as usual last night" } ?? "Your usual range appears after 14 nights")
+                HeroText("How much the gaps between your heartbeats change. When you’re rested, they usually change more.")
                 NightDots(values: v.map { ($0.day, $0.value) }, low: u?.low, high: u?.high, words: w).padding(.top, 18)
-                HeroNote("Each dot is one night. The band is your usual range.")
+                HeroNote("Each dot is one night, higher when it varied more. The band is your usual range.")
             } else { HeroTitle("Nothing recorded yet"); HeroText("Your watch measures this while you sleep.") }
         } cards: {
             Card(tone: .heart, icon: "questionmark.circle.fill", label: "What is this?", title: "A steady heart isn’t a perfect clock", note: "The time between beats changes a little all the time. When you’re rested it usually changes more. After a hard day, alcohol or stress it often changes less. It is very personal, so comparing it with other people says little.") { GapPicture() }
@@ -344,7 +345,7 @@ struct NightDots: View {
         }
         .chartYScale(domain: .automatic(includesZero: false)).chartXScale(domain: ((values.first?.0.n ?? 0) - 1)...((values.last?.0.n ?? 1) + 1))
         .chartXAxis { AxisMarks(values: values.enumerated().filter { $0.offset % 7 == 0 }.map(\.element.0.n)) { v in AxisValueLabel { if let n = v.as(Int.self) { Text(words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
-        .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in AxisGridLine().foregroundStyle(.white.opacity(0.15)); AxisValueLabel().font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }
+        .chartYAxis(.hidden)
         .frame(height: 220).drawnText().accessibilityElement(children: .ignore).accessibilityLabel("Heartbeat variation over \(values.count) nights")
     }
 }
@@ -357,7 +358,7 @@ struct GapPicture: View {
     }
 }
 
-/// Apple's result in everyday words. Apple's own name always stands next to it.
+/// Apple's result in everyday words. Apple's own name stands on the page of the recording.
 private func rhythm(_ r: String) -> String {
     r == "sinus rhythm" ? "A steady rhythm" : r == "atrial fibrillation" ? "An uneven rhythm. Show it to a doctor." : r.hasPrefix("inconclusive") ? "Your watch couldn’t tell" : r.prefix(1).uppercased() + r.dropFirst()
 }
@@ -370,7 +371,7 @@ struct RecordingsView: View {
             else {
                 Text("Made with the ECG app on your watch.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
                 ForEach(a.data.recordings) { e in
-                    Card(tone: .heart, icon: "waveform.path.ecg", label: w.when(Day(e.at, a.calendar), today: a.today) + ", " + w.time(e.at), title: rhythm(e.result), note: (e.average.map { "\(w.number($0)) beats a minute. " } ?? "") + "Apple’s name for it: \(e.result).", to: .recording(e.id)) { BeatTrace(recording: e, showBeat: false, height: 110) }
+                    Card(tone: .heart, icon: "waveform.path.ecg", label: w.when(Day(e.at, a.calendar), today: a.today) + ", " + w.time(e.at), title: rhythm(e.result), note: e.average.map { "\(w.number($0)) beats a minute." }, to: .recording(e.id)) { BeatTrace(recording: e, showBeat: false, height: 110) }
                 }
                 Text("If you feel unwell, don’t wait for a recording. Call a doctor or emergency services.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
             }

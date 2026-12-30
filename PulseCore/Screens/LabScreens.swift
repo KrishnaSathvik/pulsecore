@@ -21,10 +21,17 @@ struct LabsView: View {
             }
             Button("Add a report") { m.sheet = .addLab }.buttonStyle(FieldButton()).padding(.top, 18).accessibilityIdentifier("addReport")
         } cards: {
-            if !out.isEmpty { Card(tone: .labs, icon: "info.circle.fill", label: "Good to know", title: "Outside the range isn’t always a problem", note: "Labs set their ranges so that some healthy people fall outside. Your doctor can say what it means for you.") { EmptyView() } }
-            ForEach(LabGroup.allCases, id: \.self) { g in
-                let v = l.filter { (Marker.byID[$0.key]?.group ?? .other) == g }.map(\.value).sorted { rank($0.value) < rank($1.value) }
-                if !v.isEmpty { Group_(title: g.name) { ForEach(v, id: \.value.id) { x in NavigationLink(value: Route.lab(x.value.marker)) { LabRow(value: x.value, words: w) }.buttonStyle(.plain) } } }
+            if !out.isEmpty {
+                Group_(title: "Outside the lab’s range", note: "That isn’t always a problem. Labs set their ranges so that some healthy people fall outside. Your doctor can say what it means for you.") { ForEach(out.values.map(\.value).sorted { rank($0) < rank($1) }) { x in NavigationLink(value: Route.lab(x.marker)) { LabRow(value: x, words: w) }.buttonStyle(.plain) } }
+            }
+            let rest = l.values.map(\.value).filter { ![.above, .below].contains($0.place) }
+            if !rest.isEmpty {
+                Fold(title: out.isEmpty ? "See all \(rest.count) results" : "\(w.count(rest.count, "other result"))", detail: rest.contains { $0.place == .noRange } ? "In the lab’s range, or without one" : "All in the lab’s range", icon: "checkmark.circle.fill", tone: .recovery) {
+                    ForEach(LabGroup.allCases, id: \.self) { g in
+                        let v = rest.filter { (Marker.byID[$0.marker]?.group ?? .other) == g }.sorted { rank($0) < rank($1) }
+                        if !v.isEmpty { Group_(title: g.name) { ForEach(v) { x in NavigationLink(value: Route.lab(x.marker)) { LabRow(value: x, words: w) }.buttonStyle(.plain) } } }
+                    }
+                }
             }
             if !m.records.labs.isEmpty { Group_(title: "Your reports") { ForEach(m.records.labs.sorted { $0.day > $1.day }) { r in NavigationLink(value: Route.labReport(r.id)) { Row(icon: "doc.text.fill", tint: Tone.labs.text, title: w.dateYear(r.day), detail: "\(r.lab.isEmpty ? "" : r.lab + ", ")\(w.count(r.values.count, "result"))") }.buttonStyle(.plain) } } }
         }
@@ -71,8 +78,10 @@ struct LabRow: View {
                 Spacer()
                 Text("\(value.sign ?? "")\(Self.number(value.value, words))").font(.headline).foregroundStyle(Ink.main); Text(value.unit).font(.footnote).foregroundStyle(Ink.sub); Chevron()
             }
+            // A name like TSH or ALT says nothing by itself.
+            if let a = Marker.byID[value.marker]?.about { Text(a).font(.footnote).foregroundStyle(Ink.sub).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading) }
             LabBar(value: value)
-        }.padding(.vertical, 5).contentShape(.rect).accessibilityElement(children: .ignore).accessibilityLabel("\(Marker.byID[value.marker]?.name ?? value.printedName), \(Self.number(value.value, words)) \(value.unit), \(value.place == .inside ? "in range" : value.place == .above ? "above the range" : value.place == .below ? "below the range" : "no range")").accessibilityAddTraits(.isButton)
+        }.padding(.vertical, 7).contentShape(.rect).accessibilityElement(children: .ignore).accessibilityLabel("\(Marker.byID[value.marker]?.name ?? value.printedName), \(Self.number(value.value, words)) \(value.unit), \(value.place == .inside ? "in range" : value.place == .above ? "above the range" : value.place == .below ? "below the range" : "no range")").accessibilityAddTraits(.isButton)
     }
     static func number(_ v: Double, _ w: Words) -> String { w.number(v, v == v.rounded() ? 0 : v < 10 && (v * 10).rounded() != v * 10 ? 2 : 1) }
 }

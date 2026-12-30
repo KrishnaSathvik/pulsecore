@@ -67,7 +67,8 @@ final class WatchLink: NSObject, WCSessionDelegate {
         try? WCSession.default.updateApplicationContext(["glance": d])
     }
     func clear() { if WCSession.isSupported(), WCSession.default.activationState == .activated { try? WCSession.default.updateApplicationContext(["glance": Data()]) } }
-    nonisolated func session(_ s: WCSession, activationDidCompleteWith st: WCSessionActivationState, error: Error?) { Task { @MainActor in if let a = self.app { self.send(Glance(a.a, example: a.isExample)) } } }
+    nonisolated func session(_ s: WCSession, activationDidCompleteWith st: WCSessionActivationState, error: Error?) { let p = s.isPaired; Task { @MainActor in if let a = self.app { a.watchPaired = p; if a.phase == .ready { self.send(Glance(a.a, example: a.isExample)) } } } }
+    nonisolated func sessionWatchStateDidChange(_ s: WCSession) { let p = s.isPaired; Task { @MainActor in self.app?.watchPaired = p } }
     nonisolated func sessionDidBecomeInactive(_ s: WCSession) {}
     nonisolated func sessionDidDeactivate(_ s: WCSession) { WCSession.default.activate() }
     nonisolated func session(_ s: WCSession, didReceiveUserInfo info: [String: Any] = [:]) {

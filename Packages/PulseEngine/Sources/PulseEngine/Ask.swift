@@ -79,7 +79,7 @@ public extension Analysis {
         switch recovery(today) {
         case .ready(let r):
             var l = [words.recoveryWhy(r)]
-            if let p = r.parts.min(by: { $0.points < $1.points }), p.points <= -1.5 { l.append("What held you back most: \(words.partName(p.kind).lowercased()), \(words.partValue(p)).") } else if let p = r.parts.max(by: { $0.points < $1.points }), p.points >= 1.5 { l.append("What helped most: \(words.partName(p.kind).lowercased()), \(words.partValue(p)).") }
+            if let p = r.parts.min(by: { $0.points < $1.points }), p.points <= -1.5 { l.append("What lowered it most: \(words.partName(p.kind).lowercased()), \(words.partValue(p).lowercasedStart).") } else if let p = r.parts.max(by: { $0.points < $1.points }), p.points >= 1.5 { l.append("What raised it most: \(words.partName(p.kind).lowercased()), \(words.partValue(p).lowercasedStart).") }
             l.append(words.recoveryAdvice(r))
             return .init(title: words.recoveryTitle(r), lines: l, go: .recovery, goName: "See every part", basis: night, next: ["How did I sleep?", "Am I training more than usual?", "What helps me sleep?"])
         case .learning(let n, let k): return none("Recovery needs \(k) nights with your watch on. You have \(n) so far.", .recovery)
@@ -113,7 +113,7 @@ public extension Analysis {
     }
     private func askVariation() -> AskAnswer {
         guard let v = data.latest(.variation, upTo: today), let u = baseline.usual(.variation, before: v.day) else { return none("This needs 14 nights with your watch on.", .variation) }
-        return .init(title: "Your heartbeat varied by \(words.number(v.value)) ms", lines: [words.against(v.value, u) { words.number($0) }], go: .variation, goName: "See it over time", basis: "From your last 60 nights.", next: ["What does heartbeat variation mean?"])
+        return .init(title: "Your heartbeat varied \(u.contains(v.value) ? "as usual" : v.value > u.high ? "more than usual" : "less than usual")", lines: ["More variation at night often goes with being rested. It is very personal, so only compare it with your own usual."], go: .variation, goName: "See it over time", basis: "From your last 60 nights.", next: ["What does heartbeat variation mean?"])
     }
     private func askTraining() -> AskAnswer {
         let w = workouts(from: today - 6, to: today)
@@ -138,7 +138,7 @@ public extension Analysis {
     }
     private func askUnusual() -> AskAnswer {
         let r = signs(today)
-        guard !r.isEmpty else { return none("Nothing was recorded overnight, so there is nothing to compare.") }
+        guard !r.isEmpty else { return none("Nothing was recorded last night, so there is nothing to compare.") }
         guard let u = unusual(today) else { return .init(title: "Nothing unusual last night", lines: [words.signsTitle(r) + ".", "This only covers what a watch can see. If you feel unwell, trust that."], go: .heart, goName: "See your heart", basis: night, next: ["How did I sleep?", "Why is my recovery like this?"]) }
         return .init(title: words.unusualTitle(u), lines: u.signs.map { "\(words.signName($0.sign)): \(words.signLong($0))." } + ["This happens with short nights, alcohol, hard days, travel, or before a cold. The app can’t tell which."], go: .unusual, goName: "Take a look", basis: night, next: ["How did I sleep?"])
     }
@@ -189,8 +189,9 @@ public extension Analysis {
         return .init(title: "About \(words.number((Stats.mean(x) / 100).rounded() * 100)) steps a day this week", lines: u > 0 ? ["Your usual is around \(words.number((u / 100).rounded() * 100))."] : [], go: .movement, goName: "See your movement", basis: "From your phone and watch.", next: ["Am I training more than usual?"])
     }
     private func askCycle() -> AskAnswer {
-        guard records.follows(.cycle) else { return .init(title: "You aren’t following your cycle", lines: ["You can switch it on under Body, Follow something else."], basis: "", next: Array(Self.starterQuestions.prefix(3))) }
+        guard records.follows(.cycle) else { return .init(title: "You aren’t following your cycle", lines: ["You can switch it on under Body, Add to Body."], basis: "", next: Array(Self.starterQuestions.prefix(3))) }
         guard let n = cycle.next(after: today) else { return none("This needs three periods to work from.", .cycle) }
         return .init(title: "Your next period is likely around \(words.date(n.likely))", lines: ["It could be any day from \(words.date(n.from)) to \(words.date(n.to)).", "Don’t use this to prevent or plan a pregnancy."], go: .cycle, goName: "See your cycle", basis: "From your last \(cycle.recentLengths.count) cycles.", next: [])
     }
 }
+extension String { var lowercasedStart: String { prefix(1).lowercased() + dropFirst() } }

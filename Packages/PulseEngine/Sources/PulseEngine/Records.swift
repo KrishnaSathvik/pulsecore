@@ -38,6 +38,8 @@ public struct Settings: Codable, Sendable, Equatable {
     public var saveToHealth = false
     public var useAppleModel = true
     public var reminders = Reminders()
+    /// One-time hints that were closed. Optional, so notes saved before this existed still open.
+    public var tipsSeen: Set<String>?
     public init() {}
 }
 

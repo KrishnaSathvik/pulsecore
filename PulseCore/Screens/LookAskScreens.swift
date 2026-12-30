@@ -18,9 +18,14 @@ struct LookBackView: View {
             else if span == .year, bloom.count >= 4 { YearBloom(values: bloom, ink: .white).padding(.top, 12); HeroNote("Hours you were active in each month. Longer means more.") }
             else { ShiftChart(changes: c.filter { $0.before != nil }, words: w).padding(.top, 18); HeroNote("Next to the \(span.rawValue) before. Only the bright ones are bigger than your normal ups and downs.") }
         } cards: {
-            ForEach(c) { x in
-                Card(tone: tone(x.topic), icon: icon(x.topic), label: w.topicName(x.topic), trailing: span == .week ? nil : x.clear ? "Changed" : nil, title: w.topicValue(x.topic, x.now), note: w.changeNote(x, span)) { if x.series.compactMap({ $0 }).count >= 3 { Spark(values: x.series, tone: tone(x.topic)).frame(height: 56) } }
+            let new = c.filter(\.clear), same = c.filter { !$0.clear }
+            ForEach(new) { x in Card(tone: tone(x.topic), icon: icon(x.topic), label: w.topicName(x.topic), title: w.changeTitle(x, span).trimmingCharacters(in: .init(charactersIn: ".")), note: w.changeNote(x, span)) { ChangeChart(change: x, tone: tone(x.topic), words: w) } }
+            if !same.isEmpty {
+                Fold(title: new.isEmpty ? "See each part" : "\(w.count(same.count, "thing")) stayed about the same", detail: same.map { w.topicName($0.topic) }.prefix(3).joined(separator: ", ") + (same.count > 3 ? " and more" : ""), icon: "equal.circle.fill", tone: .look) {
+                    Group_ { ForEach(same) { x in Row(icon: icon(x.topic), tint: tone(x.topic).text, title: w.topicName(x.topic), detail: w.changeNote(x, span)) { Text(w.topicValue(x.topic, x.now)).font(.headline).foregroundStyle(Ink.main) } } }
+                }
             }
+            NavigationLink(value: Route.years) { Row(icon: "mountain.2.fill", tint: Tone.look.text, title: "Over the years", detail: "Sleep, heart and fitness in the long run") }.buttonStyle(.plain).padding(.horizontal, 18).padding(.vertical, 8).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous)).accessibilityIdentifier("years")
             if !c.isEmpty { SharePage(span: span) }
         }
     }
@@ -30,6 +35,42 @@ struct LookBackView: View {
     }
     private func tone(_ t: Change.Topic) -> Tone { switch t { case .sleep, .bedtime: .sleep; case .restingHeart: .heart; case .recovery: .recovery; case .active, .strength, .fitness: .training; case .steps: .movement; case .weight: .weight; case .mood: .pattern } }
     private func icon(_ t: Change.Topic) -> String { switch t { case .sleep: "moon.stars.fill"; case .bedtime: "bed.double.fill"; case .restingHeart: "heart.fill"; case .recovery: "leaf.fill"; case .active: "figure.run"; case .strength: "dumbbell.fill"; case .steps: "figure.walk"; case .fitness: "lungs.fill"; case .weight: "scalemass.fill"; case .mood: "sun.max.fill" } }
+}
+/// Each kind of change has the drawing that shows it best: amounts as columns, a pulse as a line, a moved bedtime or a slow change as a step from then to now.
+struct ChangeChart: View {
+    let change: Change, tone: Tone, words: Words
+    var body: some View {
+        switch change.topic {
+        case .sleep, .active, .steps: columns
+        case .restingHeart, .recovery: if change.series.compactMap({ $0 }).count >= 3 { Spark(values: change.series, tone: tone).frame(height: 64) }
+        case .strength: dots
+        case .bedtime, .fitness, .weight, .mood: step
+        }
+    }
+    private var columns: some View {
+        let v = change.series, top = max(v.compactMap { $0 }.max() ?? 1, change.before ?? 0, 0.001), weekly = change.topic == .active && v.count <= 7
+        return ZStack(alignment: .bottom) {
+            HStack(alignment: .bottom, spacing: 6) { ForEach(Array(v.enumerated()), id: \.offset) { _, x in RoundedRectangle(cornerRadius: 7, style: .continuous).fill(x == nil ? AnyShapeStyle(Ink.track) : AnyShapeStyle(LinearGradient(colors: [tone.mark, tone.soft], startPoint: .top, endPoint: .bottom))).frame(maxWidth: 34).frame(height: x.map { max(6, 84 * CGFloat($0 / top)) } ?? 6) } }
+            if let b = change.before, !weekly { Line().stroke(Ink.main, style: .init(lineWidth: 1.6, dash: [4, 4])).frame(height: 1.6).offset(y: -84 * CGFloat(b / top)) }
+        }.frame(maxWidth: .infinity).frame(height: 88, alignment: .bottom).overlay(alignment: .topTrailing) { if change.before != nil, !weekly { HStack(spacing: 5) { Line().stroke(Ink.main, style: .init(lineWidth: 1.6, dash: [4, 4])).frame(width: 18, height: 1.6); Text("Before").font(.caption.weight(.semibold)).foregroundStyle(Ink.sub) }.offset(y: -14) } }.padding(.top, 14).accessibilityHidden(true)
+    }
+    private struct Line: Shape { func path(in r: CGRect) -> Path { var p = Path(); p.move(to: .init(x: r.minX, y: r.midY)); p.addLine(to: .init(x: r.maxX, y: r.midY)); return p } }
+    /// Days a week, as days of a week.
+    private var dots: some View {
+        VStack(alignment: .leading, spacing: 8) { ForEach([("Before", change.before ?? 0, false), ("Now", change.now, true)], id: \.0) { n, v, now in
+            HStack(spacing: 8) { Text(n).font(.footnote.weight(now ? .bold : .medium)).foregroundStyle(now ? Ink.main : Ink.sub).frame(width: 52, alignment: .leading)
+                ForEach(0..<7, id: \.self) { i in let part = min(1, max(0, v - Double(i))); GeometryReader { g in ZStack(alignment: .leading) { Capsule().fill(Ink.track); Capsule().fill(now ? tone.mark : tone.soft).frame(width: g.size.width).mask(alignment: .leading) { Rectangle().frame(width: g.size.width * part) } } }.frame(height: 18) } } } }.drawnText().accessibilityHidden(true)
+    }
+    /// Then and now on one line, with an arrow between them.
+    @ViewBuilder private var step: some View {
+        if let b = change.before {
+            let up = change.now > b
+            HStack(spacing: 10) {
+                spot("Before", b, false); ZStack { Capsule().fill(tone.soft.opacity(0.5)).frame(height: 4); Image(systemName: "chevron.right").font(.headline.weight(.heavy)).foregroundStyle(tone.mark) }.offset(y: up == (change.topic != .bedtime) ? -2 : 2); spot("Now", change.now, true)
+            }.drawnText().accessibilityHidden(true)
+        }
+    }
+    private func spot(_ t: String, _ v: Double, _ now: Bool) -> some View { VStack(spacing: 2) { Text(words.topicValue(change.topic, v)).font(.headline).foregroundStyle(now ? .white : Ink.main); Text(t).font(.caption.weight(.medium)).foregroundStyle(now ? .white.opacity(0.88) : Ink.sub) }.padding(.horizontal, 16).padding(.vertical, 10).background(now ? AnyShapeStyle(tone.field) : AnyShapeStyle(Ink.track), in: .rect(cornerRadius: 16, style: .continuous)) }
 }
 /// Less to the left, more to the right. The size is the change next to the person's own level.
 struct ShiftChart: View {
