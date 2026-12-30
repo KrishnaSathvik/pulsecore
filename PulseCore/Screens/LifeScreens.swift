@@ -245,7 +245,7 @@ struct PregnancyView: View {
                 Text("Sleep in 24 hours, naps counted").font(.headline)
                 ForEach(n) { x in HStack(spacing: 10) { Text(w.shortWeekday(x.day)).font(.subheadline.weight(.medium)).frame(width: 40, alignment: .leading).drawnText()
                     GeometryReader { g in HStack(spacing: 3) { ForEach(Array(([x.main] + x.naps).enumerated()), id: \.offset) { i, s in RoundedRectangle(cornerRadius: 7, style: .continuous).fill(i == 0 ? .white : Color(hex: 0xFFD9A0)).frame(width: max(6, g.size.width * CGFloat(s.asleep / 660))) } } }.frame(height: 22)
-                    Text(w.hm(x.asleepWithNaps)).font(.subheadline.weight(.semibold)).lineLimit(1).frame(width: 66, alignment: .trailing).drawnText() }.accessibilityElement(children: .combine) }
+                    Text(w.hm(x.asleepWithNaps)).font(.subheadline.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8).frame(width: 74, alignment: .trailing).drawnText() }.accessibilityElement(children: .combine) }
             }
         }
     }
@@ -278,7 +278,7 @@ struct MenopauseView: View {
         }
     }
     private func trend(_ n: Double, _ u: Double) -> String { abs(n - u) <= max(2, u * 0.25) ? "About as many as in the weeks before." : n < u ? "Fewer than in the weeks before." : "More than in the weeks before." }
-    private func pair(_ a: Double, _ b: Double, _ w: Words, _ d: String) -> some View { let top = max(a, b, 1); return VStack(spacing: 10) { ForEach([("Before", a, Tone.menopause.soft), ("Now", b, Tone.menopause.mark)], id: \.0) { n, v, c in HStack(spacing: 10) { Text(n).font(.subheadline.weight(.medium)).foregroundStyle(Ink.sub).frame(width: 56, alignment: .leading); GeometryReader { g in Capsule().fill(c.gradient).frame(width: max(12, g.size.width * CGFloat(v / top))) }.frame(height: 22); Text(w.number(v)).font(.headline).foregroundStyle(Ink.main).frame(width: 34, alignment: .trailing) } } }.drawnText().accessibilityHidden(true) }
+    private func pair(_ a: Double, _ b: Double, _ w: Words, _ d: String) -> some View { let top = max(a, b, 1); return VStack(spacing: 10) { ForEach([("Before", a, Tone.menopause.soft), ("Now", b, Tone.menopause.mark)], id: \.0) { n, v, c in HStack(spacing: 10) { Text(n).font(.subheadline.weight(.medium)).foregroundStyle(Ink.sub).lineLimit(1).minimumScaleFactor(0.8).frame(width: 60, alignment: .leading); GeometryReader { g in Capsule().fill(c.gradient).frame(width: max(12, g.size.width * CGFloat(v / top))) }.frame(height: 22); Text(w.number(v)).font(.headline).foregroundStyle(Ink.main).frame(width: 34, alignment: .trailing) } } }.drawnText().accessibilityHidden(true) }
 }
 struct AddFlashView: View {
     @Environment(AppModel.self) private var m
