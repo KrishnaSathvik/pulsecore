@@ -72,10 +72,20 @@ import WidgetKit
         records = r; save(); await refresh(); phase = .ready; startServices()
         await readHealth()
     }
+    #if DEBUG
+    private static var made: [String: (Dataset, Records)] = [:]
+    #endif
     func showExample(_ kind: Example.Kind = .everyday, adjust: (inout Records) -> Void = { _ in }) async {
         if !isExample { mine = phase == .ready ? (records, data) : nil }
         let n = now, c = calendar
+        #if DEBUG
+        // Pictures open many screens in a row with the same made-up person.
+        let key = "\(kind)\(n)"
+        if Self.made[key] == nil { Self.made[key] = await Task.detached { Example.make(now: n, calendar: c, kind: kind) }.value }
+        var (d, r) = Self.made[key]!
+        #else
         var (d, r) = await Task.detached { Example.make(now: n, calendar: c, kind: kind) }.value
+        #endif
         r.settings.metric = Locale.current.measurementSystem != .us
         adjust(&r)
         data = d; records = r; isExample = true
