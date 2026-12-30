@@ -1,0 +1,30 @@
+name: dev3
+# Builds each new commit on one machine, so a fix can be checked in a minute instead of waiting for a new machine every time.
+on: { push: { paths: ['.github/workflows/dev3.yml'] } }
+permissions: { contents: write, checks: write }
+concurrency: { group: dev3, cancel-in-progress: true }
+jobs:
+  dev:
+    strategy: { fail-fast: false, matrix: { role: [ui, watch] } }
+    runs-on: macos-26-intel
+    timeout-minutes: 175
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: '${{ github.token }}', ROLE: '${{ matrix.role }}' }
+        run: |
+          set +e
+          last=''; idle=0; end=$(( $(date +%s) + 9900 ))
+          while [ $(date +%s) -lt $end ]; do
+            git fetch -q origin "$GITHUB_REF_NAME"; sha=$(git rev-parse FETCH_HEAD)
+            if [ "$sha" != "$last" ]; then
+              idle=0; last=$sha; git reset -q --hard "$sha"; rm -rf ../out; mkdir ../out
+              s=$(date +%s); bash .github/dev.sh > ../round.txt 2>&1; code=$?
+              echo "took $(( $(date +%s) - s )) seconds" >> ../round.txt
+              if [ -n "$(ls ../out)" ]; then
+                COPYFILE_DISABLE=1 tar cf ../out.tar -C ../out .; split -b 30m ../out.tar ../part-
+                for f in ../part-*; do printf '{"encoding":"base64","content":"' > ../b.json; base64 -i $f | tr -d '\n' >> ../b.json; printf '"}' >> ../b.json; echo "BLOB $(gh api repos/$GITHUB_REPOSITORY/git/blobs --input ../b.json --jq .sha)" >> ../round.txt; rm $f; done
+              fi
+              jq -n --arg n "round-${{ matrix.role }}" --arg s "$sha" --arg c "$([ $code = 0 ] && echo success || echo failure)" --rawfile t ../round.txt '{name:$n,head_sha:$s,status:"completed",conclusion:$c,output:{title:"round",summary:$c,text:($t|if length>64000 then .[0:44000]+"\n...\n"+.[-19000:] else . end)}}' > ../c.json
+              gh api repos/$GITHUB_REPOSITORY/check-runs --input ../c.json --jq .id
+            else idle=$((idle+1)); [ $idle -gt 150 ] && break; sleep 8; fi
+          done
