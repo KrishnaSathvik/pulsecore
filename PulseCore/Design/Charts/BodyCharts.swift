@@ -143,6 +143,12 @@ struct StageChart: View {
     }
 }
 
+/// Rows from the top down. Named rows of a chart don't line up with their bars, so each row has a number and its name is written next to it.
+private func rows(_ n: Int) -> ClosedRange<Double> { (0.45 - Double(max(n, 1)))...0.55 }
+private struct RowName: View {
+    let day: Day, on: Bool, words: Words
+    var body: some View { Text(words.shortWeekday(day)).font(.footnote.weight(on ? .bold : .medium)).foregroundStyle(on ? Ink.main : Ink.sub) }
+}
 /// When a week of nights began and ended.
 struct WeekNights: View {
     let nights: [Night], book: SleepBook, words: Words, today: Day
@@ -152,8 +158,8 @@ struct WeekNights: View {
         Chart {
             if let x = a.min(), let y = a.max() { RectangleMark(xStart: .value("", x), xEnd: .value("", max(y, x + 4))).foregroundStyle(Tone.sleep.mark.opacity(0.16)) }
             ForEach(nights) { n in
-                let on = n.day == today
-                BarMark(xStart: .value("Asleep", book.asleepAt(n)), xEnd: .value("Up", book.upAt(n)), y: .value("Day", words.shortWeekday(n.day)), height: .fixed(20))
+                let on = n.day == today, row = -Double(nights.firstIndex { $0.day == n.day } ?? 0)
+                BarMark(xStart: .value("Asleep", book.asleepAt(n)), xEnd: .value("Up", book.upAt(n)), y: .value("Day", row), height: .fixed(20))
                     .cornerRadius(10)
                     .foregroundStyle(LinearGradient(colors: on ? [Color(0x1B36A8, 0xFFFFFF), Color(0x4A8BFF, 0xA9C5FF)] : [Color(0x7CAAFF, 0x274F9F), Color(0x7ED6F1, 0x1F7F9E)], startPoint: .leading, endPoint: .trailing))
                     .annotation(position: .overlay, alignment: .trailing) { Text(words.hm(n.asleep)).font(.caption.weight(.semibold)).foregroundStyle(on ? Color(0xFFFFFF, 0x04122E) : Color(0x0A2350, 0xFFFFFF)).padding(.trailing, 9) }
@@ -161,7 +167,8 @@ struct WeekNights: View {
         }
         .chartXScale(domain: lo...hi)
         .chartXAxis { AxisMarks(position: .top, values: Array(stride(from: lo, through: hi, by: 120))) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel(anchor: .top) { if let m = v.as(Double.self) { Text(words.hour(m - 720)).font(.caption2.weight(.medium)).foregroundStyle(Ink.axis) } } } }
-        .chartYAxis { AxisMarks(position: .leading) { v in AxisValueLabel(centered: true) { if let s = v.as(String.self) { Text(s).font(.footnote.weight(s == words.shortWeekday(today) ? .bold : .medium)).foregroundStyle(s == words.shortWeekday(today) ? Ink.main : Ink.sub) } } } }
+        .chartYScale(domain: rows(nights.count))
+        .chartYAxis { AxisMarks(position: .leading, values: nights.indices.map { -Double($0) }) { v in AxisValueLabel { if nights.indices.contains(v.index) { RowName(day: nights[v.index].day, on: nights[v.index].day == today, words: words) } } } }
         .frame(height: CGFloat(nights.count) * 32 + 26)
         .drawnText().accessibilityElement(children: .ignore)
         .accessibilityLabel(nights.map { "\(words.weekday($0.day)): asleep \(words.pastNoon(book.asleepAt($0))), up \(words.pastNoon(book.upAt($0))), \(words.longHM($0.asleep))" }.joined(separator: ". "))
@@ -424,7 +431,7 @@ struct FeltAndSeen: View {
         let gap = days.max { abs($0.felt - $0.seen) < abs($1.felt - $1.seen) }
         Chart {
             ForEach(days) { d in
-                let n = words.shortWeekday(d.day)
+                let n = -Double(days.firstIndex { $0.day == d.day } ?? 0)
                 RuleMark(xStart: .value("", min(d.felt, d.seen)), xEnd: .value("", max(d.felt, d.seen)), y: .value("Day", n)).lineStyle(.init(lineWidth: 7, lineCap: .round)).foregroundStyle(LinearGradient(colors: d.felt > d.seen ? [Ink.low.opacity(0.4), Ink.said.opacity(0.4)] : [Ink.said.opacity(0.4), Ink.low.opacity(0.4)], startPoint: .leading, endPoint: .trailing))
                 PointMark(x: .value("Watch", d.seen), y: .value("Day", n)).symbolSize(150).foregroundStyle(Ink.low)
                 PointMark(x: .value("You", d.felt), y: .value("Day", n)).symbol(.diamond).symbolSize(120).foregroundStyle(Ink.said)
@@ -432,7 +439,8 @@ struct FeltAndSeen: View {
         }
         .chartXScale(domain: 0...10)
         .chartXAxis { AxisMarks(values: [0, 5, 10]) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.index == 2 ? .topTrailing : .top) { Text(["Calm", "Medium", "Very tense"][v.index]).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } }
-        .chartYAxis { AxisMarks(position: .leading) { v in AxisValueLabel(centered: true) { if let s = v.as(String.self) { let on = gap.map { words.shortWeekday($0.day) } == s; Text(s).font(.footnote.weight(on ? .bold : .medium)).foregroundStyle(on ? Ink.main : Ink.sub) } } } }
+        .chartYScale(domain: rows(days.count))
+        .chartYAxis { AxisMarks(position: .leading, values: days.indices.map { -Double($0) }) { v in AxisValueLabel { if days.indices.contains(v.index) { RowName(day: days[v.index].day, on: days[v.index].day == gap?.day, words: words) } } } }
         .frame(height: CGFloat(days.count) * 28 + 28)
         .drawnText().accessibilityElement(children: .ignore).accessibilityLabel(days.map { "\(words.weekday($0.day)): you said \(words.level($0.felt).lowercased()), your watch showed \(words.level($0.seen).lowercased())" }.joined(separator: ". "))
     }
