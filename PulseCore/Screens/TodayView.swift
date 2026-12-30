@@ -35,7 +35,7 @@ struct TodayView: View {
         .background { Ink.page.overlay(alignment: .top) { LinearGradient(colors: [(m.isEvening ? Tone.sleep : .recovery).mark.opacity(0.24), .clear], startPoint: .top, endPoint: .bottom).frame(height: 520) }.ignoresSafeArea() }
         .navigationTitle(a.words.weekday(t) + ", " + a.words.date(t))
         .toolbarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { m.sheet = .you } label: { Image(systemName: "person.fill") }.accessibilityLabel("You").accessibilityIdentifier("you") } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { m.sheet = .you } label: { Image(systemName: "person.fill") }.tint(Ink.main).accessibilityLabel("You").accessibilityIdentifier("you") } }
     }
 }
 
@@ -97,7 +97,7 @@ struct EveningHero: View {
         let a = m.a, t = a.today, w = a.words, active = a.activeMinutes(t), steps = a.data[.steps, t] ?? 0, ring = a.ring, u = Usual(a.data.series(.steps, t - 60, t - 1).map(\.value), floor: 500)
         VStack(spacing: 12) {
             DayRing(marks: ring, nowMinute: a.calendar.minuteOfDay(a.now)).frame(width: 304, height: 304).overlay {
-                VStack(spacing: 0) { Text("Active today").font(.system(size: 15, weight: .semibold)).foregroundStyle(Tone.sleep.text); Text(w.hm(active)).font(.system(size: 54, weight: .bold)).tracking(-2).lineLimit(1).minimumScaleFactor(0.6).frame(width: 170); Text("\(w.number((steps / 100).rounded() * 100)) steps").font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.sub) }.accessibilityElement(children: .combine)
+                VStack(spacing: 0) { Text("Active today").font(.system(size: 15, weight: .semibold)).foregroundStyle(Tone.sleep.text); Text(w.hm(active)).font(.system(size: 44, weight: .bold)).tracking(-1.5).lineLimit(1).minimumScaleFactor(0.6).frame(width: 142); Text("\(w.number((steps / 100).rounded() * 100)) steps").font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.sub) }.accessibilityElement(children: .combine)
             }
             Legend(items: [.init(Ink.asleep, "Asleep"), .init(Ink.move, "Moving"), .init(Ink.rest, "Resting")]).fixedSize()
             VStack(spacing: 6) {

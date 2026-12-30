@@ -161,7 +161,7 @@ struct WeekNights: View {
         }
         .chartXScale(domain: lo...hi)
         .chartXAxis { AxisMarks(position: .top, values: Array(stride(from: lo, through: hi, by: 120))) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel(anchor: .top) { if let m = v.as(Double.self) { Text(words.hour(m - 720)).font(.caption2.weight(.medium)).foregroundStyle(Ink.axis) } } } }
-        .chartYAxis { AxisMarks(position: .leading) { v in AxisValueLabel { if let s = v.as(String.self) { Text(s).font(.footnote.weight(s == words.shortWeekday(today) ? .bold : .medium)).foregroundStyle(s == words.shortWeekday(today) ? Ink.main : Ink.sub) } } } }
+        .chartYAxis { AxisMarks(position: .leading) { v in AxisValueLabel(centered: true) { if let s = v.as(String.self) { Text(s).font(.footnote.weight(s == words.shortWeekday(today) ? .bold : .medium)).foregroundStyle(s == words.shortWeekday(today) ? Ink.main : Ink.sub) } } } }
         .frame(height: CGFloat(nights.count) * 32 + 26)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(nights.map { "\(words.weekday($0.day)): asleep \(words.pastNoon(book.asleepAt($0))), up \(words.pastNoon(book.upAt($0))), \(words.longHM($0.asleep))" }.joined(separator: ". "))
@@ -432,7 +432,7 @@ struct FeltAndSeen: View {
         }
         .chartXScale(domain: 0...10)
         .chartXAxis { AxisMarks(values: [0, 5, 10]) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.index == 2 ? .topTrailing : .top) { Text(["Calm", "Medium", "Very tense"][v.index]).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } }
-        .chartYAxis { AxisMarks(position: .leading) { v in AxisValueLabel { if let s = v.as(String.self) { let on = gap.map { words.shortWeekday($0.day) } == s; Text(s).font(.footnote.weight(on ? .bold : .medium)).foregroundStyle(on ? Ink.main : Ink.sub) } } } }
+        .chartYAxis { AxisMarks(position: .leading) { v in AxisValueLabel(centered: true) { if let s = v.as(String.self) { let on = gap.map { words.shortWeekday($0.day) } == s; Text(s).font(.footnote.weight(on ? .bold : .medium)).foregroundStyle(on ? Ink.main : Ink.sub) } } } }
         .frame(height: CGFloat(days.count) * 28 + 28)
         .accessibilityElement(children: .ignore).accessibilityLabel(days.map { "\(words.weekday($0.day)): you said \(words.level($0.felt).lowercased()), your watch showed \(words.level($0.seen).lowercased())" }.joined(separator: ". "))
     }

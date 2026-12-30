@@ -64,7 +64,7 @@ struct PageScroll<Content: View>: View {
             content.fixedSize(horizontal: false, vertical: true)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { WholePage.shared.heights[depth] = $0 }
                 .offset(y: -WholePage.shared.shift)
-                .frame(maxHeight: .infinity, alignment: .top)
+                .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         } else { ScrollView { content }.scrollDismissesKeyboard(.interactively) }
     }
 }

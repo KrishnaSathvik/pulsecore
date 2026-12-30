@@ -9,7 +9,7 @@ public enum Example {
     static func night(_ asleep: Double, _ r: inout Seeded, wakeful: Double = 1) -> [(SleepStage, Double)] {
         var out: [(SleepStage, Double)] = [], left = asleep, c = 0
         while left > 8 {
-            let deep = max(0, [32.0, 24, 12, 5, 0, 0][min(c, 5)] * (0.75 + 0.5 * r.unit())), rem = [10.0, 21, 28, 33, 34, 30][min(c, 5)] * (0.75 + 0.5 * r.unit())
+            let deep = max(0, [27.0, 20, 10, 3, 0, 0][min(c, 5)] * (0.75 + 0.5 * r.unit())), rem = [10.0, 21, 28, 33, 34, 30][min(c, 5)] * (0.75 + 0.5 * r.unit())
             for (s, m) in [(SleepStage.light, 15 + 12 * r.unit()), (.deep, deep), (.light, 22 + 22 * r.unit()), (.rem, rem)] where m >= 3 && left > 0 {
                 let k = min(m, left); out.append((s, k.rounded())); left -= k
             }

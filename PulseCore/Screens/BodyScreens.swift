@@ -43,8 +43,8 @@ struct BodyView: View {
                 if follow.contains(.pregnancy) { Tile(tone: .pregnancy, icon: "figure.and.child.holdinghands", label: "Pregnancy", value: m.records.pregnancy?.along(t).map { "Week \($0.weeks)" } ?? m.records.pregnancy?.since(t).map { "Week \($0 / 7 + 1)" } ?? "Start", unit: m.records.pregnancy?.born == nil ? nil : "after birth", to: .pregnancy) { TinyDots(day: m.records.pregnancy?.along(t).map { $0.weeks / 2 }, of: 20) } }
                 if follow.contains(.menopause) { let n = m.records.menopause.flashes.filter { Day($0.at, a.calendar) > t - 7 }.count; Tile(tone: .menopause, icon: "thermometer.sun.fill", label: "Menopause", value: "\(n)", unit: "flashes this week", to: .menopause) { TinyBars(values: (0..<7).map { k in Double(m.records.menopause.flashes.filter { Day($0.at, a.calendar) == t - 6 + k }.count) }, ink: .white) } }
                 if follow.contains(.labs) { let l = m.records.latestLabs; Tile(tone: .labs, icon: "testtube.2", label: "Lab results", value: l.isEmpty ? "Add one" : "\(l.count)", unit: l.isEmpty ? nil : "results", to: .labs) { TinyLabs(values: l.values.map(\.value)) } }
-                if follow.contains(.pressure) { let p = a.data.pressure.last; Tile(tone: .heart, icon: "gauge.with.dots.needle.50percent", label: "Blood pressure", value: p.map { "\(w.number($0.upper))/\(w.number($0.lower))" } ?? "Add one", to: .pressure) { EmptyView() } }
-                if follow.contains(.medicines) { let k = m.records.medicines.filter { $0.to == nil }.count; Tile(tone: .labs, icon: "pills.fill", label: "Medicines", value: k == 0 ? "Add one" : "\(k)", unit: k == 0 ? nil : "taking now", to: .medicines) { EmptyView() } }
+                if follow.contains(.pressure) { let p = a.data.pressure.last; Tile(tone: .heart, icon: "gauge.with.dots.needle.50percent", label: "Blood pressure", value: p.map { "\(w.number($0.upper))/\(w.number($0.lower))" } ?? "Add one", to: .pressure) { MiniPressure(readings: a.data.pressure.suffix(8)) } }
+                if follow.contains(.medicines) { let k = m.records.medicines.filter { $0.to == nil }.count; Tile(tone: .labs, icon: "pills.fill", label: "Medicines", value: k == 0 ? "Add one" : "\(k)", unit: k == 0 ? nil : "taking now", to: .medicines) { VStack(alignment: .leading, spacing: 3) { ForEach(m.records.medicines.filter { $0.to == nil }.prefix(2)) { x in Text(x.name).font(.footnote.weight(.semibold)).lineLimit(1) } }.opacity(0.9).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading) } }
             }
             Button { m.sheet = .follow } label: { Row(icon: "plus.circle.fill", tint: Ink.act, title: "Follow something else", detail: "Weight, food, cycle, lab results and more") }.buttonStyle(.plain).padding(.horizontal, 18).padding(.vertical, 8).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous)).accessibilityIdentifier("followMore")
             Text("Look back").font(.title2.weight(.bold)).padding(.top, 8).padding(.leading, 4).accessibilityAddTraits(.isHeader)
@@ -195,16 +195,28 @@ struct SleepTimeView: View {
     private func rolling(_ p: [LongLine.P]) -> [LongLine.P] { p.enumerated().compactMap { i, x in let k = p.filter { $0.day <= x.day && $0.day > x.day - 7 }; return (i % 4 == 0 || i == p.count - 1) && k.count >= 4 ? .init(day: x.day, value: Stats.mean(k.map(\.value))) : nil } }
 }
 /// Each night against what is needed. The line is the need.
+/// The last few readings, each from its lower to its upper number.
+struct MiniPressure: View {
+    let readings: ArraySlice<Pressure>
+    var body: some View {
+        GeometryReader { g in
+            let lo = (readings.map(\.lower).min() ?? 60) - 4, hi = (readings.map(\.upper).max() ?? 130) + 4, y = { (v: Double) in g.size.height * CGFloat((hi - v) / (hi - lo)) }
+            HStack(alignment: .top, spacing: 0) { ForEach(Array(readings.enumerated()), id: \.offset) { i, p in
+                Capsule().fill(.white.opacity(i == readings.count - 1 ? 1 : 0.5)).frame(width: 8, height: max(8, y(p.lower) - y(p.upper))).offset(y: y(p.upper)).frame(maxWidth: .infinity)
+            } }
+        }.accessibilityHidden(true)
+    }
+}
 struct NeedBars: View {
     let nights: [(Day, Double?)], need: Double, words: Words
     var body: some View {
         Chart {
-            ForEach(nights, id: \.0) { d, v in if let v { BarMark(x: .value("", d.n), yStart: .value("", need / 60), yEnd: .value("", v / 60), width: .ratio(0.62)).cornerRadius(5).foregroundStyle(v >= need ? AnyShapeStyle(LinearGradient(colors: [Tone.sleep.mark, Tone.sleep.soft], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Ink.moveSoft)) } }
+            ForEach(nights, id: \.0) { d, v in if let v { BarMark(x: .value("", d.n), yStart: .value("", need / 60), yEnd: .value("", v / 60), width: .fixed(13)).cornerRadius(5).foregroundStyle(v >= need ? AnyShapeStyle(LinearGradient(colors: [Tone.sleep.mark, Tone.sleep.soft], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Ink.moveSoft)) } }
             RuleMark(y: .value("", need / 60)).lineStyle(.init(lineWidth: 2)).foregroundStyle(Ink.main).annotation(position: .top, alignment: .leading, spacing: 3) { Text("Need \(words.hm(need))").font(.caption.weight(.bold)).foregroundStyle(Ink.main) }
         }
         .chartXAxis { AxisMarks(values: nights.enumerated().filter { $0.offset % 3 == 1 }.map(\.element.0.n)) { v in AxisValueLabel { if let n = v.as(Int.self) { Text(words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let h = v.as(Double.self) { Text(words.number(h, h == h.rounded() ? 0 : 1) + "h").font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }
-        .chartYScale(domain: .automatic(includesZero: false)).frame(height: 170)
+        .chartYScale(domain: .automatic(includesZero: false)).chartXScale(domain: Double(nights.first?.0.n ?? 0) - 0.7...Double(nights.last?.0.n ?? 1) + 0.7).frame(height: 170)
         .accessibilityElement(children: .ignore).accessibilityLabel("\(nights.filter { ($0.1 ?? 0) >= need }.count) of \(nights.filter { $0.1 != nil }.count) nights reached what you need")
     }
 }
