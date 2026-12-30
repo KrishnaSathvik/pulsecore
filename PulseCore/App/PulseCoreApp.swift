@@ -96,7 +96,7 @@ struct MainTabs: View {
     }
     private var hasBody: Bool { true }
     private func stack<V: View>(_ t: Tab_, @ViewBuilder _ v: () -> V) -> some View {
-        NavigationStack(path: Binding { m.paths[t] ?? [] } set: { m.paths[t] = $0 }) { v().navigationDestination(for: Route.self) { ScreenFor(route: $0) } }
+        NavigationStack(path: Binding { m.paths[t] ?? [] } set: { m.paths[t] = $0 }) { v().navigationDestination(for: Route.self) { ScreenFor(route: $0).environment(\.pageDepth, 1) } }
     }
 }
 struct Toast: View { let text: String; var body: some View { Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.page).padding(.horizontal, 18).padding(.vertical, 12).background(Ink.main, in: .capsule).padding(.horizontal, 24).accessibilityAddTraits(.isStaticText) } }

@@ -83,7 +83,7 @@ enum Tall {
         guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
         for s in Gallery.all where only?.contains(s.name) ?? true {
             let m = await Gallery.model(s); s.go(m); m.sheet = nil
-            await draw((s.name, s.sheet.map { AnyView(SheetView(sheet: $0).environment(m)) } ?? AnyView(MainTabs().environment(m)), s.sheet == nil ? 200 : 80), scene, out, dark, big)
+            await draw((s.name, s.sheet.map { AnyView(SheetView(sheet: $0).environment(m)) } ?? AnyView(MainTabs().environment(m)), s.sheet == nil ? 175 : 90), scene, out, dark, big)
         }
         if only == nil { for (n, v) in starts() { let m = AppModel(store: Store(folder: URL.temporaryDirectory.appending(path: "tall")), now: Launch.date("2026-12-30T07:24")); await draw((n, AnyView(v.environment(m)), 120), scene, out, dark, big) } }
         try? Data().write(to: out.appending(path: "done"))
@@ -95,12 +95,25 @@ enum Tall {
     static func host(_ v: AnyView, _ big: Bool) -> UIHostingController<AnyView> { UIHostingController(rootView: AnyView(v.environment(\.wholePage, true).dynamicTypeSize(big ? .accessibility2 : .large).tint(Ink.act).transaction { $0.disablesAnimations = true })) }
     static func draw(_ x: (String, AnyView, CGFloat), _ scene: UIWindowScene, _ out: URL, _ dark: Bool, _ big: Bool) async {
         let w = UIWindow(windowScene: scene), h = host(x.1, big)
-        w.overrideUserInterfaceStyle = dark ? .dark : .light; w.frame = .init(x: 0, y: 0, width: 402, height: 6000); h.view.frame = w.bounds; WholePage.height = 0
+        // The simulator can't draw a picture taller than 2,730 points, so long pages are drawn in parts and joined.
+        let most: CGFloat = 2600, bars: CGFloat = 152, foot: CGFloat = 112, page = WholePage.shared
+        page.heights = [:]; page.shift = 0
+        w.overrideUserInterfaceStyle = dark ? .dark : .light; w.frame = .init(x: 0, y: 0, width: 402, height: most); h.view.frame = w.bounds
         h.additionalSafeAreaInsets = .init(top: max(0, 62 - w.safeAreaInsets.top), left: 0, bottom: 0, right: 0)
         w.rootViewController = h; w.makeKeyAndVisible(); try? await Task.sleep(for: .milliseconds(350))
-        w.frame.size.height = min(9000, max(874, WholePage.height + x.2)); try? await Task.sleep(for: .milliseconds(850))
+        let tall = max(874, page.height + x.2), view = min(most, tall)
+        w.frame.size.height = view; try? await Task.sleep(for: .milliseconds(850))
         let f = UIGraphicsImageRendererFormat(); f.scale = 2
-        let img = UIGraphicsImageRenderer(bounds: w.bounds, format: f).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: true) }
+        func shot() -> UIImage { UIGraphicsImageRenderer(bounds: w.bounds, format: f).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: true) } }
+        var parts: [(UIImage, CGFloat, CGFloat, CGFloat)] = [(shot(), 0, 0, tall > most ? view - foot : view)], done = tall > most ? view - foot : tall
+        while done < tall {
+            page.shift = min(tall - view, done - bars); let last = page.shift == tall - view, end = last ? view : view - foot
+            try? await Task.sleep(for: .milliseconds(500)); parts.append((shot(), done - page.shift, done, end)); done = end + page.shift
+        }
+        page.shift = 0
+        let img = UIGraphicsImageRenderer(size: .init(width: 402, height: tall), format: f).image { c in
+            for (p, from, at, end) in parts { c.cgContext.saveGState(); c.cgContext.clip(to: .init(x: 0, y: at, width: 402, height: end - from)); p.draw(at: .init(x: 0, y: at - from)); c.cgContext.restoreGState() }
+        }
         try? img.jpegData(compressionQuality: 0.86)?.write(to: out.appending(path: "\(x.0)\(big ? "-large-text" : "")-\(dark ? "dark" : "light").jpg"), options: .atomic)
         w.isHidden = true; w.rootViewController = nil
     }

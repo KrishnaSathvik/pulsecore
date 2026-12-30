@@ -57,12 +57,28 @@ struct PlainPage<Content: View>: View {
 /// Scrolls on the phone. When a whole-page picture is taken it lays everything out at once.
 struct PageScroll<Content: View>: View {
     @Environment(\.wholePage) private var whole
+    @Environment(\.pageDepth) private var depth
     @ViewBuilder var content: Content
-    var body: some View { if whole { content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { WholePage.height = max(WholePage.height, $0) }.frame(maxHeight: .infinity, alignment: .top) } else { ScrollView { content }.scrollDismissesKeyboard(.interactively) } }
+    var body: some View {
+        if whole {
+            content.fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { WholePage.shared.heights[depth] = $0 }
+                .offset(y: -WholePage.shared.shift)
+                .frame(maxHeight: .infinity, alignment: .top)
+        } else { ScrollView { content }.scrollDismissesKeyboard(.interactively) }
+    }
 }
-extension EnvironmentValues { @Entry var wholePage = false }
-/// How tall the page wants to be, read when a picture of all of it is taken.
-enum WholePage { static var height: CGFloat = 0 }
+extension EnvironmentValues {
+    @Entry var wholePage = false
+    @Entry var pageDepth = 0
+}
+/// How tall the page on top wants to be, and which part of it is showing, while a picture of all of it is taken.
+@Observable final class WholePage {
+    static let shared = WholePage()
+    @ObservationIgnored var heights: [Int: CGFloat] = [:]
+    var shift: CGFloat = 0
+    var height: CGFloat { heights.max { $0.key < $1.key }?.value ?? 0 }
+}
 
 // MARK: Cards
 
