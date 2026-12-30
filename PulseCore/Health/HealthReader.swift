@@ -108,7 +108,7 @@ actor HealthReader {
         if follows.contains(.pressure) { d.pressure += try await pressure(from, now); d.pressure.sort { $0.at < $1.at } }
         if follows.contains(.cycle) {
             for s in try await categories(.menstrualFlow, from, now) {
-                let f: Flow = switch HKCategoryValueVaginalBleeding(rawValue: s.value) { case .light: .light; case .medium: .medium; case .heavy: .heavy; case HKCategoryValueVaginalBleeding.none: Flow.none; default: .some }
+                let f: Flow = switch HKCategoryValueVaginalBleeding(rawValue: s.value) { case .light: .light; case .medium: .medium; case .heavy: .heavy; case .some(HKCategoryValueVaginalBleeding.none): Flow.none; default: .some }
                 for k in days(Day(s.startDate, cal), Day(s.endDate, cal)) { d.flow[k] = f }
             }
             for s in try await categories(.intermenstrualBleeding, from, now) { let k = Day(s.startDate, cal); if d.flow[k] == nil { d.flow[k] = .spotting } }

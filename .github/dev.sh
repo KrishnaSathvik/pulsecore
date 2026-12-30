@@ -1,12 +1,12 @@
 #!/bin/bash
 # What one round on the build machine does. Prints what matters; long output goes to a file.
 # .github/round.txt says what to do after the build: tall (whole-screen pictures), ui (flow tests), watch.
-xcodebuild -version | head -1
+xcodebuild -version | sed -n 1p
 N=$(xcrun simctl list devices available | grep -oE 'iPhone 1[78] Pro \(' | sed 's/ ($//' | tail -1); echo "on $N"
 D="platform=iOS Simulator,name=$N"; ROUND=$(cat .github/round.txt 2>/dev/null)
 lim() { local t=$1; shift; "$@" & local p=$!; ( sleep $t; kill $p 2>/dev/null ) & local w=$!; wait $p; local r=$?; kill $w 2>/dev/null; return $r; }
 xcodebuild build-for-testing -project PulseCore.xcodeproj -scheme PulseCore -destination "$D" -derivedDataPath ../dd CODE_SIGN_IDENTITY=- COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES -IDEBuildingContinueBuildingAfterErrors=YES > ../log.txt 2>&1; r=$?
-grep -E '(error|warning): ' ../log.txt | grep -v 'appintents\|SwiftCompile' | sed "s#$PWD/##" | sort -u | head -260
+grep -E '(error|warning): ' ../log.txt | grep -v 'appintents\|SwiftCompile\|^@__swiftmacro' | sed "s#$PWD/##" | sort -u | head -260
 echo "build ended with $r"; tail -5 ../log.txt
 [ $r = 0 ] || exit 0
 B=app.pulsecore.ios

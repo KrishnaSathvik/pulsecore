@@ -15,7 +15,7 @@ enum Launch {
         guard has("-test") else { return AppModel() }
         let store = Store(folder: URL.temporaryDirectory.appending(path: "test-store", directoryHint: .isDirectory))
         if has("-clean") { store.removeEverything(); UserDefaults.standard.removeObject(forKey: "toldUnusual") }
-        return AppModel(store: store, now: value("-now").map(date))
+        return AppModel(store: store, now: value("-now").map { date($0) })
     }
     /// Local time, so the pictures say the same on every machine.
     static func date(_ s: String) -> Date { let f = DateFormatter(); f.locale = .init(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd'T'HH:mm"; return f.date(from: s) ?? .now }
