@@ -141,3 +141,25 @@ final class AccessTests: FlowCase {
         tab("Body"); card("Sleep, ").tap(); shot("large-sleep")
     }
 }
+
+/// Puts the widgets on a Home Screen page and looks at them there.
+final class WidgetTests: FlowCase {
+    func testWidgetsOnTheHomeScreen() {
+        example(); sleep(3)
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard"); XCUIDevice.shared.press(.home); sleep(2)
+        func snap(_ n: String) { let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot()); a.name = n; a.lifetime = .keepAlways; add(a) }
+        for (i, size) in [0, 1, 2].enumerated() {
+            home.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.62)).press(forDuration: 1.6); sleep(1)
+            let edit = home.buttons["Edit"]; if edit.waitForExistence(timeout: 4) { edit.tap() }
+            let add = home.buttons["Add Widget"]; guard add.waitForExistence(timeout: 5) else { snap("widget-problem-\(i)"); print("AUDIT widgets: \(home.buttons.allElementsBoundByIndex.map(\.label))"); return }
+            add.tap(); let search = home.searchFields.firstMatch; XCTAssertTrue(search.waitForExistence(timeout: 10)); search.tap(); search.typeText("PulseCore"); sleep(2)
+            let row = home.collectionViews.cells.matching(NSPredicate(format: "label CONTAINS 'PulseCore'")).firstMatch
+            (row.waitForExistence(timeout: 5) ? row : home.staticTexts["PulseCore"].firstMatch).tap(); sleep(2)
+            for _ in 0..<(size * 2 + 1) { home.swipeLeft(velocity: .slow); sleep(1) }
+            snap("widget-gallery-\(i)")
+            let put = home.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).firstMatch; if put.exists { put.tap() }; sleep(2)
+            let done = home.buttons["Done"]; if done.exists { done.tap() }; sleep(1)
+        }
+        XCUIDevice.shared.press(.home); sleep(4); snap("widgets-home")
+    }
+}

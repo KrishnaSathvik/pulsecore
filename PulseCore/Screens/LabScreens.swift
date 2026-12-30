@@ -234,8 +234,11 @@ struct Scanner: UIViewControllerRepresentable {
 }
 
 struct LabDraft {
-    struct R: Identifiable { var id = UUID(), value: LabValue, line: String?, keep = true }
-    var day: Day, foundDay = true, lab: String, rows: [R]
+    struct R: Identifiable { var id = UUID(); var value: LabValue; var line: String?; var keep = true }
+    var day: Day
+    var foundDay = true
+    var lab: String
+    var rows: [R]
     var file: (Data, String)?
     static let sample = """
     Example Lab Services
