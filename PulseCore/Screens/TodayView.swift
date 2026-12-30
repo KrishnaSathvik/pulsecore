@@ -26,7 +26,7 @@ struct TodayView: View {
                     if m.isEvening { BedtimeCard() }
                     if m.records.follows(.energy), let e = a.energy(t) { Card(tone: .energy, icon: "bolt.fill", label: "Energy, an estimate", title: a.words.energyTitle(e), to: .energy(t)) { EnergyCurve(day: e, words: a.words, small: true) } }
                     let s = a.signs(t)
-                    if m.records.follows(.heart), !s.isEmpty { Card(tone: .recovery, icon: "moon.fill", label: "Overnight signs", title: a.words.signsTitle(s), note: "Each bar is your own usual range for that sign.", to: .signs(t)) { SignBars(signs: s, words: a.words) } }
+                    if m.records.follows(.heart), !s.isEmpty, !m.expecting { Card(tone: .recovery, icon: "moon.fill", label: "Overnight signs", title: a.words.signsTitle(s), note: "Each bar is your own usual range for that sign.", to: .signs(t)) { SignBars(signs: s, words: a.words) } }
                 }
             }
             .padding(.horizontal, 16).padding(.bottom, 24)
@@ -35,7 +35,7 @@ struct TodayView: View {
         .background { Ink.page.overlay(alignment: .top) { LinearGradient(colors: [(m.isEvening ? Tone.sleep : .recovery).mark.opacity(0.24), .clear], startPoint: .top, endPoint: .bottom).frame(height: 520) }.ignoresSafeArea() }
         .navigationTitle(a.words.weekday(t) + ", " + a.words.date(t))
         .toolbarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { m.sheet = .you } label: { Image(systemName: "person.fill") }.tint(Ink.main).accessibilityLabel("You").accessibilityIdentifier("you") } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { m.sheet = .you } label: { Image(systemName: "person.fill").foregroundStyle(Ink.main) }.tint(Ink.main).accessibilityLabel("You").accessibilityIdentifier("you") } }
     }
 }
 
@@ -97,7 +97,7 @@ struct EveningHero: View {
         let a = m.a, t = a.today, w = a.words, active = a.activeMinutes(t), steps = a.data[.steps, t] ?? 0, ring = a.ring, u = Usual(a.data.series(.steps, t - 60, t - 1).map(\.value), floor: 500)
         VStack(spacing: 12) {
             DayRing(marks: ring, nowMinute: a.calendar.minuteOfDay(a.now)).frame(width: 304, height: 304).overlay {
-                VStack(spacing: 0) { Text("Active today").font(.system(size: 15, weight: .semibold)).foregroundStyle(Tone.sleep.text); Text(w.hm(active)).font(.system(size: 44, weight: .bold)).tracking(-1.5).lineLimit(1).minimumScaleFactor(0.6).frame(width: 142); Text("\(w.number((steps / 100).rounded() * 100)) steps").font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.sub) }.accessibilityElement(children: .combine)
+                VStack(spacing: 0) { Text("Active today").font(.system(size: 15, weight: .semibold)).foregroundStyle(Tone.sleep.text); Text(w.hm(active)).font(.system(size: 38, weight: .bold)).tracking(-1.2).lineLimit(1).minimumScaleFactor(0.6).frame(width: 124); Text("\(w.number((steps / 100).rounded() * 100)) steps").font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.sub) }.accessibilityElement(children: .combine)
             }
             Legend(items: [.init(Ink.asleep, "Asleep"), .init(Ink.move, "Moving"), .init(Ink.rest, "Resting")]).fixedSize()
             VStack(spacing: 6) {
@@ -142,7 +142,7 @@ struct UnusualCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 5) { Image(systemName: "exclamationmark.bubble.fill"); Text("Different from your usual"); Spacer(); Image(systemName: "chevron.right").font(.caption.weight(.bold)) }.font(.subheadline.weight(.semibold))
                 Text(m.a.words.unusualTitle(u)).font(.title3.weight(.semibold))
-                ForEach(u.signs.prefix(3)) { s in HStack { Text(m.a.words.signName(s.sign)); Spacer(); Image(systemName: s.distance > 0 ? "arrow.up" : "arrow.down").font(.footnote.weight(.bold)); Text(m.a.words.signValue(s)).fontWeight(.semibold) }.font(.subheadline) }
+                ForEach(u.signs) { s in HStack { Text(m.a.words.signName(s.sign)); Spacer(); Image(systemName: s.distance > 0 ? "arrow.up" : "arrow.down").font(.footnote.weight(.bold)); Text(m.a.words.signValue(s)).fontWeight(.semibold) }.font(.subheadline) }
             }.foregroundStyle(.white).padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Tone.menopause.field, in: .rect(cornerRadius: 26, style: .continuous))
         }.buttonStyle(CardPress()).accessibilityIdentifier("unusualCard")
     }

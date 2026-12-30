@@ -254,12 +254,12 @@ struct PlanDots: View {
     let plan: [Bool]
     var done: [Int: Bool] = [:], today: Int?, tone: Tone = .training
     var body: some View {
-        FlowLayout(spacing: 6, line: 8) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 12) {
             ForEach(Array(plan.enumerated()), id: \.offset) { i, p in
                 ZStack {
                     if p { Circle().fill(tone.mark) } else { Circle().strokeBorder(Ink.axis, style: .init(lineWidth: 2, dash: [3, 3])) }
-                    if let d = done[i] { Image(systemName: d == p ? "checkmark" : "minus").font(.system(size: 9, weight: .heavy)).foregroundStyle(p ? .white : Ink.axis) }
-                }.frame(width: 20, height: 20).overlay { if i == today { Circle().strokeBorder(Ink.main, lineWidth: 2).padding(-3.5) } }
+                    if let d = done[i] { Image(systemName: d == p ? "checkmark" : "minus").font(.system(size: 12, weight: .heavy)).foregroundStyle(p ? .white : Ink.axis) }
+                }.frame(width: 28, height: 28).overlay { if i == today { Circle().strokeBorder(Ink.main, lineWidth: 2).padding(-3.5) } }
             }
         }.accessibilityElement(children: .ignore).accessibilityLabel("\(plan.count) days, \(plan.filter { $0 }.count) of them with it")
     }
@@ -275,7 +275,7 @@ struct WeightChart: View {
         Chart {
             ForEach(Array(raw.enumerated()), id: \.offset) { _, p in PointMark(x: .value("", p.day.n), y: .value("", words.weightValue(p.value))).symbolSize(20).foregroundStyle(.white.opacity(0.36)) }
             ForEach(Array(smooth.enumerated()), id: \.offset) { _, p in LineMark(x: .value("", p.day.n), y: .value("", words.weightValue(p.value))).interpolationMethod(.monotone).lineStyle(.init(lineWidth: 4, lineCap: .round)).foregroundStyle(.white) }
-            if let l = smooth.last { PointMark(x: .value("", l.day.n), y: .value("", words.weightValue(l.value))).symbolSize(130).foregroundStyle(.white).annotation(position: .topLeading, spacing: 4) { Text(words.weight(l.value)).font(.subheadline.weight(.bold)).foregroundStyle(.white).fixedSize() } }
+            if let l = smooth.last { PointMark(x: .value("", l.day.n), y: .value("", words.weightValue(l.value))).symbolSize(130).foregroundStyle(.white) }
             if let g = goal { RuleMark(y: .value("", words.weightValue(g))).lineStyle(.init(lineWidth: 1.5, dash: [4, 4])).foregroundStyle(.white.opacity(0.7)).annotation(position: .bottom, alignment: .leading) { Text("Your goal").font(.caption.weight(.semibold)).foregroundStyle(.white) } }
         }
         .chartYScale(domain: lo...hi).chartXScale(domain: a.n...max(b.n + 1, a.n + 2))
@@ -309,14 +309,14 @@ struct DayBars: View {
         Chart {
             if let l = low, let h = high { RectangleMark(yStart: .value("", l), yEnd: .value("", h)).foregroundStyle((onField ? ink : tone.mark).opacity(0.15)).cornerRadius(6) }
             ForEach(bars) { b in
-                BarMark(x: .value("", b.day.n), y: .value("", b.value ?? 0), width: .ratio(bars.count > 10 ? 0.62 : 0.56)).cornerRadius(bars.count > 10 ? 4 : 8)
+                BarMark(x: .value("", b.day.n), y: .value("", b.value ?? 0), width: .fixed(bars.count > 10 ? 6.5 : 26)).cornerRadius(bars.count > 10 ? 3 : 8)
                     .foregroundStyle(onField ? AnyShapeStyle(ink.opacity(b.day == today ? 0.55 : 0.95)) : AnyShapeStyle(LinearGradient(colors: [tone.soft, tone.mark], startPoint: .top, endPoint: .bottom)))
                     .annotation(position: .top, spacing: 3) { if bars.count <= 8 || b.id == best?.id, let v = b.value { Text(show(v)).font(.caption.weight(.bold)).foregroundStyle(ink).fixedSize() } }
             }
         }
         .chartYScale(domain: 0...top).chartYAxis(.hidden)
         .chartXScale(domain: (Double(bars.first?.day.n ?? 0) - 0.5)...(Double(bars.last?.day.n ?? 1) + 0.5))
-        .chartXAxis { AxisMarks(values: bars.count <= 8 ? bars.map(\.day.n) : bars.enumerated().filter { $0.offset % 7 == 0 }.map(\.element.day.n)) { v in AxisValueLabel(anchor: .top) { if let n = v.as(Int.self) { Text(bars.count <= 8 ? words.shortWeekday(Day(n)) : words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(onField ? ink.opacity(0.86) : Ink.axis).fixedSize() } } } }
+        .chartXAxis { AxisMarks(values: bars.count <= 8 ? bars.map(\.day.n) : bars.enumerated().filter { $0.offset % 7 == 0 }.map(\.element.day.n)) { v in AxisValueLabel(anchor: .top, horizontalSpacing: 0) { if let n = v.as(Int.self) { Text(bars.count <= 8 ? words.shortWeekday(Day(n)) : words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(onField ? ink.opacity(0.86) : Ink.axis).fixedSize() } } } }
         .frame(height: 170).accessibilityElement(children: .ignore).accessibilityLabel(bars.compactMap { b in b.value.map { "\(words.weekday(b.day)) \(show($0))" } }.joined(separator: ", "))
     }
 }
@@ -442,7 +442,7 @@ struct LabHistory: View {
             }
         }
         .chartYScale(domain: lo...hi).chartXScale(domain: ((points.first?.day.n ?? 0) - 40)...((points.last?.day.n ?? 1) + 40))
-        .chartXAxis { AxisMarks(values: points.map(\.day.n)) { v in AxisValueLabel { if let n = v.as(Int.self) { Text("\(Words.months[Day(n).month - 1].prefix(3)) \(String(Day(n).year))").font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)).fixedSize() } } } }
+        .chartXAxis { AxisMarks(values: points.map(\.day.n)) { v in AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.index == points.count - 1 ? .topTrailing : .top, collisionResolution: .disabled) { if let n = v.as(Int.self) { Text("\(Words.months[Day(n).month - 1].prefix(3)) \(String(Day(n).year))").font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)).fixedSize() } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { _ in AxisGridLine().foregroundStyle(.white.opacity(0.14)); AxisValueLabel().font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }
         .frame(height: 236).accessibilityElement(children: .ignore).accessibilityLabel(points.map { "\(words.dateYear($0.day)): \(words.number($0.value, 1))" }.joined(separator: ". "))
     }

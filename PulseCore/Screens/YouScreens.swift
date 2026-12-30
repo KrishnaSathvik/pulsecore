@@ -319,7 +319,7 @@ struct HowView: View {
                     if open.contains(n) { Text(d).font(.subheadline).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true) }
                 }.padding(14).background(Ink.card, in: .rect(cornerRadius: 22, style: .continuous))
             }
-            Text("PulseCore is not a medical device and doesn’t find illnesses. The full list of methods and studies is with the source code.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
+            Text("PulseCore is not a medical device and doesn’t find illnesses.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
         }
     }
 }

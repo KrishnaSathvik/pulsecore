@@ -41,6 +41,8 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
     var today: Day { Day(now, calendar) }
     var words: Words { Words(metric: records.settings.metric, calendar: calendar, use24: Self.use24) }
     var showNumbers: Bool { records.settings.showNumbers }
+    /// While someone is pregnant, comparing nights with "usual" only worries them.
+    var expecting: Bool { records.follows(.pregnancy) && records.pregnancy.map { $0.born == nil } ?? false }
     var isEvening: Bool { calendar.component(.hour, from: now) >= 18 }
 
     // MARK: Opening

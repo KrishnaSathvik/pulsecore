@@ -190,14 +190,14 @@ struct HeroNote: View { let text: String; init(_ t: String) { text = t }
 // MARK: Small parts
 
 struct Legend: View {
-    struct Item: Identifiable { var color: Color, text: String, value: String?; var dashed = false; var id: String { text }
-        init(_ c: Color, _ t: String, _ v: String? = nil, dashed: Bool = false) { color = c; text = t; value = v; self.dashed = dashed } }
+    struct Item: Identifiable { var color: Color, text: String, value: String?; var dashed = false; var diamond = false; var id: String { text }
+        init(_ c: Color, _ t: String, _ v: String? = nil, dashed: Bool = false, diamond: Bool = false) { color = c; text = t; value = v; self.dashed = dashed; self.diamond = diamond } }
     let items: [Item]
     var body: some View {
         FlowLayout(spacing: 14, line: 6) {
             ForEach(items) { i in
                 HStack(spacing: 5) {
-                    if i.dashed { RoundedRectangle(cornerRadius: 3).strokeBorder(i.color, style: .init(lineWidth: 1.2, dash: [2.5, 2.5])).frame(width: 14, height: 11) } else { Circle().fill(i.color).frame(width: 9, height: 9) }
+                    if i.dashed { RoundedRectangle(cornerRadius: 3).strokeBorder(i.color, style: .init(lineWidth: 1.2, dash: [2.5, 2.5])).frame(width: 14, height: 11) } else if i.diamond { Rectangle().fill(i.color).frame(width: 8, height: 8).rotationEffect(.degrees(45)).padding(.horizontal, 1) } else { Circle().fill(i.color).frame(width: 9, height: 9) }
                     Text(i.text).foregroundStyle(.secondary); if let v = i.value { Text(v).fontWeight(.semibold) }
                 }.font(.footnote.weight(.medium)).fixedSize()
             }

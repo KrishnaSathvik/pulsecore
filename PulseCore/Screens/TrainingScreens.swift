@@ -31,7 +31,7 @@ struct TrainingView: View {
             let f = a.data.series(.fitness, t - 200, t)
             Card(tone: .training, icon: "lungs.fill", label: "Fitness", title: a.ask("Is my fitness changing?").title, to: .fitness) { if f.count > 5 { Spark(values: f.map(\.value), tone: .training).frame(height: 54) } }
         }
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { m.sheet = .add } label: { Image(systemName: "plus") }.accessibilityLabel("Start or add a workout").accessibilityIdentifier("addWorkout") } }
+        .toolbar { ToolbarItem(placement: .topBarTrailing) { Button { m.sheet = .add } label: { Image(systemName: "plus").foregroundStyle(.white) }.accessibilityLabel("Start or add a workout").accessibilityIdentifier("addWorkout") } }
     }
     private func active(_ p: [Int]) -> String { let x = p.filter { $0 > 0 }.map(Double.init); guard x.count >= 4 else { return "Your active days" }; let l = Int(Stats.quantile(x, 0.15)), h = Int(Stats.quantile(x, 0.85)); return l == h ? "You’re active \(l) days a week" : "You’re active \(l) to \(h) days a week" }
 }
@@ -51,8 +51,8 @@ struct LoadDial: View {
                 c.stroke(n, with: .color(Ink.main), style: .init(lineWidth: 5, lineCap: .round)); c.fill(Path(ellipseIn: .init(x: mid.x - 8, y: mid.y - 8, width: 16, height: 16)), with: .color(Ink.main))
             }.frame(height: 142)
             HStack { Text("Lighter"); Spacer(); Text("A lot more") }.font(.footnote.weight(.medium)).foregroundStyle(Ink.sub).offset(y: 14)
-            Text("Usual").font(.footnote.weight(.semibold)).foregroundStyle(Ink.main).offset(x: -26, y: -132)
-        }.padding(.bottom, 14).padding(.top, 6).accessibilityHidden(true)
+            Text("Usual").font(.footnote.weight(.semibold)).foregroundStyle(Ink.main).offset(x: -32, y: -140)
+        }.padding(.bottom, 14).padding(.top, 24).accessibilityHidden(true)
     }
 }
 
@@ -156,7 +156,7 @@ struct HowHard: View {
     let workout: Workout
     var body: some View {
         let v = m.records.workoutFelt[workout.id] ?? workout.felt
-        Card(tone: .training, icon: "hand.thumbsup.fill", label: "How hard did it feel?", title: v.map { $0 <= 3 ? "Easy" : $0 <= 5 ? "Medium" : $0 <= 7 ? "Hard" : "Very hard" } ?? "Your answer counts as much as your heart rate") {
+        Card(tone: .training, icon: "hand.thumbsup.fill", label: "How hard did it feel?", title: v.map { [2: "Easy", 5: "Medium", 7: "Hard", 9: "Very hard"][nearest($0)]! } ?? "Your answer counts as much as your heart rate") {
             HStack(spacing: 6) { ForEach([(2, "Easy"), (5, "Medium"), (7, "Hard"), (9, "Very hard")], id: \.0) { n, l in let on = v.map { abs($0 - n) <= 1 && nearest($0) == n } ?? false; Button { m.change { $0.workoutFelt[workout.id] = n } } label: { Text(l).font(.footnote.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 44).foregroundStyle(on ? .white : Ink.main).background(on ? AnyShapeStyle(Tone.training.field) : AnyShapeStyle(Ink.track), in: .rect(cornerRadius: 14, style: .continuous)) }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : []) } }
         }
     }
@@ -285,7 +285,8 @@ struct StrengthView: View {
     }
     private func now(_ i: String, _ l: [LiftSession]) -> (Double, Double)? { let h = Strength.history(i, l).compactMap { p in p.best.map { (p.at, $0) } }; guard let e = h.last else { return nil }; let old = h.filter { $0.0 < e.0.addingTimeInterval(-50 * 86_400) }.last ?? h.first!; return (old.1, e.1) }
     private func gain(_ i: String, _ l: [LiftSession]) -> Double { now(i, l).map { ($0.1 - $0.0) / $0.0 } ?? 0 }
-    private func missing(_ l: [LiftSession]) -> String { let s = Strength.sets(l, m.records.exercise), no = Muscle.allCases.filter { (s[$0] ?? 0) == 0 }; return no.isEmpty ? "Every part of your body got work" : no.count <= 2 ? "Everything but \(no.map(\.rawValue).joined(separator: " and "))" : "Mostly \(s.max { $0.value < $1.value }?.key.rawValue ?? "")" }
+    private func missing(_ l: [LiftSession]) -> String { let s = Strength.sets(l, m.records.exercise), no = Muscle.allCases.filter { (s[$0] ?? 0) == 0 }; return no.isEmpty ? "Every part of your body got work" : no.count <= 2 ? "Everything but \(no.map(\.rawValue).joined(separator: " and "))" : most(s) }
+    private func most(_ s: [Muscle: Int]) -> String { let k = s.values.max() ?? 0, n = Muscle.allCases.filter { (s[$0] ?? 0) == k }.map(\.rawValue); return n.count == 1 ? "Mostly \(n[0])" : "Mostly \(n.dropLast().joined(separator: ", ")) and \(n.last ?? "")" }
 }
 struct GainRow: View {
     let name: String, from: Double, to: Double, top: Double, words: Words
@@ -409,7 +410,7 @@ struct FitnessView: View {
         let a = m.a, w = a.words, t = a.today, f = a.data.series(.fitness, t - 400, t), r = a.ask("Is my fitness changing?")
         SubjectPage(tone: .training, title: "Fitness") {
             HeroTitle(r.title); HeroText(f.count >= 4 ? "How much oxygen your body can use when you work hard. " + (r.lines.first ?? "") : (r.lines.first ?? ""))
-            if f.count >= 4 { FitnessClimb(points: monthly(f), words: w).padding(.top, 18); HeroNote("One step for each month. Your watch estimates this from walks, runs and hikes outside.") }
+            if f.count >= 4 { FitnessClimb(points: monthly(f), words: w).padding(.top, 18); HeroNote("Each bar is the average of one month. Your watch estimates this from walks, runs and hikes outside.") }
         } cards: {
             let h = a.data.series(.heartRecovery, t - 200, t).map(\.value)
             if h.count >= 4 { let l = Stats.mean(Array(h.suffix(4))); Card(tone: .heart, icon: "arrow.down.heart.fill", label: "After you stop", title: "Your heart slows by \(w.number(l)) beats in the first minute", note: "The faster it drops, the fitter your heart usually is.") { DropPicture(drop: l) } }

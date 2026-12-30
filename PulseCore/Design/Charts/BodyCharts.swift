@@ -223,7 +223,7 @@ struct HourlyHeart: View {
 /// A few seconds of a heart recording on faint graph paper.
 struct BeatTrace: View {
     let recording: HeartRecording
-    var seconds = 3.35, showBeat = true, color = Tone.heart.mark
+    var seconds = 3.35, showBeat = true, color = Tone.heart.mark, height: CGFloat = 150
     var body: some View {
         let n = min(recording.wave.count, Int(seconds * recording.rate)), w = Array(recording.wave.prefix(n)), pts = w.enumerated().map { (Double($0.offset) / recording.rate, Double($0.element)) }
         let peaks = Self.peaks(w, recording.rate), lo = min(-0.45, pts.map(\.1).min() ?? -0.45), hi = max(1.25, (pts.map(\.1).max() ?? 1) + 0.15)
@@ -236,7 +236,7 @@ struct BeatTrace: View {
         .chartXScale(domain: 0...seconds).chartYScale(domain: lo...hi)
         .chartYAxis(.hidden)
         .chartXAxis { AxisMarks(values: Array(stride(from: 0.0, through: seconds, by: 1))) { v in AxisValueLabel { if let x = v.as(Double.self) { Text("\(Int(x)) sec").font(.caption2.weight(.medium)).foregroundStyle(Ink.axis) } } } }
-        .frame(height: 150).accessibilityElement(children: .ignore).accessibilityLabel("The first \(Int(seconds)) seconds of your heart recording")
+        .frame(height: height).accessibilityElement(children: .ignore).accessibilityLabel("The first \(Int(seconds)) seconds of your heart recording")
     }
     static func peaks(_ w: [Float], _ rate: Double) -> [Double] {
         guard let m = w.max(), m > 0 else { return [] }
@@ -312,7 +312,7 @@ struct PressureBars: View {
         }
         .chartYScale(domain: lo...hi)
         .chartXScale(domain: -0.7...(Double(max(r.count, 2)) - 0.3))
-        .chartXAxis { AxisMarks(values: [0, r.count / 2, r.count - 1]) { v in AxisValueLabel { if let i = v.as(Int.self), r.indices.contains(i) { Text(words.date(Day(r[i].at, cal))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
+        .chartXAxis { AxisMarks(values: r.count < 5 ? [0, r.count - 1] : [0, r.count / 2, r.count - 1]) { v in AxisValueLabel(anchor: v.index == 0 ? .topLeading : v.as(Int.self) == r.count - 1 ? .topTrailing : .top, collisionResolution: .disabled) { if let i = v.as(Int.self), r.indices.contains(i) { Text(words.date(Day(r[i].at, cal))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: [60, 80, 100, 120, 140]) { v in AxisGridLine().foregroundStyle(.white.opacity(0.17)); AxisValueLabel().font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } }
         .frame(height: 230).accessibilityElement(children: .ignore).accessibilityLabel("Your last \(r.count) blood pressure readings")
     }
@@ -340,7 +340,7 @@ struct EnergyCurve: View {
             if let n = day.now, small { dot(n, ink, Ink.card); PointMark(x: .value("", n.minute), y: .value("", n.value)).opacity(0).annotation(position: .bottomTrailing, spacing: 3) { label("Now") } }
             if !small {
                 dot(day.best, Color(hex: 0x18B982), ink)
-                PointMark(x: .value("", day.best.minute), y: .value("", day.best.value)).opacity(0).annotation(position: .trailing, spacing: 9) { label("Best, \(words.hour(words.roundHour(day.best.minute)))") }
+                PointMark(x: .value("", day.best.minute), y: .value("", day.best.value)).opacity(0).annotation(position: .trailing, spacing: 14) { label("Best, \(words.hour(words.roundHour(day.best.minute)))") }
             }
             if let d = day.dip {
                 if !small { dot(d, Ink.low, ink) }

@@ -23,7 +23,7 @@ struct BodyView: View {
                     let e = a.energy(t)
                     Tile(tone: .energy, icon: "bolt.fill", label: "Energy", value: e?.now.map { $0.value >= 66 ? "High" : $0.value >= 40 ? "Medium" : "Low" } ?? "Not yet", unit: e?.now == nil ? nil : "now", to: .energy(t)) { TinyCurve(points: e?.points ?? [], now: e?.now) }
                 }
-                if follow.contains(.heart) {
+                if follow.contains(.heart), !m.expecting {
                     let s = a.signs(t)
                     Tile(tone: .recovery, icon: "waveform.path.ecg", label: "Night signs", value: s.isEmpty ? "Not yet" : s.allSatisfy(\.inside) ? "Usual" : "\(s.filter { !$0.inside }.count) outside", to: .signs(t)) { TinySigns(signs: s) }
                 }
@@ -300,7 +300,10 @@ struct HeartView: View {
     private func weekly(_ k: Metric, _ n: Int) -> [LongLine.P] { let t = m.today; return (0..<n).reversed().compactMap { i in let b = t - i * 7, v = m.a.data.series(k, b - 6, b).map(\.value); return v.count >= 3 ? .init(day: b - 6, value: Stats.mean(v)) : nil } }
     private func change(_ p: [LongLine.P]) -> String {
         let w = m.a.words, a = Stats.mean(p.prefix(3).map(\.value)), b = Stats.mean(p.suffix(3).map(\.value))
-        return abs(a - b) < 1.5 ? "Steady around \(w.number(b))" : "\(b < a ? "Down" : "Up") from \(w.number(a)) in \(Words.months[p[0].day.month - 1]) to \(w.number(b)) now"
+        let from = p[0].value, to = p[p.count - 1].value, month = Words.months[p[0].day.month - 1]
+        if abs(a - b) < 1.5 { return "Steady around \(w.number(b))" }
+        // The words use the two numbers written on the chart, when they tell the same story.
+        return (to < from) == (b < a) && abs(to - from) >= 1 ? "\(b < a ? "Down" : "Up") from \(w.number(from)) in \(month) to \(w.number(to)) now" : "A little \(b < a ? "lower" : "higher") than in \(month)"
     }
 }
 
@@ -347,6 +350,10 @@ struct GapPicture: View {
     }
 }
 
+/// Apple's result in everyday words. Apple's own name always stands next to it.
+private func rhythm(_ r: String) -> String {
+    r == "sinus rhythm" ? "A steady rhythm" : r == "atrial fibrillation" ? "An uneven rhythm. Show it to a doctor." : r.hasPrefix("inconclusive") ? "Your watch couldn’t tell" : r.prefix(1).uppercased() + r.dropFirst()
+}
 struct RecordingsView: View {
     @Environment(AppModel.self) private var m
     var body: some View {
@@ -354,9 +361,9 @@ struct RecordingsView: View {
         PlainPage(title: "Heart recordings", wash: .heart) {
             if a.data.recordings.isEmpty { NotYet(title: "No recordings yet", text: "Open the ECG app on your Apple Watch and hold the crown for 30 seconds. It then shows up here.", icon: "waveform.path.ecg") }
             else {
-                Text("Made with the ECG app on your watch. Apple’s result is shown word for word.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
+                Text("Made with the ECG app on your watch.").font(.callout).foregroundStyle(Ink.sub).padding(.horizontal, 4)
                 ForEach(a.data.recordings) { e in
-                    Card(tone: .heart, icon: "waveform.path.ecg", label: w.when(Day(e.at, a.calendar), today: a.today) + ", " + w.time(e.at), title: e.result.prefix(1).uppercased() + e.result.dropFirst(), note: e.average.map { "\(w.number($0)) beats a minute on average" }, to: .recording(e.id)) { BeatTrace(recording: e, showBeat: false).frame(height: 110) }
+                    Card(tone: .heart, icon: "waveform.path.ecg", label: w.when(Day(e.at, a.calendar), today: a.today) + ", " + w.time(e.at), title: rhythm(e.result), note: (e.average.map { "\(w.number($0)) beats a minute. " } ?? "") + "Apple’s name for it: \(e.result).", to: .recording(e.id)) { BeatTrace(recording: e, showBeat: false, height: 110) }
                 }
                 Text("If you feel unwell, don’t wait for a recording. Call a doctor or emergency services.").font(.footnote).foregroundStyle(Ink.sub).padding(.horizontal, 6)
             }
@@ -370,10 +377,10 @@ struct RecordingView: View {
         let w = m.a.words
         PlainPage(title: "Heart recording", wash: .heart) {
             if let e = m.a.data.recordings.first(where: { $0.id == id }) {
-                Text(e.result.prefix(1).uppercased() + e.result.dropFirst()).font(.largeTitle.weight(.bold))
-                Text("\(w.dateYear(Day(e.at, m.calendar))) at \(w.time(e.at))" + (e.average.map { ". \(w.number($0)) beats a minute." } ?? "")).foregroundStyle(Ink.sub)
+                Text(rhythm(e.result)).font(.largeTitle.weight(.bold))
+                Text("\(w.dateYear(Day(e.at, m.calendar))) at \(w.time(e.at))" + (e.average.map { ". \(w.number($0)) beats a minute." } ?? ".") + " Apple’s name for it: \(e.result).").foregroundStyle(Ink.sub)
                 Card(tone: .heart, icon: "arrow.left.and.right", label: "The first 10 seconds", title: nil, note: "Swipe sideways. One small square is 0.2 seconds.") {
-                    ScrollView(.horizontal) { BeatTrace(recording: e, seconds: min(10, Double(e.wave.count) / e.rate)).frame(width: 1000, height: 190) }.scrollIndicators(.visible)
+                    ScrollView(.horizontal) { BeatTrace(recording: e, seconds: min(10, Double(e.wave.count) / e.rate), height: 190).frame(width: 1000) }.scrollIndicators(.visible)
                 }
                 Card(tone: .heart, icon: "info.circle.fill", label: "What it can and can’t show", title: "It looks at your rhythm", note: "It can’t find a heart attack, a blood clot or a stroke. To share the full recording with a doctor, open it in the Health app and export the PDF there.") { EmptyView() }
             }
@@ -387,7 +394,7 @@ struct PressureView: View {
         let a = m.a, w = a.words, p = a.data.pressure
         SubjectPage(tone: .heart, title: "Blood pressure") {
             if let l = p.last {
-                HeroNumber(value: "\(w.number(l.upper))/\(w.number(l.lower))", unit: w.when(Day(l.at, a.calendar), today: a.today).lowercasedFirst)
+                HeroNumber(value: "\(w.number(l.upper))/\(w.number(l.lower))", unit: { let d = w.when(Day(l.at, a.calendar), today: a.today); return ["Today", "Yesterday"].contains(d) ? d.lowercasedFirst : "on \(d)" }())
                 let x = p.suffix(8)
                 HeroText(x.count >= 3 ? "Your last \(x.count) average \(w.number(Stats.mean(x.map(\.upper)))) over \(w.number(Stats.mean(x.map(\.lower)))). Single readings jump around." : "A few readings say more than one.")
                 PressureBars(readings: p, words: w, cal: a.calendar).padding(.top, 16)
@@ -443,7 +450,7 @@ struct EnergyView: View {
             let f = days(t - 7, t - 1).compactMap { d in a.records.checkIns[d]?.stress.flatMap { s in a.stressHistory[d].map { FeltAndSeen.D(day: d, felt: Double(s - 1) * 2.5, seen: $0) } } }.suffix(6)
             if f.count >= 3, let x = f.max(by: { abs($0.felt - $0.seen) < abs($1.felt - $1.seen) }) {
                 Card(tone: .energy, icon: "person.wave.2.fill", label: "How you felt", title: abs(x.felt - x.seen) < 2 ? "You and your watch agreed" : "\(w.weekday(x.day)) felt \(x.felt > x.seen ? "worse" : "better") than it looked", note: "Both count. A watch can’t know the reason.") {
-                    Legend(items: [.init(Ink.said, "You said"), .init(Ink.low, "Your watch showed")]); FeltAndSeen(days: Array(f), words: w)
+                    Legend(items: [.init(Ink.said, "You said", diamond: true), .init(Ink.low, "Your watch showed")]); FeltAndSeen(days: Array(f), words: w)
                 }
             }
             Card(tone: .energy, icon: "wind", label: "Slow breathing", title: "Take a slow minute", note: "Breathing slowly can help your body settle.", touchable: true) { Button("Start") { m.sheet = .breathe }.buttonStyle(MainButton()) }

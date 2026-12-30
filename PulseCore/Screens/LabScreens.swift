@@ -45,7 +45,7 @@ struct LabBoard: View {
                     Circle().fill(c).frame(width: v.place == .inside || v.place == .noRange ? 13 : 18).offset(x: w * (CGFloat(i) + 0.5) - (v.place == .inside || v.place == .noRange ? 6.5 : 9), y: y - 8)
                     if v.place == .above || v.place == .below { Text(Marker.byID[v.marker]?.name ?? v.printedName).font(.footnote.weight(.bold)).fixedSize().frame(width: 1, alignment: i < values.count / 3 ? .leading : i > values.count * 2 / 3 ? .trailing : .center).offset(x: w * (CGFloat(i) + 0.5), y: v.place == .above ? max(0, y - 30) : min(122, y + 12)) }
                 }
-                Text("Lab’s range").font(.caption2.weight(.semibold)).opacity(0.75).offset(x: 8, y: 80)
+                Text("Lab’s range").font(.caption2.weight(.semibold)).opacity(0.85).offset(x: 2, y: 102)
             }
         }.frame(height: 140).accessibilityElement(children: .ignore).accessibilityLabel(values.map { "\(Marker.byID[$0.marker]?.name ?? $0.printedName) \($0.place == .inside ? "in range" : $0.place == .above ? "above" : $0.place == .below ? "below" : "no range")" }.joined(separator: ", "))
     }
