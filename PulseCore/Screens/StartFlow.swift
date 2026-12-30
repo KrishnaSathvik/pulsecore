@@ -67,7 +67,13 @@ struct WelcomeView: View {
         }
         .padding(.horizontal, 24).padding(.bottom, 12)
         .background { Ink.page.overlay(alignment: .top) { LinearGradient(colors: [Tone.recovery.mark.opacity(0.22), .clear], startPoint: .top, endPoint: .bottom).frame(height: 460) }.ignoresSafeArea() }
-        .onAppear { grown = true }
+        .onAppear {
+            #if DEBUG
+            // A test waits for the screen to come to rest, and an endless animation never does.
+            if Launch.has("-test") { return }
+            #endif
+            grown = true
+        }
     }
 }
 
