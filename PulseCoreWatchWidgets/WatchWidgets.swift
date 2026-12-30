@@ -3,7 +3,7 @@ import SwiftUI
 import PulseEngine
 
 @main struct PulseCoreWatchWidgets: WidgetBundle { var body: some Widget { RecoveryFaceWidget(); SleepFaceWidget() } }
-struct Spot: TimelineEntry { let date: Date, glance: Glance? }
+nonisolated struct Spot: TimelineEntry { let date: Date, glance: Glance? }
 nonisolated struct Source: TimelineProvider {
     static let sample: Glance = { let (d, r) = Example.make(now: .now, calendar: .current); return Glance(Analysis(data: d, records: r, calendar: .current, now: .now), example: false) }()
     func placeholder(in context: Context) -> Spot { .init(date: .now, glance: Self.sample) }

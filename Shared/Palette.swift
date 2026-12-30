@@ -1,6 +1,6 @@
 import SwiftUI
 
-extension Color {
+nonisolated extension Color {
     init(hex: UInt32, opacity: Double = 1) {
         self.init(.sRGB, red: Double(hex >> 16 & 255) / 255, green: Double(hex >> 8 & 255) / 255, blue: Double(hex & 255) / 255, opacity: opacity)
     }
@@ -15,7 +15,7 @@ extension Color {
 }
 
 /// One deep color for each subject. The same subject has the same color everywhere: app, widgets and watch.
-struct Tone: Hashable {
+nonisolated struct Tone: Hashable {
     let name: String
     /// Top and bottom of the colored field.
     let top: Color, bottom: Color
@@ -49,7 +49,7 @@ struct Tone: Hashable {
 }
 
 /// Colors that carry a meaning inside charts.
-enum Ink {
+nonisolated enum Ink {
     static let page = Color(0xF3F5F9, 0x000000)
     static let card = Color(0xFFFFFF, 0x14171C)
     static let main = Color(0x0A0E14, 0xF6F8FB)
@@ -80,6 +80,6 @@ enum Ink {
 }
 
 /// Sleep stages, lightest to deepest, on the night field.
-enum StageInk {
+nonisolated enum StageInk {
     static let awake = [Color(hex: 0xFFC0A0), Color(hex: 0xFF9166)], rem = [Color(hex: 0x8FF1FF), Color(hex: 0x45CDF2)], light = [Color(hex: 0x93BAFF), Color(hex: 0x6297FF)], deep = [Color.white, Color(hex: 0xD5E0FF)]
 }

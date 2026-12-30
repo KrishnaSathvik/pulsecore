@@ -43,7 +43,7 @@ struct AddWeightView: View {
         let w = m.words
         SheetFrame(title: "Weight", done: "Save", canDone: v > 0, action: save) {
             VStack(spacing: 18) {
-                Text(w.number(v, 1)).font(.system(size: 64, weight: .bold)).monospacedDigit().contentTransition(.numericText()) + Text(" " + w.weightUnit).font(.title2.weight(.semibold)).foregroundStyle(Ink.sub)
+                HStack(alignment: .firstTextBaseline, spacing: 6) { Text(w.number(v, 1)).font(.system(size: 64, weight: .bold)).monospacedDigit().contentTransition(.numericText()); Text(w.weightUnit).font(.title2.weight(.semibold)).foregroundStyle(Ink.sub) }
                 HStack(spacing: 10) { ForEach([-1, -0.1, 0.1, 1], id: \.self) { d in Button(d > 0 ? "+\(w.number(d, abs(d) < 1 ? 1 : 0))" : w.number(d, abs(d) < 1 ? 1 : 0)) { withAnimation(.snappy) { v = max(20, ((v + d) * 10).rounded() / 10) } }.buttonStyle(QuietButton()).buttonRepeatBehavior(.enabled) } }
             }.padding(20).frame(maxWidth: .infinity).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous))
             Group_ { DatePicker("When", selection: $at, in: ...Date.now).frame(minHeight: 48) }

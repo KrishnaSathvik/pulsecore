@@ -7,7 +7,7 @@ import PulseEngine
     var body: some Widget { RecoveryWidget(); SleepWidget(); EnergyWidget(); LiveWorkout() }
 }
 
-struct Moment: TimelineEntry { let date: Date, glance: Glance?, sample: Bool }
+nonisolated struct Moment: TimelineEntry { let date: Date, glance: Glance?, sample: Bool }
 nonisolated struct Provider: TimelineProvider {
     func placeholder(in context: Context) -> Moment { .init(date: .now, glance: .sample, sample: true) }
     func getSnapshot(in context: Context, completion: @escaping (Moment) -> Void) { completion(.init(date: .now, glance: context.isPreview ? .sample : Glance.load(), sample: context.isPreview)) }
@@ -17,7 +17,7 @@ nonisolated struct Provider: TimelineProvider {
         completion(.init(entries: (half.filter { $0 < night } + [night]).map { .init(date: $0, glance: g, sample: false) }, policy: .after(night.addingTimeInterval(4 * 3600))))
     }
 }
-extension Glance {
+nonisolated extension Glance {
     /// Shown in the widget gallery only.
     static let sample: Glance = { let (d, r) = Example.make(now: .now, calendar: .current); return Glance(Analysis(data: d, records: r, calendar: .current, now: .now), example: false) }()
 }

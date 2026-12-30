@@ -3,7 +3,7 @@ import ActivityKit
 import Foundation
 
 /// The live workout on the Lock Screen.
-struct WorkoutActivity: ActivityAttributes {
+nonisolated struct WorkoutActivity: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var start: Date, paused: Bool, pausedAt: Double
         var heart: Int?, effort: Int?, distance: String?

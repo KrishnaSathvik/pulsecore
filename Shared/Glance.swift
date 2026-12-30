@@ -2,7 +2,7 @@ import Foundation
 import PulseEngine
 
 /// The few results that widgets, the Lock Screen and the watch show. Written by the phone, read by the rest.
-struct Glance: Codable, Hashable, Sendable {
+nonisolated struct Glance: Codable, Hashable, Sendable {
     struct Bit: Codable, Hashable, Sendable { var stage: Int, from: Double, to: Double }
     struct Spot: Codable, Hashable, Sendable { var minute: Int, value: Double }
     var updated: Date
@@ -60,4 +60,4 @@ struct Glance: Codable, Hashable, Sendable {
 }
 
 /// What the watch sends back to the phone.
-struct WatchNote: Codable, Sendable { var day: Int, feeling: Int?, energy: Int?, habits: [String: Bool] }
+nonisolated struct WatchNote: Codable, Sendable { var day: Int, feeling: Int?, energy: Int?, habits: [String: Bool] }
