@@ -76,7 +76,7 @@ final class WalkTests: FlowCase {
     }
     func testBody() {
         example(); tab("Body"); shot("walk-body")
-        card("Sleep, ").tap(); see("asleep"); card("When you slept").tap(); back(); back()
+        card("Sleep, ").tap(); see("asleep"); card("Your week").tap(); back(); back()
         for (c, t) in [("Heart, ", "Heart"), ("Energy, ", "Energy and stress"), ("Night signs", "Overnight signs"), ("Movement, ", "Movement"), ("Weight, ", "Weight"), ("Lab results, ", "Lab results")] { visit(c, t); app.swipeDown(velocity: .fast) }
         visit("Week, month, year", "Look back") { self.app.buttons["Week"].tap(); self.app.buttons["Year"].tap(); self.see("Hours you were active"); self.shot("walk-year") }
         visit("Over the years", "Over the years")

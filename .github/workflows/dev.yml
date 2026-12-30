@@ -2,10 +2,11 @@ name: dev
 # Builds each new commit on one machine, so a fix can be checked in a minute instead of waiting for a new machine every time.
 on: { push: { paths: ['.github/workflows/dev.yml'] } }
 permissions: { contents: write, checks: write }
-concurrency: { group: dev, cancel-in-progress: false }
+concurrency: { group: dev, cancel-in-progress: true }
 jobs:
   dev:
-    runs-on: xcode-27
+    strategy: { fail-fast: false, matrix: { os: [xcode-27, macos-26-intel] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 175
     steps:
       - uses: actions/checkout@v4
@@ -22,7 +23,7 @@ jobs:
                 COPYFILE_DISABLE=1 tar cf ../out.tar -C ../out .; split -b 30m ../out.tar ../part-
                 for f in ../part-*; do printf '{"encoding":"base64","content":"' > ../b.json; base64 -i $f | tr -d '\n' >> ../b.json; printf '"}' >> ../b.json; echo "BLOB $(gh api repos/$GITHUB_REPOSITORY/git/blobs --input ../b.json --jq .sha)" >> ../round.txt; rm $f; done
               fi
-              jq -n --arg s "$sha" --arg c "$([ $code = 0 ] && echo success || echo failure)" --rawfile t ../round.txt '{name:"round",head_sha:$s,status:"completed",conclusion:$c,output:{title:"round",summary:$c,text:($t|if length>64000 then .[0:44000]+"\n...\n"+.[-19000:] else . end)}}' > ../c.json
+              jq -n --arg n "round-${{ matrix.os }}" --arg s "$sha" --arg c "$([ $code = 0 ] && echo success || echo failure)" --rawfile t ../round.txt '{name:$n,head_sha:$s,status:"completed",conclusion:$c,output:{title:"round",summary:$c,text:($t|if length>64000 then .[0:44000]+"\n...\n"+.[-19000:] else . end)}}' > ../c.json
               gh api repos/$GITHUB_REPOSITORY/check-runs --input ../c.json --jq .id
             else idle=$((idle+1)); [ $idle -gt 150 ] && break; sleep 8; fi
           done

@@ -47,7 +47,10 @@ actor HealthReader {
         for (m, id, _, _, _) in units where follows.contains(subject(m)) { s.insert(HKQuantityType(id)) }
         if follows.contains(.sleep) { s.formUnion([HKCategoryType(.sleepAnalysis), HKQuantityType(.respiratoryRate), HKQuantityType(.oxygenSaturation), HKQuantityType(.appleSleepingWristTemperature)]) }
         if follows.contains(.heart) || follows.contains(.energy) || follows.contains(.training) { s.formUnion([HKQuantityType(.heartRate)]) }
-        if follows.contains(.heart) { s.formUnion([HKQuantityType(.heartRateVariabilitySDNN), HKSeriesType.heartbeat(), HKObjectType.electrocardiogramType()]); if #available(iOS 27, *) { s.insert(HKQuantityType(.heartRateVariabilityRMSSD)) } }
+        if follows.contains(.heart) { s.formUnion([HKQuantityType(.heartRateVariabilitySDNN), HKSeriesType.heartbeat(), HKObjectType.electrocardiogramType()]) }
+        #if compiler(>=6.4)
+        if follows.contains(.heart), #available(iOS 27, *) { s.insert(HKQuantityType(.heartRateVariabilityRMSSD)) }
+        #endif
         if follows.contains(.training) { s.insert(HKObjectType.workoutType()) }
         if follows.contains(.energy) { s.insert(HKCategoryType(.mindfulSession)) }
         if follows.contains(.pressure) { s.formUnion([HKQuantityType(.bloodPressureSystolic), HKQuantityType(.bloodPressureDiastolic)]) }
@@ -163,7 +166,9 @@ actor HealthReader {
         }
         if follows.contains(.heart) {
             try await average(.heartRateVariabilitySDNN, .secondUnit(with: .milli), .variation)
+            #if compiler(>=6.4)
             if #available(iOS 27, *) { try await average(.heartRateVariabilityRMSSD, .secondUnit(with: .milli), .variationRMSSD) }
+            #endif
             // Heart rate can be every five seconds, so Health averages it before it gets here.
             for n in nights {
                 let q = HKStatisticsQueryDescriptor(predicate: .quantitySample(type: HKQuantityType(.heartRate), predicate: HKQuery.predicateForSamples(withStart: n.main.start, end: n.main.end)), options: .discreteAverage)
