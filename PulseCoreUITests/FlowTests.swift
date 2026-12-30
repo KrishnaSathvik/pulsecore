@@ -24,14 +24,21 @@ import XCTest
     func back() { let b = app.navigationBars.buttons.element(boundBy: 0); XCTAssertTrue(b.waitForExistence(timeout: 5)); b.tap() }
     /// Opens a card, checks the screen, comes back.
     func visit(_ s: String, _ title: String, then f: () -> Void = {}, line: UInt = #line) { card(s, line: line).tap(); XCTAssertTrue(app.navigationBars[title].waitForExistence(timeout: 10), "\(s) should open \(title)", line: line); f(); back() }
-    /// Apple's own Health sheet.
+    /// Apple's own Health sheet. It belongs to another process on some versions, so both places are searched.
     func healthSheet(allow: Bool = true, only: String? = nil) {
-        let all = app.tables.cells.containing(NSPredicate(format: "label CONTAINS[c] 'Turn On All'")).firstMatch, all2 = app.staticTexts["Turn On All"]
-        guard all2.waitForExistence(timeout: 15) || all.exists else {
-            shot("health-sheet-not-found"); print("AUDIT sheet: \(String(app.debugDescription.prefix(6000)).replacingOccurrences(of: "\n", with: " / "))"); return
+        let homes = [app!, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService"), XCUIApplication(bundleIdentifier: "com.apple.springboard")]
+        func any(_ s: String, in h: XCUIApplication) -> XCUIElement { h.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", s)).firstMatch }
+        var home: XCUIApplication?
+        for _ in 0..<10 { home = homes.first { any("Turn On All", in: $0).exists }; if home != nil { break }; sleep(1) }
+        guard let h = home else {
+            shot("health-sheet-not-found"); print("AUDIT sheet: \(String(app.debugDescription.prefix(5000)).replacingOccurrences(of: "\n", with: " / "))"); return
         }
-        if let o = only { let s = app.switches[o].firstMatch; for _ in 0..<8 where !(s.exists && s.isHittable) { app.swipeUp() }; if s.exists { s.tap() } } else if allow { (all2.exists ? all2 : all).tap() }
-        for n in ["Allow", "Done", "Don’t Allow", "Don’t Allow"] { let b = app.navigationBars.buttons[n].exists ? app.navigationBars.buttons[n] : app.buttons[n]; if b.exists, b.isEnabled { b.tap(); break } }
+        shot("health-sheet")
+        if let o = only { let s = h.switches[o].firstMatch; for _ in 0..<8 where !(s.exists && s.isHittable) { h.swipeUp() }; if s.exists { s.tap() } }
+        else if allow { any("Turn On All", in: h).tap() }
+        sleep(1)
+        for n in ["Allow", "Continue", "Done"] { let b = h.buttons[n].firstMatch; if b.exists, b.isEnabled { b.tap(); return } }
+        print("AUDIT sheet buttons: \(h.buttons.allElementsBoundByIndex.map(\.label))")
     }
 }
 
