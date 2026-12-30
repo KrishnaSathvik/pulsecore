@@ -89,7 +89,7 @@ struct CheckInView: View {
     @State private var more = false
     var body: some View {
         let t = m.today
-        SheetFrame(title: day == t ? "Today" : m.words.when(day, today: t), done: "Save", action: save) {
+        SheetFrame(title: day == t ? "Today" : m.words.when(day, today: t)) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(day == t ? "How do you feel?" : "How did you feel?").font(.title2.weight(.bold))
                 HStack(spacing: 10) { ForEach(Feeling.allCases, id: \.self) { f in let on = c.feeling == f

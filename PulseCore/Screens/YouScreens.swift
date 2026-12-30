@@ -122,7 +122,7 @@ struct BreaksView: View {
     @Environment(AppModel.self) private var m
     @State private var why = Break.Reason.rest
     @State private var open = true
-    @State private var until = Date.now.addingTimeInterval(3 * 86_400)
+    @State private var until = Clock.now.addingTimeInterval(3 * 86_400)
     static func name(_ r: Break.Reason) -> String { switch r { case .rest: "A rest"; case .ill: "I’m ill"; case .injured: "I’m injured"; case .vacation: "Vacation"; case .other: "Something else" } }
     var body: some View {
         let w = m.words, t = m.today, now = m.records.onBreak(t)

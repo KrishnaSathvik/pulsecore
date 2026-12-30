@@ -230,7 +230,7 @@ struct PastWorkoutView: View {
     @Environment(AppModel.self) private var m
     @Environment(\.dismiss) private var dismiss
     @State private var kind = Activity.walk
-    @State private var at = Date.now.addingTimeInterval(-3600)
+    @State private var at = Clock.now.addingTimeInterval(-3600)
     @State private var mins = 30
     @State private var felt = 5
     @State private var far = ""

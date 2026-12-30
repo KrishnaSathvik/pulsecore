@@ -399,9 +399,9 @@ struct FlashMap: View {
         Chart {
             ForEach(Array(g), id: \.key) { k, n in PointMark(x: .value("Week", k / 100), y: .value("Time", k % 100)).symbolSize(620 * Double(n) / top).foregroundStyle((k % 100 < 2 || k % 100 == 7) ? Color(hex: 0x9CC9FF) : Color(hex: 0xFFE07A)) }
         }
-        .chartXScale(domain: -0.6...Double(weeks) - 0.4).chartYScale(domain: .automatic(includesZero: true, reversed: true))
+        .chartXScale(domain: -0.6...Double(weeks) - 0.4).chartYScale(domain: [8.2, -0.7])
         .chartYAxis { AxisMarks(position: .leading, values: [0, 2, 4, 6]) { v in AxisGridLine().foregroundStyle(.white.opacity(0.17)); AxisValueLabel { if let i = v.as(Int.self) { Text(words.hour(Double(i * 180))).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)) } } } }
-        .chartXAxis { AxisMarks(values: [0, 2, 4, 6, 7]) { v in AxisValueLabel { if let i = v.as(Int.self) { Text(i == 7 ? "Now" : words.date(first + i * 7)).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)).fixedSize() } } } }
+        .chartXAxis { AxisMarks(values: [0, 2, 4, 7]) { v in AxisValueLabel { if let i = v.as(Int.self) { Text(i == 7 ? "Now" : words.date(first + i * 7)).font(.caption.weight(.medium)).foregroundStyle(.white.opacity(0.86)).fixedSize() } } } }
         .frame(height: 230).accessibilityElement(children: .ignore).accessibilityLabel("Hot flashes over eight weeks by time of day")
     }
 }

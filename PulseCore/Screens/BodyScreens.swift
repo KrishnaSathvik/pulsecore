@@ -213,7 +213,7 @@ struct ClockLine: View { let value: Double
 
 struct TonightView: View {
     @Environment(AppModel.self) private var m
-    @State private var wake = Date.now
+    @State private var wake = Clock.now
     @State private var ready = false
     var body: some View {
         let a = m.a, w = a.words, s = a.sleep.short(a.need.minutes, upTo: a.today), at = m.calendar.minuteOfDay(wake), t = a.sleep.tonight(need: a.need.minutes, short: s.minutes, wake: at, d: a.today), enough = a.sleep.recent(28, upTo: a.today).count >= 5
@@ -221,8 +221,8 @@ struct TonightView: View {
             if enough {
                 Text("Lights out around").font(.title3.weight(.medium)).opacity(0.88)
                 HeroNumber(value: w.pastNoon((t.lightsOut / 5).rounded() * 5))
-                NightPlan(lights: t.lightsOut, asleep: t.asleep, up: Double(at) + 720, words: w).padding(.top, 20)
-                HeroNote("You usually take \(w.number(t.toFallAsleep)) minutes to fall asleep." + (s.minutes >= 60 ? " This includes a little extra, because you’re short on sleep." : ""))
+                NightPlan(lights: t.lightsOut, asleep: t.asleep, up: Double(at) + 720, sleep: a.need.minutes + min(30, s.minutes / 7), words: w).padding(.top, 20)
+                HeroNote("You usually take \(w.number(t.toFallAsleep)) minutes to fall asleep." + (s.minutes >= 60 ? " The plan includes short wake-ups, and a little extra because you’re short on sleep." : ""))
             } else { HeroTitle("Five nights are needed first"); HeroText("Then PulseCore can work back from when you want to get up.") }
         } cards: {
             Group_(note: "Changing this here changes it for every day.") {
@@ -238,13 +238,13 @@ struct TonightView: View {
 }
 /// Tonight as one line: winding down, asleep, up.
 struct NightPlan: View {
-    let lights: Double, asleep: Double, up: Double, words: Words
+    let lights: Double, asleep: Double, up: Double, sleep: Double, words: Words
     var body: some View {
         let a = lights - 45, all = up - a
         VStack(spacing: 8) {
             GeometryReader { g in let x = { (v: Double) in g.size.width * CGFloat((v - a) / all) }
-                HStack(spacing: 3) { RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0xFFC46B)).frame(width: x(lights) - 3); RoundedRectangle(cornerRadius: 8).fill(Color(hex: 0x93BAFF).opacity(0.7)).frame(width: max(6, x(asleep) - x(lights) - 3)); RoundedRectangle(cornerRadius: 18).fill(LinearGradient(colors: [.white, Color(hex: 0x8FB6FF)], startPoint: .leading, endPoint: .trailing)).overlay { Label(words.hm(up - asleep), systemImage: "moon.stars.fill").font(.headline).foregroundStyle(Color(hex: 0x0E1850)) } } }.frame(height: 58)
-            HStack(alignment: .top) { stamp("Wind down", a); Spacer(); stamp("Asleep", asleep); Spacer(); stamp("Up", up) }
+                HStack(spacing: 3) { RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0xFFC46B)).frame(width: x(lights) - 3); RoundedRectangle(cornerRadius: 8).fill(Color(hex: 0x93BAFF).opacity(0.7)).frame(width: max(6, x(asleep) - x(lights) - 3)); RoundedRectangle(cornerRadius: 18).fill(LinearGradient(colors: [.white, Color(hex: 0x8FB6FF)], startPoint: .leading, endPoint: .trailing)).overlay { Label(words.hm(sleep) + " asleep", systemImage: "moon.stars.fill").font(.headline).foregroundStyle(Color(hex: 0x0E1850)) } } }.frame(height: 58)
+            HStack(alignment: .top, spacing: 22) { stamp("Wind down", a); stamp("Asleep", asleep); Spacer(); stamp("Get up", up) }
         }.accessibilityElement(children: .combine)
     }
     private func stamp(_ t: String, _ v: Double) -> some View { VStack(alignment: .leading, spacing: 0) { Text(t).font(.footnote).opacity(0.88); Text(words.pastNoon((v / 5).rounded() * 5)).font(.subheadline.weight(.bold)) } }
@@ -393,7 +393,7 @@ struct AddPressureView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var up = 118
     @State private var low = 76
-    @State private var at = Date.now
+    @State private var at = Clock.now
     var body: some View {
         SheetFrame(title: "Blood pressure", done: "Save", canDone: up > low, action: save) {
             HStack(spacing: 0) { wheel("Upper number", $up, 70...230); Text("over").font(.title3).foregroundStyle(Ink.sub); wheel("Lower number", $low, 40...140) }.background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous))
@@ -485,7 +485,7 @@ struct BreatheView: View {
             HStack { Button("Close") { stop(finished: false) }.font(.headline); Spacer() }
             Spacer()
             ZStack {
-                ForEach(0..<4, id: \.self) { i in Circle().fill(Tone.energy.ink.opacity(0.08)).scaleEffect((inhale ? 1 : 0.5) * (1 - 0.12 * CGFloat(i))) }
+                ForEach(0..<4, id: \.self) { i in Circle().fill(Tone.energy.ink.opacity(0.08)).scaleEffect((inhale ? 1 : 0.68) * (1 - 0.12 * CGFloat(i))) }
                 Text(done ? "Well done" : from == nil ? "In for 4, out for 6" : inhale ? "Breathe in" : "Breathe out").font(.title2.weight(.bold)).contentTransition(.opacity)
             }.frame(width: 310, height: 310)
             Spacer()

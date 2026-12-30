@@ -2,6 +2,9 @@ import SwiftUI
 import PulseEngine
 import WidgetKit
 
+/// The time forms start from. Only tests and pictures fix it.
+enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
+
 @Observable final class AppModel {
     enum Phase { case opening, start, ready, damaged }
     enum Import: Equatable { case idle, reading(Double, String), failed }
@@ -30,7 +33,7 @@ import WidgetKit
     @ObservationIgnored private lazy var watch = WatchLink(self)
 
     init(store: Store = .live, now: Date? = nil, calendar: Calendar = .current) {
-        self.store = store; fixedNow = now; self.calendar = calendar
+        self.store = store; fixedNow = now; self.calendar = calendar; Clock.fixed = now
         a = Analysis(data: Dataset(), records: Records(), calendar: calendar, now: now ?? .now, use24: Self.use24)
     }
     static var use24: Bool { !(DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? true) }

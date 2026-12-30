@@ -83,7 +83,7 @@ enum Tall {
         guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
         for s in Gallery.all where only?.contains(s.name) ?? true {
             let m = await Gallery.model(s); s.go(m); m.sheet = nil
-            await draw((s.name, s.sheet.map { AnyView(SheetView(sheet: $0).environment(m)) } ?? AnyView(MainTabs().environment(m)), s.sheet == nil ? 175 : 90), scene, out, dark, big)
+            await draw((s.name, s.sheet.map { AnyView(SheetView(sheet: $0).environment(m)) } ?? AnyView(MainTabs().environment(m)), s.sheet == nil ? 175 : 150), scene, out, dark, big)
         }
         if only == nil { for (n, v) in starts() { let m = AppModel(store: Store(folder: URL.temporaryDirectory.appending(path: "tall")), now: Launch.date("2026-12-30T07:24")); await draw((n, AnyView(v.environment(m)), 120), scene, out, dark, big) } }
         try? Data().write(to: out.appending(path: "done"))
