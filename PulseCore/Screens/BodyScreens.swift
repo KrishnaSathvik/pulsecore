@@ -10,7 +10,7 @@ struct BodyView: View {
     var body: some View {
         let a = m.a, t = a.today, w = a.words, follow = m.records.settings.follows
         PlainPage(title: "Body", large: true) {
-            let have: AppModel.Have = m.isExample ? .ready : m.have, bare = have == .phone || have == .nothing
+            let have = m.have, bare = have == .phone || have == .nothing
             Tip(id: "body", text: "Everything about your body, one page each. Tap a tile to open it. You can add more, like weight or lab results, below.")
             if have == .nothing, m.importing == .idle || m.importing == .failed { NoHealthCard() }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: size.isAccessibilitySize ? 1 : 2), spacing: 12) {
@@ -40,7 +40,7 @@ struct BodyView: View {
                 }
                 if follow.contains(.food) {
                     let p = a.data.series(.energyIn, t - 7, t - 1).map(\.value)
-                    Tile(tone: .food, icon: "fork.knife", label: "Food", value: p.isEmpty ? "None yet" : w.number((Stats.mean(p) / 10).rounded() * 10), unit: p.isEmpty ? nil : "calories a day", to: .food) { TinyBars(values: days(t - 7, t - 1).map { a.data[.energyIn, $0] }, ink: .white) }
+                    Tile(tone: .food, icon: "fork.knife", label: "Food", value: p.isEmpty ? "None yet" : w.number((Stats.mean(p) / 10).rounded() * 10), unit: p.isEmpty ? nil : "calories", to: .food) { TinyBars(values: days(t - 7, t - 1).map { a.data[.energyIn, $0] }, ink: .white) }
                 }
                 if follow.contains(.cycle) { Tile(tone: .cycle, icon: "circle.dotted", label: "Cycle", value: a.cycle.dayOfCycle(t).map { "Day \($0)" } ?? "Start", to: .cycle) { TinyDots(day: a.cycle.dayOfCycle(t), of: Int(a.cycle.usualLength ?? 28)) } }
                 if follow.contains(.pregnancy) { Tile(tone: .pregnancy, icon: "figure.and.child.holdinghands", label: "Pregnancy", value: m.records.pregnancy?.along(t).map { m.words.count($0.weeks, "week") } ?? m.records.pregnancy?.since(t).map { "Week \($0 / 7 + 1)" } ?? "Start", unit: m.records.pregnancy?.born == nil ? nil : "after birth", to: .pregnancy) { TinyDots(day: m.records.pregnancy?.along(t).map { $0.weeks / 2 }, of: 20) } }
@@ -222,7 +222,7 @@ struct NeedBars: View {
             ForEach(nights, id: \.0) { d, v in if let v { BarMark(x: .value("", d.n), yStart: .value("", need / 60), yEnd: .value("", v / 60), width: .fixed(13)).cornerRadius(5).foregroundStyle(v >= need ? AnyShapeStyle(LinearGradient(colors: [Tone.sleep.mark, Tone.sleep.soft], startPoint: .top, endPoint: .bottom)) : AnyShapeStyle(Ink.moveSoft)) } }
             RuleMark(y: .value("", need / 60)).lineStyle(.init(lineWidth: 2)).foregroundStyle(Ink.main)
         }
-        .chartXAxis { AxisMarks(values: nights.enumerated().filter { $0.offset % 3 == 1 }.map(\.element.0.n)) { v in AxisValueLabel { if let n = v.as(Int.self) { Text(words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }
+        .chartXAxis { AxisMarks(values: nights.enumerated().filter { $0.offset % 3 == 1 }.map(\.element.0.n)) { v in AxisValueLabel(anchor: .top, collisionResolution: .disabled) { if let n = v.as(Int.self) { Text(words.date(Day(n))).font(.caption.weight(.medium)).foregroundStyle(Ink.axis).fixedSize() } } } }
         .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let h = v.as(Double.self) { Text(words.number(h, h == h.rounded() ? 0 : 1) + "h").font(.caption.weight(.medium)).foregroundStyle(Ink.axis) } } } }
         .chartYScale(domain: .automatic(includesZero: false)).chartXScale(domain: Double(nights.first?.0.n ?? 0) - 0.7...Double(nights.last?.0.n ?? 1) + 0.7).frame(height: 170).drawnText()
         .accessibilityElement(children: .ignore).accessibilityLabel("\(nights.filter { ($0.1 ?? 0) >= need }.count) of \(nights.filter { $0.1 != nil }.count) nights reached what you need")

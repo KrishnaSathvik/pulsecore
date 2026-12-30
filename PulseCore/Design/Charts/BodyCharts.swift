@@ -167,7 +167,7 @@ struct WeekNights: View {
             }
         }
         .chartXScale(domain: lo...hi)
-        .chartXAxis { AxisMarks(position: .top, values: Array(stride(from: lo, through: hi, by: 120))) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel(anchor: .top) { if let m = v.as(Double.self) { Text(words.hour(m - 720)).font(.caption2.weight(.medium)).foregroundStyle(Ink.axis) } } } }
+        .chartXAxis { AxisMarks(position: .top, values: Array(stride(from: lo, through: hi, by: 120))) { v in AxisGridLine().foregroundStyle(Ink.grid); AxisValueLabel { if let m = v.as(Double.self) { Text(words.hour(m - 720)).font(.caption2.weight(.medium)).foregroundStyle(Ink.axis) } } } }
         .chartYScale(domain: rows(nights.count))
         .chartYAxis { AxisMarks(position: .leading, values: nights.indices.map { -Double($0) }) { v in AxisValueLabel { if nights.indices.contains(v.index) { RowName(day: nights[v.index].day, on: nights[v.index].day == today, words: words) } } } }
         .frame(height: CGFloat(nights.count) * 32 + 26)

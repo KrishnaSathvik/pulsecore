@@ -5,7 +5,7 @@ struct TodayView: View {
     @Environment(\.dynamicTypeSize) private var size
     @Environment(AppModel.self) private var m
     var body: some View {
-        let a = m.a, t = a.today, have: AppModel.Have = m.isExample ? .ready : m.have, reading = if case .reading = m.importing { true } else { false }
+        let a = m.a, t = a.today, have = m.have, reading = if case .reading = m.importing { true } else { false }
         PageScroll {
             VStack(spacing: 14) {
                 Tip(id: "today", text: have == .ready ? "This is your day at a glance: how rested you are, last night and your energy. Tap anything to see more." : have == .nothing || have == .phone ? "This is where your day shows up. Start with anything below. It gets more useful with every day you add." : "This is your day at a glance. It fills in as your watch records more. Tap anything to see more.")
@@ -143,7 +143,7 @@ struct MorningHero: View {
                 }.buttonStyle(.plain).padding(.horizontal, 18).padding(.vertical, 8).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous)).padding(.top, 6).accessibilityIdentifier("seeWhy")
             }
             if case .onBreak = state { Button("I’m back") { m.change { r in if let i = r.breaks.lastIndex(where: { $0.covers(a.today) }) { r.breaks[i].to = a.today - 1 } } }.buttonStyle(QuietButton()).frame(width: 180) }
-        }.padding(.top, 2).padding(.bottom, 8)
+        }.padding(.top, 2).padding(.bottom, state.value == nil ? 8 : 0)
     }
     @ViewBuilder private var center: some View {
         let w = m.a.words

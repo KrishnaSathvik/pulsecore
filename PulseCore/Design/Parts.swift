@@ -148,7 +148,7 @@ struct Tile<Content: View>: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(value).font(.title.weight(.bold)).minimumScaleFactor(0.6)
-                    if let unit { Text(unit).font(.subheadline.weight(.medium)).opacity(0.84) }
+                    if let unit { Text(unit).font(.subheadline.weight(.medium)).minimumScaleFactor(0.75).opacity(0.84) }
                 }.lineLimit(1)
                 Spacer(minLength: 4)
                 content

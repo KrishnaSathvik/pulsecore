@@ -94,7 +94,7 @@ public struct Words: Sendable {
         switch p.kind {
         case .sleep: p.value < p.low ? "you slept less than usual" : p.value > p.high ? "you slept longer than usual" : "you slept as long as usual"
         case .heart: p.push < -1.28 ? "your heart rate stayed higher than usual" : p.push > 1.28 ? "your heart rate was lower than usual" : "your heart is resting well"
-        case .variation: p.push < -1.28 ? "your heartbeat varied less than usual" : p.push > 1.28 ? "your heartbeat varied more than usual, a sign of rest" : "your heartbeat varied as usual"
+        case .variation: p.push < -1.28 ? "your heart looks less rested than usual" : p.push > 1.28 ? "your heart looks more rested than usual" : "your heart looks as rested as usual"
         case .load: p.push < -0.6 ? "you trained more than usual lately" : "your training was about usual"
         case .breathing: p.push < -0.5 ? "you breathed faster than usual" : "your breathing was as usual"
         case .temperature: p.push < -0.3 ? "your wrist temperature was off your usual" : "your temperature was as usual"

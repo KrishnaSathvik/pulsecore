@@ -47,7 +47,7 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
     var expecting: Bool { records.follows(.pregnancy) && records.pregnancy.map { $0.born == nil } ?? false }
     /// What Apple Health can answer for this person. The first day and Today are built around it.
     typealias Have = HealthHas
-    var have: Have { a.has(nothingFromHealth: data.isEmpty, watchPaired: watchPaired) }
+    var have: Have { a.has(nothingFromHealth: !isExample && data.isEmpty, watchPaired: isExample || watchPaired) }
     func tip(_ id: String) -> Bool { !(records.settings.tipsSeen?.contains(id) ?? false) }
     func closeTip(_ id: String) { change { $0.settings.tipsSeen = ($0.settings.tipsSeen ?? []).union([id]) } }
     var isEvening: Bool { calendar.component(.hour, from: now) >= 18 }
