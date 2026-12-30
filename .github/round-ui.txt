@@ -1,1 +1,1 @@
-tall-big:about-you,add-lab,advanced,apple-health,ask-answer,ask,break,check-in,check-lab,day,goals,habits,how-it-works,journal,lab-report,lab-result,labs,look-back-week,new-test,no-health,over-the-years,pattern,patterns,privacy,reminders,start-about,start-health,start-numbers,start-welcome,test-result,test-running,tests,what-you-follow,you,after-birth,menopause
+ui:FirstOpenTests/testHealthPartly ui:WidgetTests/testWorkoutOnTheLockScreen

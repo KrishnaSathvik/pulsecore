@@ -23,7 +23,8 @@ struct DayRing: View {
             let n = p(r0 - 5 * s, Double(nowMinute))
             let dot = Path(ellipseIn: .init(x: n.x - 6 * s, y: n.y - 6 * s, width: 12 * s, height: 12 * s))
             c.stroke(dot, with: .color(Ink.page), lineWidth: 4 * s); c.fill(dot, with: .color(Ink.main))
-            if ![0, 360, 720, 1080].contains(where: { abs($0 - nowMinute) < 45 || abs($0 + 1440 - nowMinute) < 45 }) {
+            // Where an hour is written, the dot alone is clear enough. Text is wide, so top and bottom need more room.
+            if ![(0, 85), (360, 45), (720, 85), (1080, 45), (1440, 85)].contains(where: { abs($0.0 - nowMinute) < $0.1 }) {
                 c.draw(Text("Now").font(.system(size: 12 * s, weight: .bold)).foregroundStyle(Ink.main), at: p(r0 - 25 * s, Double(nowMinute)))
             }
         }.accessibilityHidden(true)
