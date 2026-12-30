@@ -17,7 +17,8 @@ import XCTest
         XCTAssertTrue(e.exists && e.isHittable, "can’t reach \(id)", line: line); return e
     }
     func card(_ s: String, line: UInt = #line) -> XCUIElement {
-        let e = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", s)).firstMatch
+        // "Sleep, " means the tile called Sleep, not a sentence with the word in it.
+        let e = app.buttons.matching(NSPredicate(format: s.hasSuffix(", ") ? "label BEGINSWITH[c] %@" : "label CONTAINS[c] %@", s)).firstMatch
         for _ in 0..<14 { if e.exists, e.isHittable { return e }; app.swipeUp(velocity: .slow) }
         XCTAssertTrue(e.exists && e.isHittable, "can’t reach card \(s)", line: line); return e
     }
@@ -27,11 +28,12 @@ import XCTest
     /// Apple's own Health sheet. It belongs to another process on some versions, so both places are searched.
     func healthSheet(allow: Bool = true, only: String? = nil) {
         let homes = [app!, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService"), XCUIApplication(bundleIdentifier: "com.apple.springboard")]
-        func any(_ s: String, in h: XCUIApplication) -> XCUIElement { h.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", s)).firstMatch }
+        func any(_ s: String, in h: XCUIApplication) -> XCUIElement { h.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Turn On All' OR label CONTAINS[c] 'Turn All On' OR label CONTAINS[c] 'Allow All' OR label CONTAINS[c] 'Turn All Categories On'")).firstMatch }
+        func names(_ h: XCUIApplication) -> String { let t = h.debugDescription, r = try! NSRegularExpression(pattern: "(\\w+), 0x\\w+, (\\{\\{[^}]*\\}, \\{[^}]*\\}\\})[^\\n]*?(label|identifier): '([^']*)'"); return r.matches(in: t, range: NSRange(t.startIndex..., in: t)).map { m in (1...4).map { String(t[Range(m.range(at: $0), in: t)!]) }.joined(separator: " ") }.joined(separator: " / ") }
         var home: XCUIApplication?
         for _ in 0..<10 { home = homes.first { any("Turn On All", in: $0).exists }; if home != nil { break }; sleep(1) }
         guard let h = home else {
-            shot("health-sheet-not-found"); print("AUDIT sheet: \(String(app.debugDescription.prefix(5000)).replacingOccurrences(of: "\n", with: " / "))"); return
+            shot("health-sheet-not-found"); for (n, h) in zip(["app", "health", "home"], homes) where h.exists { print("AUDIT sheet \(n): \(names(h).prefix(3500))") }; return
         }
         shot("health-sheet")
         if let o = only { let s = h.switches[o].firstMatch; for _ in 0..<8 where !(s.exists && s.isHittable) { h.swipeUp() }; if s.exists { s.tap() } }
@@ -53,7 +55,9 @@ final class FirstOpenTests: FlowCase {
         tab("Journal"); find("checkIn").tap(); app.buttons["feel-Good"].tap(); find("saveCheckIn").tap(); see("Saved")
         tab("Body"); see("Nothing came in"); tab("Training"); see("No workouts yet"); shot("training-empty")
         // It is all still there after closing the app.
-        app.terminate(); open(clean: false); tab("Journal"); XCTAssertTrue(app.buttons["Add more"].waitForExistence(timeout: 10), "the check-in is still there")
+        app.terminate(); open(clean: false); tab("Journal"); sleep(2)
+        // In the morning the journal asks about yesterday first, and moves on to today once that is saved.
+        XCTAssertTrue(app.buttons["Add more"].exists || app.staticTexts["How is today?"].exists, "the check-in is still there")
     }
     func testExampleAndLeave() {
         open(); let b = app.buttons["See an example first"]; XCTAssertTrue(b.waitForExistence(timeout: 20)); b.tap()

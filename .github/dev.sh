@@ -35,7 +35,7 @@ if [[ $ROUND == *ui* ]]; then
   rm -rf ../r.xcresult; lim 2700 xcodebuild test-without-building -project PulseCore.xcodeproj -scheme PulseCore -destination "$D" -derivedDataPath ../dd -resultBundlePath ../r.xcresult $O > ../ui.txt 2>&1
   kill $SO 2>/dev/null
   grep -E "Test Case.*(passed|failed)|error: |AUDIT|Executed" ../ui.txt | sed "s#$PWD/##" | sort -u | head -200
-  mkdir -p ../att ../out/ui; xcrun xcresulttool export attachments --path ../r.xcresult --output-path ../att >/dev/null 2>&1
+  rm -rf ../att; mkdir -p ../out/ui; xcrun xcresulttool export attachments --path ../r.xcresult --output-path ../att >/dev/null 2>&1
   jq -r '.[].attachments[]|[.exportedFileName,.suggestedHumanReadableName]|@tsv' ../att/manifest.json 2>/dev/null | while IFS=$'\t' read -r a b; do case $a in *.png|*.jpg|*.jpeg|*.heic) sips -s format jpeg -s formatOptions 85 "../att/$a" --out "../out/ui/${b%.*}.jpg" >/dev/null 2>&1;; esac; done; ls ../out/ui | wc -l
 fi
 if [[ $ROUND == *watch* ]]; then

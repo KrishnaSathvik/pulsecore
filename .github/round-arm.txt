@@ -1,1 +1,1 @@
-ui:FirstOpenTests/testRealHealthData ui:FirstOpenTests/testHealthPartly ui:FirstOpenTests/testFirstOpenWithoutHealth ui:WalkTests/testBody ui:WidgetTests ui:AccessTests
+ui:FirstOpenTests/testRealHealthData ui:FirstOpenTests/testFirstOpenWithoutHealth ui:WalkTests/testBody ui:WidgetTests

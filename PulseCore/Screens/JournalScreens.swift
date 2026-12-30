@@ -246,7 +246,7 @@ struct PatternView: View {
     var body: some View {
         let a = m.a, w = a.words
         if let p = m.pattern(id) {
-            let h = a.habit(p.habit), s = w.sides(h), n = p.days.count, night = ![.energyFelt, .moodFelt, .stressSeen].contains(p.outcome)
+            let h = a.habit(p.habit), s = w.sides(h), night = ![.energyFelt, .moodFelt, .stressSeen].contains(p.outcome)
             SubjectPage(tone: .pattern, title: "Pattern") {
                 HeroTitle(w.patternTitle(p, h)); HeroText("Each dot is one \(night ? "night" : "day") from the last 90. The white bars show a typical one.")
                 TwoSides(pattern: p, sides: s, words: w).padding(.top, 20)
