@@ -53,7 +53,12 @@ public extension Analysis {
     /// The one line at the top of a look back.
     func lookBackTitle(_ c: [Change], _ s: Span) -> String {
         let clear = c.filter { $0.clear && $0.topic != .bedtime }.sorted { rank($0) > rank($1) }
-        guard let f = clear.first else { return "A steady \(s.rawValue). Most things stayed at your usual." }
+        guard let f = clear.first else {
+            // With only a few nights, "steady" would speak of sleep and heart that nobody has compared yet.
+            if (1..<Usual.need).contains(nightsSoFar) { return "Too early to compare your sleep and heart" }
+            if !c.contains(where: { $0.before != nil }) { return "Too early to see what changed" }
+            return "A steady \(s.rawValue). Most things stayed at your usual."
+        }
         return words.changeTitle(f, s)
     }
     private func rank(_ c: Change) -> Double { abs(c.difference) / max(1e-6, abs(c.before ?? 1)) * (c.topic == .active ? 0.4 : c.topic == .strength ? 0.1 : c.topic == .steps ? 0.7 : 1.6) }

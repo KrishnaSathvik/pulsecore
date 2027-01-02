@@ -43,7 +43,7 @@ enum Launch {
         if has("-stand"), let k = pretend { await m.stand(in: k); m.closeTip("today"); await m.refresh(); return true }
         guard let k = value("-example") else { return false }
         let shot = value("-shot").flatMap { n in Gallery.all.first { $0.name == n } }
-        await m.showExample(Example.Kind(rawValue: k) ?? .everyday) { if shot != nil { $0.settings.tipsSeen = ["today", "body", "training", "journal"] }; shot?.adjust(&$0) }
+        await m.showExample(Example.Kind(rawValue: k) ?? .everyday) { if shot != nil { $0.settings.tipsSeen = ["today", "body", "training", "journal", "recovery"] }; shot?.adjust(&$0) }
         shot?.go(m)
         return true
     }
@@ -62,7 +62,7 @@ struct Shot {
     func go(_ m: AppModel) { before(); m.tab = tab; if let r = route?(m) { m.paths[tab] = [r] }; m.sheet = sheet }
 }
 enum Gallery {
-    static func model(_ s: Shot) async -> AppModel { let m = AppModel(store: Store(folder: URL.temporaryDirectory.appending(path: "tall")), now: Launch.date(s.now)); Launch.question = nil; Launch.draft = nil; await m.showExample(s.kind) { $0.settings.tipsSeen = ["today", "body", "training", "journal"]; s.adjust(&$0) }; return m }
+    static func model(_ s: Shot) async -> AppModel { let m = AppModel(store: Store(folder: URL.temporaryDirectory.appending(path: "tall")), now: Launch.date(s.now)); Launch.question = nil; Launch.draft = nil; await m.showExample(s.kind) { $0.settings.tipsSeen = ["today", "body", "training", "journal", "recovery"]; s.adjust(&$0) }; return m }
     static let d = Day(year: 2026, month: 12, day: 30), eve = "2026-12-29T20:40"
     static func workout(_ a: Activity) -> (AppModel) -> Route? { { m in m.a.data.workouts.last { $0.activity == a }.map { .workout($0.id) } } }
     static let all: [Shot] = [

@@ -1,1 +1,0 @@
-ui:WalkTests/testWorkoutComesBack ui:WalkTests/testWorkoutCutShort ui:WalkTests/testLiftsComeBack ui:WalkTests/testRealWorkoutComesBack

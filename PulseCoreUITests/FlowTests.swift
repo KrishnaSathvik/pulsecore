@@ -90,7 +90,7 @@ final class FirstOpenTests: FlowCase {
         start("full", about: false, ready: "Everything is ready"); see("Recovery means how rested your body is"); see("day at a glance"); tour("full")
         // A hint is said once. It stays away after the app was closed.
         app.buttons["tip-today"].tap(); sleep(2); app.terminate(); app.launchArguments.removeAll { $0 == "-clean" }; app.launch(); see("Recovery means how rested", 40); XCTAssertFalse(app.buttons["tip-today"].exists, "the hint is gone")
-        app.buttons["seeWhy"].tap(); see("What raised or lowered it"); back(); find("lookBack").tap(); XCTAssertTrue(app.navigationBars["Look back"].waitForExistence(timeout: 10))
+        app.buttons["seeWhy"].tap(); see("What raised or lowered it"); back(); XCTAssertFalse(app.staticTexts["Recovery means how rested your body is"].exists, "explained once is enough"); find("lookBack").tap(); XCTAssertTrue(app.navigationBars["Look back"].waitForExistence(timeout: 10))
     }
     func testNewWatch() { start("newwatch", about: true, ready: "Wear your watch tonight"); see("Wear your watch to bed"); see("steps so far today"); find("start-journal"); tour("newwatch") }
     func testNoWatch() {

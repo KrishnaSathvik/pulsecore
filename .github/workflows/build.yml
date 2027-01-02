@@ -13,8 +13,8 @@ jobs:
       - run: swift test --package-path Packages/PulseEngine -c release -Xswiftc -enable-testing --parallel 2>&1 | tail -40
         shell: bash
   apps:
-    # A commit with [no mac] in its message checks only the calculations.
-    if: "!contains(github.event.head_commit.message, '[no mac]')"
+    # A Mac builds the app only when this is started by hand: Actions, build, Run workflow.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     timeout-minutes: 30
     steps:

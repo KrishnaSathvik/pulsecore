@@ -138,9 +138,13 @@ struct MorningHero: View {
                 Text(text).font(.callout).foregroundStyle(Ink.sub).multilineTextAlignment(.center)
             }.fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4).padding(.top, 6)
             if state.value != nil {
-                NavigationLink(value: Route.recovery(a.today)) {
-                    Row(icon: "leaf.fill", tint: Tone.recovery.text, title: "Recovery means how rested your body is", detail: m.showNumbers ? "From 1 to 99. Higher is better. See what moved it." : "See what moved it.")
-                }.buttonStyle(.plain).padding(.horizontal, 18).padding(.vertical, 8).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous)).padding(.top, 6).accessibilityIdentifier("seeWhy")
+                if m.explainRecovery {
+                    NavigationLink(value: Route.recovery(a.today)) {
+                        Row(icon: "leaf.fill", tint: Tone.recovery.text, title: "Recovery means how rested your body is", detail: m.showNumbers ? "From 1 to 99. Higher is better. See what moved it." : "See what moved it.")
+                    }.buttonStyle(.plain).padding(.horizontal, 18).padding(.vertical, 8).background(Ink.card, in: .rect(cornerRadius: 26, style: .continuous)).padding(.top, 6).accessibilityIdentifier("seeWhy").onAppear { m.meetRecovery() }
+                } else {
+                    NavigationLink(value: Route.recovery(a.today)) { HStack(spacing: 4) { Text("See why"); Image(systemName: "chevron.right").font(.caption.weight(.bold)) }.font(.callout.weight(.semibold)).foregroundStyle(Tone.recovery.text).padding(.horizontal, 16).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).accessibilityLabel("See why your recovery is like this").accessibilityIdentifier("seeWhy")
+                }
             }
             if case .onBreak = state { Button("I’m back") { m.change { r in if let i = r.breaks.lastIndex(where: { $0.covers(a.today) }) { r.breaks[i].to = a.today - 1 } } }.buttonStyle(QuietButton()).frame(width: 180) }
         }.padding(.top, 2).padding(.bottom, state.value == nil ? 8 : 0)
@@ -168,7 +172,7 @@ struct MorningHero: View {
         let w = m.a.words
         switch state {
         case .ready(let r): return w.recoveryWhy(r) + " " + w.recoveryAdvice(r)
-        case .learning(let n, let k): return "Recovery will show how rested your body is, next to what is usual for you. It needs \(k) nights with your watch on, so \(k - n == 1 ? "one more" : "\(k - n) more") to go. The rest already works."
+        case .learning(let n, let k): return "Recovery shows how rested your body is. It needs \(k) nights with your watch on. \(k - n == 1 ? "One more" : "\(k - n) more") to go. Everything else already works."
         case .onBreak(let b): return (b.to.map { "Until \(w.date($0)). " } ?? "") + "No scores, goals or reminders. These days won’t count toward your usual."
         case .notSuited: return "Your heart rate and temperature change on purpose now, so there is no recovery score. Sleep and heart are still here."
         case .noNight: return "Recovery comes from what your watch sees while you sleep. Wear it tonight and it will be here in the morning."
@@ -326,6 +330,7 @@ struct RecoveryView: View {
             month(r, list, a, w)
             if let r { Card(tone: .recovery, icon: "checkmark.shield.fill", label: "How sure is this?", title: r.sure == .very ? "Based on plenty of your own nights" : "Some parts are missing", note: "One night outside your usual is common. A few in a row say more. This isn’t a medical check.", to: .how) { SureBar(sure: r.sure, tone: .recovery) } }
         }
+        .onDisappear { if r != nil, m.tip("recovery") { m.closeTip("recovery") } }
     }
     private static func sum(_ l: [Item]) -> String {
         let out = l.filter { $0.value < $0.low || $0.value > $0.high }

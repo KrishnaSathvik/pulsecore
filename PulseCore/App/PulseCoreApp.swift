@@ -88,7 +88,7 @@ struct MainTabs: View {
                 if hasBody { Tab("Body", systemImage: "heart.fill", value: Tab_.body) { stack(.body) { BodyView() } } }
                 if m.records.follows(.training) { Tab("Training", systemImage: "figure.run", value: Tab_.training) { stack(.training) { TrainingView() } } }
                 if m.records.follows(.journal) { Tab("Journal", systemImage: "book.closed.fill", value: Tab_.journal) { stack(.journal) { JournalView() } } }
-                Tab("Ask", systemImage: "text.bubble.fill", value: Tab_.ask, role: .search) { stack(.ask) { AskView() } }
+                Tab("Ask", systemImage: "text.bubble.fill", value: Tab_.ask) { stack(.ask) { AskView() } }
             }
         }
         .tint(Ink.act)

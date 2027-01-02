@@ -1,6 +1,0 @@
-name: dev2
-# Takes the place of the waiting Mac runs of this group, which stops them. Runs nothing.
-on: { push: { paths: ['.github/workflows/dev2.yml'] } }
-concurrency: { group: dev2, cancel-in-progress: true }
-jobs:
-  stop: { runs-on: ubuntu-latest, timeout-minutes: 2, steps: [{ run: 'true' }] }

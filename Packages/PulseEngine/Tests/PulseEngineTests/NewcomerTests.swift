@@ -25,6 +25,12 @@ final class NewcomerTests: XCTestCase {
         var own = Records(); own.addedWorkouts = [.init(activity: .walk, start: now.addingTimeInterval(-7_200), minutes: 30)]
         XCTAssertEqual(look(Dataset(), own).has(nothingFromHealth: true, watchPaired: true), .nothing)
     }
+    /// Five nights are too few to call a month steady.
+    func testNoVerdictBeforeThereIsEnough() {
+        let (few, r) = Example.make(now: now, calendar: cal, kind: .newcomer), a = look(few, r)
+        for s in Span.allCases { XCTAssertFalse(a.lookBackTitle(a.lookBack(s), s).contains("steady"), s.rawValue) }
+        XCTAssertEqual(a.lookBackTitle(a.lookBack(.month), .month), "Too early to compare your sleep and heart")
+    }
     /// Notes saved by an earlier version have no closed hints in them and must still open.
     func testOlderNotesStillOpen() throws {
         var r = Records(); r.settings.metric = true

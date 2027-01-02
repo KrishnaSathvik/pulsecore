@@ -40,6 +40,8 @@ public struct Settings: Codable, Sendable, Equatable {
     public var reminders = Reminders()
     /// One-time hints that were closed. Optional, so notes saved before this existed still open.
     public var tipsSeen: Set<String>?
+    /// The first day a recovery was shown.
+    public var recoveryMet: Day?
     public init() {}
 }
 

@@ -50,6 +50,9 @@ enum Clock { static var fixed: Date?; static var now: Date { fixed ?? .now } }
     var have: Have { a.has(nothingFromHealth: !isExample && data.isEmpty, watchPaired: isExample || watchPaired) }
     func tip(_ id: String) -> Bool { !(records.settings.tipsSeen?.contains(id) ?? false) }
     func closeTip(_ id: String) { change { $0.settings.tipsSeen = ($0.settings.tipsSeen ?? []).union([id]) } }
+    /// Today says what recovery means until its page has been opened, and for a week at most. After that a short link is enough.
+    var explainRecovery: Bool { tip("recovery") && records.settings.recoveryMet.map { today - $0 < 7 } ?? true }
+    func meetRecovery() { if records.settings.recoveryMet == nil { let t = today; change { $0.settings.recoveryMet = t } } }
     var isEvening: Bool { calendar.component(.hour, from: now) >= 18 }
 
     // MARK: Opening

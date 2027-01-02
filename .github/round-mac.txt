@@ -1,1 +1,0 @@
-tall-dark tall-big ui:WalkTests

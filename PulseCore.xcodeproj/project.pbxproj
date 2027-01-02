@@ -211,7 +211,7 @@
 				INFOPLIST_FILE = "Config/PulseCore-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "PulseCore";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSCameraUsageDescription = "To take a picture of a lab report. The picture is read on this phone.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "To take a picture of a lab report. The picture is read on this iPhone.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "To keep PulseCore locked until you open it.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "PulseCore reads what you allow from Apple Health to explain your sleep, heart, energy and training in plain words. It stays on this device.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PulseCore saves workouts, slow breathing and, if you switch it on, what you type in.";
@@ -333,7 +333,7 @@
 				INFOPLIST_FILE = "Config/PulseCore-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "PulseCore";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSCameraUsageDescription = "To take a picture of a lab report. The picture is read on this phone.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "To take a picture of a lab report. The picture is read on this iPhone.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "To keep PulseCore locked until you open it.";
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "PulseCore reads what you allow from Apple Health to explain your sleep, heart, energy and training in plain words. It stays on this device.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "PulseCore saves workouts, slow breathing and, if you switch it on, what you type in.";

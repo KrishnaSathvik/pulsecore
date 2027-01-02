@@ -1,6 +1,6 @@
 # PulseCore plan
 
-An iPhone and Apple Watch app that explains your body in plain words, using what Apple Health already has.
+An iPhone and Apple Watch app that explains your body in plain words, using what Apple Health already has. What is done, what is left and how to build it: [AGENTS.md](AGENTS.md).
 Everything is worked out on the phone. There is no account, no server and no tracking.
 
 ## 1. Rules every screen follows
@@ -20,7 +20,7 @@ Everything is worked out on the phone. There is no account, no server and no tra
 
 ## 2. Where things live
 
-Four tabs and one round Ask button.
+Five tabs with their names, and You behind the person button on Today.
 
 | Place | Question it answers | What is there |
 |---|---|---|
@@ -58,6 +58,8 @@ true is shown at once: last night's sleep, resting heart rate, movement. Recover
 **An ordinary day.** Open, read one sentence, tap how you feel, close. Under a minute. In the evening Today turns
 to the day you had and when to go to bed.
 
+**What recovery is.** Today explains it on a card until its page has been opened, and for a week at most. Then only *See why* is left.
+
 **Something’s different.** A card appears on Today only when a sign is clearly outside this person's own range. It opens a
 screen with which sign, how far, for how many nights, what often goes along with it, a way to note what was going on, and
 when to talk to a doctor. It never names an illness.
@@ -77,6 +79,8 @@ random. Each day says if it is a "do" or "don't" day. The end says what changed,
 
 **Turning things off.** You: only words, choose what you see, take a break, reminders, delete everything. A break stops recovery, reminders and
 goals until the date you choose, and those days are left out of your usual range.
+
+**Too early to compare.** With fewer than 14 nights, Look back says so instead of calling a month steady, and Today leaves it out.
 
 **No data.** Each screen says which data it needs, where that comes from, and has one button that helps. Screens that work without a watch
 (journal, strength, labs, weight) work fully.
